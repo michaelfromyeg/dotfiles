@@ -1,0 +1,27 @@
+# Non-secret Hermes Agent settings for the `hermes` VM. A template to merge
+# into ~/.hermes/config.yaml by hand (see README.md), not a replacement for it.
+# Keys and tokens live in ~/.hermes/.env and never belong here.
+
+model:
+  default: "claude-sonnet-5-5"
+  provider: "anthropic"
+
+# Side-task models. Commented out in the live config, which falls back to
+# Hermes's auto-detection; Hermes calls non-OpenRouter/Nous providers here
+# experimental.
+auxiliary:
+  vision:
+    provider: "anthropic"
+    model: "claude-haiku-5-5"
+  web_extract:
+    provider: "anthropic"
+    model: "claude-haiku-5-5"
+  compression:
+    provider: "anthropic"
+    model: "claude-haiku-5-5"
+
+approvals:
+  mode: manual
+  timeout: 300
+  cron_mode: deny
+  unattended_mode: deny

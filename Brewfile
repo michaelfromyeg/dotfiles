@@ -80,6 +80,8 @@ if OS.mac?
   cask "claude-code"
   cask "codex"
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
+  # Homelab access (see scripts/homelab.sh)
+  cask "tailscale-app"
 
   # Browsers and Communication
   cask "firefox"

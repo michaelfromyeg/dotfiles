@@ -48,6 +48,7 @@ $apps = @(
   "Rustlang.Rustup"
   "Microsoft.VisualStudio.2022.Community.Preview"
   "Kitware.CMake"
+  "Tailscale.Tailscale"
 
   # Browsers and Communication
   "Mozilla.Firefox"
