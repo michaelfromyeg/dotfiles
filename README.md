@@ -59,6 +59,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `toggle-dock` | Restart the macOS Dock |
 | `font` | Install a Nerd Font via oh-my-posh |
 | `notion` | Run Notion's environment setup |
+| `homelab` | Install Tailscale if missing, offer to create `~/.ssh/id_ed25519`, print the remaining manual steps |
 
 Windows-native scripts (`scripts/*.ps1`) run directly in PowerShell, not via
 the harness:
@@ -80,6 +81,7 @@ scripts/        # setup scripts; lib.sh holds shared log/run_cmd helpers
 dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
 config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh)
 config/git/hooks/  # global git hooks (core.hooksPath)
+hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
 claude/         # Claude Code user config (settings, CLAUDE.md, statusline, agents/)
 codex/          # Codex user config (agents/)
 skills/         # agent skills, synced to ~/.claude/skills and ~/.agents/skills
@@ -97,6 +99,30 @@ That repo symlinks its installer to `~/.config/dotfiles/private-install.sh`;
 `env.sh` copies (not symlinks) configs into place and warns about repo files
 it doesn't know how to sync. Shell config layering: `.zshrc`/`.bashrc` source
 the shared `.shellrc`; mise manages language versions.
+
+## Homelab
+
+Proxmox host `ugreen` and its guests (e.g. the `claude` VM) are reachable only
+over Tailscale, by MagicDNS short name. SSH hosts live in
+`dotfiles/.ssh/config.d/homelab`, pulled in by `Include config.d/*` in
+`config.local`. On WSL, `dotfiles env` also copies `config.d/` to
+`C:\Users\<me>\.ssh\config.d` and adds the Include there, for native Windows ssh.
+
+```sh
+dotfiles homelab   # install Tailscale, create an SSH key; then follow its prompts
+ssh claude         # shell on the VM (Tailscale SSH, no key)
+ssh claude-rc      # attach to the claude-rc tmux session
+ssh hermes         # shell on the Hermes Agent VM (Tailscale SSH, no key)
+ssh ugreen         # Proxmox host as root (key auth)
+```
+
+The WSL and Windows keys are separate files: authorize each on `ugreen` if you
+use both. Hermes settings are tracked as a template in `hermes/` (see its
+README). Nothing here runs `tailscale up` or stores an auth key; sign in by hand.
+
+Firefox: if DNS-over-HTTPS is on, it bypasses MagicDNS and Tailscale names
+stop resolving. In `about:config`, set `network.trr.excluded-domains` to
+`ts.net` (append with a comma if it already has values).
 
 ## Notes
 

@@ -1,9 +1,37 @@
 # General
 scripts/test-results.txt
 .env
+*.env
 .DS_Store
 *.bak
 *.orig
+
+# Secrets. This repo is public; none of these belong in it.
+.env.*
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
+tskey*
+*.secret
+secrets.*
+# Claude Code credentials and state (claude/ mirrors ~/.claude)
+.credentials.json
+.claude.json
+claude/projects/
+claude/history.jsonl
+# Proxmox SMTP relay (Gmail app password) and NUT/UPS credentials
+sasl_passwd*
+upsd.users
+upsmon.conf
+
+# Hermes: templates only; the live ~/.hermes holds tokens and session data
+hermes/*
+!hermes/*.example
+!hermes/README.md
 
 # Python
 scripts/__pycache__/

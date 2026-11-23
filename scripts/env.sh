@@ -94,6 +94,11 @@ run_cmd chmod 700 "$HOME/.ssh"
 run_cmd mkdir -p "$HOME/.ssh/sockets" # ControlPath dir (see config.local)
 copy_file "$script_dir/dotfiles/.ssh/config.local" "$HOME/.ssh"
 run_cmd chmod 600 "$HOME/.ssh/config.local"
+run_cmd mkdir -p "$HOME/.ssh/config.d" # Included by config.local
+for host_file in "$script_dir"/dotfiles/.ssh/config.d/*; do
+  copy_file "$host_file" "$HOME/.ssh/config.d"
+  run_cmd chmod 600 "$HOME/.ssh/config.d/$(basename "$host_file")"
+done
 if [ -f "$HOME/.ssh/config" ]; then
   if ! grep -q "Include config.local" "$HOME/.ssh/config"; then
     log "Adding Include config.local to ~/.ssh/config"
@@ -189,6 +194,28 @@ if grep -qi microsoft /proc/version 2>/dev/null; then
     log "Windows Terminal settings directory not found, skipping"
   fi
 
+  # Native Windows ssh (PowerShell, VS Code Remote-SSH) reads C:\Users\<me>\.ssh.
+  # Push only the host files: config.local's ControlMaster and UseKeychain
+  # don't work with Windows OpenSSH.
+  win_ssh="/mnt/c/Users/$win_user/.ssh"
+  if [[ -d "/mnt/c/Users/$win_user" ]]; then
+    log "Syncing SSH host files to Windows..."
+    run_cmd mkdir -p "$win_ssh/config.d"
+    for host_file in "$script_dir"/dotfiles/.ssh/config.d/*; do
+      copy_file "$host_file" "$win_ssh/config.d"
+    done
+    if ! grep -qs "Include config.d/\*" "$win_ssh/config"; then
+      log "Adding Include config.d/* to Windows ssh config"
+      if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+        backup "$win_ssh/config"
+        {
+          printf 'Include config.d/*\n\n'
+          cat "$win_ssh/config" 2>/dev/null
+        } >"$win_ssh/config.tmp"
+        mv "$win_ssh/config.tmp" "$win_ssh/config"
+      fi
+    fi
+  fi
 fi
 
 # make `run.sh` runnable from anywhere
