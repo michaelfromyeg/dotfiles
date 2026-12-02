@@ -37,7 +37,6 @@ rex.bind("ctrl+a>shift+x", "client.tab.close")
 -- Ghostty
 rex.bind("ctrl+v", "pane.paste")
 rex.bind("ctrl+shift+v", "pane.paste")
-rex.bind("ctrl+c", "pane.copy")
 rex.bind("ctrl+shift+c", "pane.copy")
 rex.bind("ctrl+d", "pane.split", { direction = "right" })
 rex.bind("ctrl+shift+d", "pane.split", { direction = "down" })
