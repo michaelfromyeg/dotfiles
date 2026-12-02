@@ -108,6 +108,7 @@ if OS.mac?
   # Cloud Storage
   cask "dropbox"
   cask "google-drive"
+  cask "nextcloud"
 
   # Utilities
   cask "calibre"

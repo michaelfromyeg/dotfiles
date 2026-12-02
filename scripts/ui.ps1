@@ -83,6 +83,7 @@ $apps = @(
   # Cloud Storage
   "Dropbox.Dropbox"
   "Google.GoogleDrive"
+  "Nextcloud.NextcloudDesktop"
 
   "PrivateInternetAccess.PrivateInternetAccess"
   "qBittorrent.qBittorrent"

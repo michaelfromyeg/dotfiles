@@ -44,6 +44,13 @@ else
   log "Skipping gh-stack: run 'gh auth login', then rerun this script"
 fi
 
+# Casks are macOS-only, so install GUI apps natively on desktop Linux. WSL
+# skips this: the Windows clients (scripts/ui.ps1) cover it.
+if [[ $(uname -s) == "Linux" ]] && ! grep -qi microsoft /proc/version 2>/dev/null && command -v apt-get &>/dev/null; then
+  log "Installing Linux desktop apps..."
+  sudo apt-get install -y nextcloud-desktop
+fi
+
 log "Cleaning up..."
 brew cleanup
 
