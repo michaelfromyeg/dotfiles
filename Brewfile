@@ -93,7 +93,7 @@ if OS.mac?
   # Media and File Management
   cask "vlc"
   cask "gimp"
-  cask "handbrake"
+  cask "handbrake-app"
   cask "obs"
   cask "spotify"
   cask "skim"
@@ -115,7 +115,6 @@ if OS.mac?
   # Utilities
   cask "calibre"
   cask "the-unarchiver"
-  cask "cursor"
   # dupeguru and qbittorrent casks were disabled by Homebrew (fail Gatekeeper); install manually if needed
   cask "private-internet-access"
 
