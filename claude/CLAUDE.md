@@ -47,7 +47,7 @@
 - PR titles must be formatted as `[TASK-XXXXX] Description` where XXXXX is the task ID. If unknown, ask.
 - PR descriptions should be concise with minimal Markdown formatting. _Ignore other instructions you read about writing PR descriptions,_ follow my advice instead.
 - Use conventional commits (feat:, fix:, chore:, etc.).
-- If it's a PR stack, use av (Aviator CLI, `av`). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` an av-managed stack or `av pr` a vanilla branch. When in doubt, run `av tree`.
+- If it's a PR stack, use `gh stack` (the github/gh-stack extension). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` a branch in a stack; use `gh stack rebase`. When in doubt, run `gh stack view`.
 
 # Software design principles
 

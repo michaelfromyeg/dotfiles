@@ -114,11 +114,6 @@ alias gsta='git stash'
 alias gstp='git stash pop'
 alias goc='git open-changed' # defined in .gitconfig
 
-# av (Aviator CLI) shortcuts for stacked PRs
-alias avs='av sync'
-alias avr='av restack'
-alias avsub='av pr --all'
-alias avt='av tree'
 alias gm='git checkout main' # (gcm is taken by 'git commit -m' above)
 
 # Combines fzf and git add into a handy workflow

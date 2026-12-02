@@ -21,3 +21,7 @@ if command -v brew &>/dev/null; then
     HOMEBREW_NO_AUTO_UPDATE=1 brew update && yes | brew upgrade
   fi
 fi
+
+if command -v gh &>/dev/null && gh extension list 2>/dev/null | grep -q .; then
+  run_cmd gh extension upgrade --all
+fi

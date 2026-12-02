@@ -37,7 +37,7 @@
 [rebase]
   autoStash = true
 # Remember conflict resolutions and replay them -- pays for itself with
-# av restacks that hit the same conflicts repeatedly
+# stack rebases that hit the same conflicts repeatedly
 [rerere]
   enabled = true
 [delta]

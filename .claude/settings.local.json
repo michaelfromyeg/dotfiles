@@ -15,7 +15,6 @@
       "Bash(git:*)",
       "Bash(gradle:*)",
       "Bash(grep:*)",
-      "Bash(gt:*)",
       "Bash(head:*)",
       "Bash(host:*)",
       "Bash(infocmp:*)",
