@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Sync MCP servers into Claude Desktop's config.
+"""Sync preferences and MCP servers into Claude Desktop's config.
 
-Reads the MCP server template from claude/desktop-mcp-servers.json,
-resolves placeholders using beeminder-utils/.env, and merges into
-Claude Desktop's claude_desktop_config.json.
+Merges claude/desktop-preferences.json into the config's "preferences", and
+the MCP server template from claude/desktop-mcp-servers.json (placeholders
+resolved from beeminder-utils/.env) into "mcpServers". Other keys the app
+writes are left alone.
+
+Not every setting can be managed here: the Code font lives in the app's
+browser storage, not this file.
 
 Works on both macOS and WSL (writing to the Windows filesystem).
 """
@@ -18,6 +22,7 @@ from pathlib import Path
 
 DOTFILES_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = DOTFILES_DIR / "claude" / "desktop-mcp-servers.json"
+PREFERENCES = DOTFILES_DIR / "claude" / "desktop-preferences.json"
 BEEMINDER_UTILS = Path.home() / "code" / "beeminder-utils"
 BEEMINDER_ENV = BEEMINDER_UTILS / ".env"
 
@@ -85,38 +90,26 @@ def get_beeminder_utils_path() -> str:
     return str(BEEMINDER_UTILS)
 
 
-def main():
-    dry_run = os.environ.get("dry", "0") in ("1", "2")
-
+def resolve_mcp_servers() -> tuple[dict, str] | None:
+    """Return the MCP servers with placeholders filled, plus the secret to redact."""
     if not BEEMINDER_ENV.is_file():
         print(
             "[env] beeminder-utils not found at ~/code/beeminder-utils, skipping MCP sync"
         )
-        return
-
-    config_path = get_claude_desktop_config_path()
-    if config_path is None or not config_path.is_file():
-        print("[env] Claude Desktop config not found, skipping MCP sync")
-        return
-
-    print("[env] Syncing Claude Desktop MCP servers...")
+        return None
 
     env = read_env(BEEMINDER_ENV)
     repo_path = get_beeminder_utils_path()
-
-    new_servers = json.loads(TEMPLATE.read_text())
-
     sep = "\\" if "\\" in repo_path else "/"
     mcp_server_path = repo_path + sep + "mcp_server.py"
+    token = env.get("BEEMINDER_AUTH_TOKEN", "")
 
     def replace_placeholders(obj):
         if isinstance(obj, str):
             return (
                 obj.replace("__BEEMINDER_MCP_SERVER__", mcp_server_path)
                 .replace("__BEEMINDER_USERNAME__", env.get("BEEMINDER_USERNAME", ""))
-                .replace(
-                    "__BEEMINDER_AUTH_TOKEN__", env.get("BEEMINDER_AUTH_TOKEN", "")
-                )
+                .replace("__BEEMINDER_AUTH_TOKEN__", token)
             )
         if isinstance(obj, dict):
             return {k: replace_placeholders(v) for k, v in obj.items()}
@@ -124,17 +117,33 @@ def main():
             return [replace_placeholders(v) for v in obj]
         return obj
 
-    new_servers = replace_placeholders(new_servers)
+    return replace_placeholders(json.loads(TEMPLATE.read_text())), token
 
+
+def main():
+    dry_run = os.environ.get("dry", "0") in ("1", "2")
+
+    config_path = get_claude_desktop_config_path()
+    if config_path is None or not config_path.is_file():
+        # The app creates this file on first launch; rerun env after that.
+        print("[env] Claude Desktop config not found, skipping Claude Desktop sync")
+        return
+
+    print("[env] Syncing Claude Desktop preferences and MCP servers...")
     config = json.loads(config_path.read_text())
-    existing_servers = config.get("mcpServers", {})
-    existing_servers.update(new_servers)
-    config["mcpServers"] = existing_servers
+    config.setdefault("preferences", {}).update(json.loads(PREFERENCES.read_text()))
+
+    token = ""
+    resolved = resolve_mcp_servers()
+    if resolved is not None:
+        servers, token = resolved
+        config.setdefault("mcpServers", {}).update(servers)
 
     if dry_run:
         # Redact resolved secrets: dry-run output lands in terminals and logs
-        token = env.get("BEEMINDER_AUTH_TOKEN", "")
-        rendered = json.dumps(config["mcpServers"], indent=2)
+        rendered = json.dumps(
+            {k: config.get(k) for k in ("preferences", "mcpServers")}, indent=2
+        )
         if token:
             rendered = rendered.replace(token, "<redacted>")
         print("[env] [DRY_RUN] Would write:", rendered)
