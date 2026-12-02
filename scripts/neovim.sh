@@ -22,10 +22,20 @@ else
   exit 1
 fi
 
-# Clone neovim repository
-git clone -b nightly https://github.com/neovim/neovim.git ~/apps/neovim
+# Clone, or update an existing checkout so reruns rebuild the latest nightly.
+src=~/apps/neovim
+if [[ -d "$src/.git" ]]; then
+  # nightly is a tag that upstream moves, so force-refresh tags before checkout.
+  git -C "$src" fetch --force --tags origin
+  git -C "$src" checkout --force nightly
+else
+  git clone -b nightly https://github.com/neovim/neovim.git "$src"
+fi
 
-cd ~/apps/neovim || exit 1
+cd "$src" || exit 1
 
-make CMAKE_BUILD_TYPE=RelWithDebInfo
-sudo make install
+# Install under ~/.local (already on PATH via .shellrc) so no sudo is needed.
+# A cached CMake prefix from an earlier build would win, so start clean.
+make distclean
+make CMAKE_BUILD_TYPE=RelWithDebInfo CMAKE_INSTALL_PREFIX="$HOME/.local"
+make install
