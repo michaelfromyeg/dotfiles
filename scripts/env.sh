@@ -223,7 +223,7 @@ run_cmd mkdir -p "$HOME/bin"
 run_cmd ln -sf "$script_dir/run.sh" "$HOME/bin/dotfiles"
 
 # Claude Desktop MCP servers (WSL and macOS)
-SYNCED_FILES+=("claude/desktop-mcp-servers.json")
+SYNCED_FILES+=("claude/desktop-mcp-servers.json" "claude/desktop-preferences.json")
 python3 "$script_dir/scripts/sync-claude-desktop.py"
 
 # Windows Terminal settings only deploy on WSL; don't warn about them elsewhere.
