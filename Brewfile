@@ -76,6 +76,7 @@ if OS.mac?
   # Coding agent CLIs
   cask "claude-code"
   cask "codex"
+  cask "antigravity-cli"
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
   # Homelab access (see scripts/homelab.sh)
   cask "tailscale-app"
