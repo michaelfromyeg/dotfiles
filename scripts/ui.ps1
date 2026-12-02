@@ -29,7 +29,6 @@ $apps = @(
   "AutoHotkey.AutoHotkey"
   "Calibre.Calibre"
   "WinDirStat.WinDirStat"
-  "Anysphere.Cursor"
   "Microsoft.PowerToys"
   "DominikReichl.KeePass"
   "JanDeDobbeleer.OhMyPosh"
