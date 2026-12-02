@@ -105,7 +105,7 @@ if OS.mac?
   cask "figma"
   cask "beeper"
   cask "cold-turkey-blocker"
-  cask "logitech-options"
+  cask "logi-options+"
   cask "keepassxc"
 
   # Cloud Storage
