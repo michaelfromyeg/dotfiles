@@ -149,6 +149,14 @@ uv pip install --system --break-system-packages pynvim || true
 
 gem install neovim || true
 
+# oh-my-pi (`omp`), a pi coding agent fork. It runs on Bun, so install it with Bun
+# (globals land in ~/.bun/bin) rather than npm, whose globals reset when mise
+# moves Node to a new LTS.
+log "Installing oh-my-pi..."
+bun install -g @oh-my-pi/pi-coding-agent || true
+export PATH="$HOME/.bun/bin:$PATH"
+check_cmd omp || true
+
 luarocks install --local luacheck || true
 
 # Install Elixir LSP
