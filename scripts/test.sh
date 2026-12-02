@@ -25,7 +25,7 @@ check_tools() {
 }
 
 check_tools ui git gh jq fzf rg fd bat eza zoxide lazygit delta oh-my-posh
-check_tools languages mise node pnpm go gopls cargo uv
+check_tools languages mise node pnpm go gopls cargo uv bun omp
 check_tools neovim nvim
 
 if ! gh extension list 2>/dev/null | grep -q 'github/gh-stack'; then

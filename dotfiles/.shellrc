@@ -434,6 +434,9 @@ export SDKMAN_DIR="$HOME/.sdkman"
 # Go itself comes from mise; this is where `go install` puts binaries.
 export PATH="$HOME/go/bin:$PATH"
 
+# Bun itself comes from mise; this is where `bun install -g` puts binaries.
+export PATH="$HOME/.bun/bin:$PATH"
+
 # oh-my-posh (if installed). Its theme uses Nerd Font icons: in Claude desktop,
 # set Settings -> Code font to "Cascadia Code NF" (installed by the Brewfile).
 if command -v oh-my-posh >/dev/null 2>&1; then
