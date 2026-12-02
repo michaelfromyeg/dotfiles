@@ -8,8 +8,8 @@ if [[ ! "$repo_name" =~ ^notion-next(-[0-9]+)?$ ]]; then
   exit 0
 fi
 
-# Escape hatch for av, which has no --no-verify passthrough:
-#   SKIP_PUSH_TESTS=1 av sync --push=yes --prune=yes
+# Escape hatch for tools that push for you without a --no-verify passthrough:
+#   SKIP_PUSH_TESTS=1 gh stack push
 # Skips lint-staged replay + tests here; the repo's .githooks/pre-push
 # (replayed-commit + main guards) still runs.
 if [ -n "${SKIP_PUSH_TESTS:-}" ]; then
@@ -17,25 +17,28 @@ if [ -n "${SKIP_PUSH_TESTS:-}" ]; then
   exit 0
 fi
 
-# Scope tests to the diff against this branch's av stack parent. av has no
-# command that prints the parent, so read it from av's metadata db (kept in
-# the git common dir so worktrees share one). Fall back to origin's default
-# branch when the branch isn't part of an av stack.
+# Scope tests to the diff against this branch's stack parent: the branch below
+# it in `gh stack view --json` (listed bottom-up), or the trunk for the bottom
+# branch. Fall back to origin's default branch when the branch isn't part of a
+# stack (or gh-stack isn't installed).
 #
 # A trunk parent resolves to its origin ref: nothing keeps the local trunk
 # branch current, and a stale one widens the range to every commit it's
 # missing (lint-staged then runs on thousands of unrelated files).
 cur_branch=$(git symbolic-ref --short HEAD 2>/dev/null)
-av_db="$(git rev-parse --git-common-dir 2>/dev/null)/av/av.db"
-base_ref=$(jq -r --arg b "$cur_branch" '.branches[$b].parent // empty | if .trunk then "origin/\(.name)" else .name end' "$av_db" 2>/dev/null)
+base_ref=$(gh stack view --json 2>/dev/null | jq -r --arg b "$cur_branch" '
+  (.branches | map(.name) | index($b)) as $i
+  | if $i == null then empty
+    elif $i == 0 then "origin/\(.trunk)"
+    else .branches[$i - 1].name end' 2>/dev/null)
 if [ -z "$base_ref" ]; then
   base_ref=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/@@')
   base_ref=${base_ref:-origin/main}
-  echo "[pre-push] no av stack parent found; using fallback base $base_ref" >&2
+  echo "[pre-push] no stack parent found; using fallback base $base_ref" >&2
 fi
 merge_base=$(git merge-base HEAD "$base_ref" 2>/dev/null)
 
-# Nothing to check if we can't resolve a merge base (e.g. the av parent points
+# Nothing to check if we can't resolve a merge base (e.g. the stack parent points
 # at a branch not present locally) or HEAD is identical to the base (e.g. boxy
 # creating a new branch off main and pushing it for the first time).
 if [ -z "$merge_base" ] || [ "$(git rev-parse HEAD)" = "$(git rev-parse "$merge_base")" ]; then

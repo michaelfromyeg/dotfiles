@@ -21,7 +21,6 @@
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "av-cli@aviator-plugins": true,
     "notion-iac@makenotion-plugins": true,
     "notion-observability@makenotion-plugins": true,
     "notion-statsig@makenotion-plugins": true,
@@ -29,12 +28,6 @@
     "local-times@michaelfromyeg": true
   },
   "extraKnownMarketplaces": {
-    "aviator-plugins": {
-      "source": {
-        "source": "github",
-        "repo": "aviator-co/agent-plugins"
-      }
-    },
     "braintrust-claude-plugin": {
       "source": {
         "source": "github",

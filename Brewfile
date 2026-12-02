@@ -3,7 +3,6 @@
 # Audit drift (things installed but not listed here):
 #   brew bundle cleanup --file=~/code/dotfiles/Brewfile
 
-tap "aviator-co/tap"
 tap "jandedobbeleer/oh-my-posh"
 tap "michaelfromorg/tiled"
 
@@ -47,8 +46,6 @@ brew "mise"
 brew "shellcheck"
 brew "shfmt"
 brew "git-branchless"
-# av (Aviator CLI) for stacked PRs
-brew "aviator-co/tap/av"
 # Rendering stuff
 brew "imagemagick"
 brew "ghostscript"

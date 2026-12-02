@@ -27,7 +27,7 @@ show_help() {
 Usage: $0 [options] [-- notion-test-args...]
 
 Options:
-  -b, --base BRANCH    Compare against BRANCH (e.g. the parent branch in your av stack).
+  -b, --base BRANCH    Compare against BRANCH (e.g. the parent branch in your gh stack).
                        When set, we discover tests ourselves over BRANCH..HEAD
                        and pass them as positional args (scoped per stack branch).
                        When unset, falls back to \`notion test --branch\`.

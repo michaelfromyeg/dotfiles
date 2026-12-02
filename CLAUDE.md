@@ -42,7 +42,7 @@ The filter matches a script name exactly first (`dotfiles test` runs only test.s
 
 ```bash
 ./scripts/test-changed.sh [options] [-- notion-test-args...]
-# -b, --base BRANCH   Compare against BRANCH (av stack parent); discovers tests
+# -b, --base BRANCH   Compare against BRANCH (gh stack parent); discovers tests
 #                     over BRANCH..HEAD. Unset: falls back to `notion test --branch`.
 # -o, --output FILE   Tee combined output to FILE ( -t appends a timestamp)
 # -u, --untracked     Also include untracked *.test.{ts,tsx,js,jsx} files
@@ -112,12 +112,12 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 
 ### Git and Branch Management
 
-I use both vanilla git and av (Aviator CLI, `av`) for branch/PR management. Detect which is in use before running commands:
+I use vanilla git with `gh` for PRs, and `gh stack` (the github/gh-stack extension) for stacked PRs. Detect which is in use before running commands:
 
-- **av stack:** Run `av tree` — if it recognizes the current branch as part of a stack, use av. Use `av` commands (`av branch`, `av pr`, `av sync`, `av restack`, etc.) instead of raw git for branch creation, rebasing, and PR submission.
+- **Stack:** Run `gh stack view` — if the current branch is part of a stack, use `gh stack` commands (`gh stack add`, `gh stack rebase`, `gh stack sync`, `gh stack submit`, etc.) instead of raw git for branching, rebasing, and PR submission.
 - **Vanilla git:** Use standard git commands and `gh` for PRs.
 
-Don't mix: e.g., don't `git rebase` an av-managed stack or `av pr` a vanilla branch.
+Don't mix: e.g., don't `git rebase` a branch in a stack.
 
 ### Modifying configs:
 
