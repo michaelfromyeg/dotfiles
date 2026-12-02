@@ -1,5 +1,72 @@
 #!/usr/bin/env bash
 
-# A sanity check.
+# Sanity check: are the tools the other scripts install on PATH, and do the
+# deployed configs still match this repo? Exits non-zero if anything is off,
+# with a hint for which script to rerun.
 
-echo "[test] Hello world!"
+# shellcheck source=lib.sh
+source "$(dirname "$0")/lib.sh"
+
+repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
+failures=0
+
+fail() {
+  log "FAIL: $*"
+  failures=$((failures + 1))
+}
+
+# Grouped by the script that installs them, so a failure says what to rerun.
+check_tools() {
+  local script=$1
+  shift
+  for tool in "$@"; do
+    check_cmd "$tool" >/dev/null || fail "$tool not found (rerun: dotfiles $script)"
+  done
+}
+
+check_tools ui git gh jq fzf rg fd bat eza zoxide lazygit delta oh-my-posh
+check_tools languages mise node pnpm go gopls cargo uv
+check_tools neovim nvim
+
+if ! gh extension list 2>/dev/null | grep -q 'github/gh-stack'; then
+  fail "gh-stack not installed (rerun: dotfiles ui)"
+fi
+
+# env.sh copies these; a difference means the repo changed since the last sync
+# (or the deployed copy was edited by hand).
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+check_synced() {
+  local src=$1 dest=$2
+  if ! cmp -s "$repo_root/$src" "$dest"; then
+    fail "$dest differs from $src (rerun: dotfiles env)"
+  fi
+}
+
+check_synced dotfiles/.shellrc "$HOME/.shellrc"
+check_synced dotfiles/.zshrc "$HOME/.zshrc"
+check_synced dotfiles/.gitconfig "$HOME/.gitconfig"
+check_synced claude/settings.json "$HOME/.claude/settings.json"
+check_synced claude/CLAUDE.md "$HOME/.claude/CLAUDE.md"
+check_synced config/mise/config.toml "$config_home/mise/config.toml"
+
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  check_synced config/ghostty/config "$config_home/ghostty/config"
+
+  if ! brew bundle check --file="$repo_root/Brewfile" &>/dev/null; then
+    fail "Brewfile not satisfied (rerun: dotfiles ui)"
+  fi
+
+  # The font can be installed yet unregistered with macOS, and then Ghostty
+  # silently falls back to its default font.
+  font=$(sed -n 's/^font-family *= *//p' "$repo_root/config/ghostty/config")
+  if [[ -n "$font" ]] && ! ghostty +list-fonts --family="$font" 2>/dev/null | grep -q .; then
+    fail "Ghostty can't find the font '$font' (is it installed and registered with macOS?)"
+  fi
+fi
+
+if [[ $failures -gt 0 ]]; then
+  log "$failures check(s) failed"
+  exit 1
+fi
+
+log "All checks passed"
