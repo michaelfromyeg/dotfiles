@@ -11,6 +11,8 @@ brew "gcc"
 brew "git"
 brew "gh"
 brew "agent-browser"
+# pi coding agent CLI (pi.dev); a formula, unlike the agent casks below
+brew "pi-coding-agent"
 brew "michaelfromorg/tiled/til"
 brew "vim"
 brew "make"
