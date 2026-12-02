@@ -26,10 +26,10 @@ log "Starting installation of programming languages and tools"
 
 # PowerShell (macOS only)
 if [[ $(uname) == "Darwin" ]]; then
-  # The stable powershell cask was removed from Homebrew; fall back to preview.
-  brew install --cask powershell || brew install --cask powershell@preview || true
-  # powershell@preview installs its binary as pwsh-preview
-  check_cmd pwsh || check_cmd pwsh-preview || true
+  # The stable powershell cask was removed from Homebrew, so use preview, which
+  # installs its binary as pwsh-preview.
+  brew install --cask powershell@preview || true
+  check_cmd pwsh-preview || true
 fi
 
 # Rust
