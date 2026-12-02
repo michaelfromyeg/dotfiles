@@ -16,11 +16,6 @@ fi
 
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/go/bin:$PATH"
-# Only add /usr/local/go/bin on Linux (manual install location)
-# On macOS, Homebrew manages Go in /opt/homebrew/bin or /usr/local/bin
-if [[ "$(uname -s)" != "Darwin" ]]; then
-  export PATH="/usr/local/go/bin:$PATH"
-fi
 
 log "Starting installation of programming languages and tools"
 
@@ -49,37 +44,10 @@ cargo install --locked cargo-edit cargo-watch cccc-cli || true
 check_cmd rustc || true
 check_cmd cargo || true
 
-# Golang (cross-platform)
-log "Installing Golang..."
-GO_VERSION="1.23.4"
-OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-ARCH=$(uname -m)
-case "$ARCH" in
-  x86_64) ARCH="amd64" ;;
-  aarch64 | arm64) ARCH="arm64" ;;
-esac
-
-if [[ "$OS" == "darwin" ]]; then
-  brew install go || brew upgrade go || true
-else
-  if ! command -v go &>/dev/null || [[ "$(go version 2>/dev/null)" != *"$GO_VERSION"* ]]; then
-    wget -q "https://go.dev/dl/go${GO_VERSION}.${OS}-${ARCH}.tar.gz"
-    sudo rm -rf /usr/local/go
-    sudo tar -C /usr/local -xzf "go${GO_VERSION}.${OS}-${ARCH}.tar.gz"
-    rm "go${GO_VERSION}.${OS}-${ARCH}.tar.gz"
-  else
-    log "Go $GO_VERSION already installed"
-  fi
-fi
-go install golang.org/x/tools/gopls@latest
-
-check_cmd go || true
-check_cmd gopls || true
-
-# mise: Node, pnpm, Erlang, Elixir and Ruby. Versions live in config/mise/config.toml
+# mise: Node, pnpm, Go, Erlang, Elixir and Ruby. Versions live in config/mise/config.toml
 # (synced to ~/.config/mise by `dotfiles env`); point mise at the repo copy so
 # this works even before env has run.
-log "Installing Node, pnpm, Erlang, Elixir and Ruby via mise..."
+log "Installing Node, pnpm, Go, Erlang, Elixir and Ruby via mise..."
 if ! command -v mise &>/dev/null; then
   if command -v brew &>/dev/null; then
     brew install mise
@@ -108,11 +76,15 @@ export PATH="$HOME/.local/share/mise/shims:$PATH"
 check_cmd node || true
 check_cmd npm || true
 check_cmd pnpm || true
+check_cmd go || true
 check_cmd erl || true
 check_cmd elixir || true
 check_cmd mix || true
 check_cmd ruby || true
 check_cmd gem || true
+
+go install golang.org/x/tools/gopls@latest
+check_cmd gopls || true
 
 # uv (Python)
 log "Installing uv for Python..."

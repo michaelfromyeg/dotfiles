@@ -71,7 +71,7 @@ zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files
 ```
 .zshrc / .bashrc (shell-specific)
   └─ sources .shellrc (universal)
-      └─ mise (single version manager: node, erlang/elixir; nvm is lazy-stubbed)
+      └─ mise (single version manager: node, go, erlang/elixir; nvm is lazy-stubbed)
       └─ environment variables
       └─ aliases and functions
 ```
