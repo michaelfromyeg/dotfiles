@@ -15,7 +15,8 @@ jobs:
         run: |
           git ls-files '*.sh' | xargs shellcheck
           shellcheck dotfiles/.shellrc dotfiles/.bashrc dotfiles/.bash_profile \
-            config/git/hooks/post-checkout config/git/hooks/pre-commit config/git/hooks/pre-push
+            config/git/hooks/post-checkout config/git/hooks/pre-commit config/git/hooks/pre-push \
+            bin/rex-open
 
       - name: shfmt
         run: |

@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+
+# Open a URL (or a bare port, meaning http://localhost:PORT) in the browser of
+# the machine you're sitting at.
+#
+# Inside Rex, the shell may run on a server (the Mac mini) while you watch it
+# from a Rex app on another machine, so `open` would launch a browser nobody
+# sees. This asks your Rex app to open the URL instead. A localhost URL only
+# exists on the server, so for a remote app it first pops Rex's Forward Port
+# dialog there.
+#
+# Used as $BROWSER inside Rex, so `gh browse`, auth flows, etc. land on your
+# screen too.
+
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  echo "usage: rex-open URL|PORT" >&2
+  exit 2
+fi
+
+target=$1
+if [[ $target =~ ^[0-9]+$ ]]; then
+  target="http://localhost:$target"
+fi
+
+open_locally() {
+  if command -v open >/dev/null 2>&1; then
+    open "$1"
+  else
+    xdg-open "$1"
+  fi
+}
+
+if [[ ${TERM_PROGRAM:-} != "rex" ]] || ! command -v rex >/dev/null 2>&1; then
+  open_locally "$target"
+  exit
+fi
+
+# Rex can't tell which app has your attention, so guess: an app connected from
+# another machine beats the server's own app (which stays open on the mini
+# whether or not you're there), and among those the newest connection wins.
+client=$(rex client ls --json | jq -r '
+  [.clients[] | select(.info.kind == "app")]
+  | sort_by(.principal.transport != "unix", .connected_at)
+  | last // empty
+  | [.client_id, .principal.transport, .info.label] | @tsv')
+
+if [[ -z $client ]]; then
+  open_locally "$target"
+  exit
+fi
+
+IFS=$'\t' read -r client_id transport label <<<"$client"
+
+if [[ $transport != "unix" ]] && [[ $target =~ ^https?://(localhost|127\.0\.0\.1)(:([0-9]+))? ]]; then
+  port=${BASH_REMATCH[3]:-80}
+  echo "localhost:$port lives on $(hostname -s). Forward port $port in the dialog on $label." >&2
+  rex -C "$client_id" "do" client.host.forward_port >/dev/null
+  exit
+fi
+
+rex -C "$client_id" "do" client.url.open url="$target" >/dev/null

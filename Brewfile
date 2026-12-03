@@ -5,6 +5,7 @@
 
 tap "jandedobbeleer/oh-my-posh"
 tap "michaelfromorg/tiled"
+tap "schpet/tap"
 
 # Core command line tools
 brew "gcc"
@@ -48,6 +49,16 @@ brew "mise"
 brew "shellcheck"
 brew "shfmt"
 brew "git-branchless"
+# Terminal-native replacements for GUI dev tools
+brew "yazi"          # file manager
+brew "harlequin"     # SQL client TUI
+brew "pgcli"         # Postgres REPL
+brew "posting"       # HTTP client TUI
+brew "xh"            # HTTP requests from the shell
+brew "lazydocker"
+brew "lnav"          # log viewer
+brew "glow"          # markdown renderer
+brew "schpet/tap/linear"
 # Rendering stuff
 brew "imagemagick"
 brew "ghostscript"

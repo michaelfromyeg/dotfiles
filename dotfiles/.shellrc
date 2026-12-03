@@ -27,7 +27,11 @@ esac
 
 # Zed needs --wait so editor-blocking tools (git, crontab -e, kubectl edit)
 # get a real editing session; nvim covers machines where zed isn't installed.
-if command -v zed >/dev/null 2>&1; then
+# Inside Rex the shell may be on a machine you're only watching remotely, where
+# a GUI editor would open off-screen, so stay in the terminal there.
+if [ "$TERM_PROGRAM" = "rex" ] && command -v nvim >/dev/null 2>&1; then
+  export EDITOR=nvim
+elif command -v zed >/dev/null 2>&1; then
   export EDITOR="zed --wait"
 elif command -v nvim >/dev/null 2>&1; then
   export EDITOR=nvim
@@ -35,6 +39,11 @@ else
   export EDITOR=vim
 fi
 export VISUAL="$EDITOR"
+
+# Send `gh browse`, auth links, etc. to the Rex app you're actually using.
+if [ "$TERM_PROGRAM" = "rex" ]; then
+  export BROWSER=rex-open
+fi
 
 # -F: quit if one screen, -R: pass through colors (delta/bat), -X: keep output
 # on screen after quit

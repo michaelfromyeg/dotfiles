@@ -49,6 +49,7 @@ dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .
 claude/                # Claude Code user-level config (settings.json, CLAUDE.md)
 skills/                # Agent skills -> ~/.claude/skills (Claude Code) and ~/.agents/skills (Codex)
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
+bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 ```
 
 ### Key Design Patterns
@@ -81,6 +82,7 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
 - `claude/*` → `~/.claude/`
+- `bin/*` → `~/bin/`
 
 ## Key Files
 
