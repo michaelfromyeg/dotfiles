@@ -117,7 +117,9 @@ def resolve_mcp_servers() -> tuple[dict, str] | None:
             return [replace_placeholders(v) for v in obj]
         return obj
 
-    return replace_placeholders(json.loads(TEMPLATE.read_text())), token
+    servers = json.loads(TEMPLATE.read_text())
+    servers.pop("$schema", None)  # the template's schema reference, not a server
+    return replace_placeholders(servers), token
 
 
 def main():

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Codex custom agent",
+  "description": "A Codex subagent definition (codex/agents/*.toml, installed to ~/.codex/agents). Other keys override Codex config for the agent, so they're allowed.",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "description": { "type": "string", "minLength": 1 },
+    "developer_instructions": { "type": "string", "minLength": 1 }
+  },
+  "required": ["name", "description", "developer_instructions"]
+}

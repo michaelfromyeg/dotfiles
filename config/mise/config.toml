@@ -1,3 +1,4 @@
+#:schema https://mise.jdx.dev/schema/mise.json
 # mise is the single version manager (see the Languages section of .shellrc).
 # Synced to ~/.config/mise/config.toml by `dotfiles env`.
 

@@ -1,3 +1,4 @@
+#:schema ../../schemas/codex-agent.schema.json
 name = "test-quality"
 description = """\
 Runs the test-quality skill (~/.agents/skills/test-quality/SKILL.md, which holds the full description and rules), measuring whether new or changed tests would catch regressions. Use only when the user asks for a test-quality review, since it temporarily rewrites source files.\

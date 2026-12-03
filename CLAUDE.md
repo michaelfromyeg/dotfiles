@@ -28,6 +28,7 @@ dotfiles languages     # Install programming languages
 dotfiles neovim        # Build Neovim from source
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
 dotfiles agent-mcp      # Register MCP servers from agents/mcp-servers.json with every agent
+dotfiles validate-schemas # Check every JSON/YAML/TOML config against its declared schema (CI runs it too)
 ```
 
 Fresh machines bootstrap with `bootstrap.sh` (curl-able; clones to `~/code/dotfiles` and runs `env`).
@@ -52,6 +53,7 @@ codex/                 # Codex-only config (subagents)
 skills/                # Agent skills -> ~/.claude/skills, ~/.agents/skills (Codex, pi), ~/.omp/agent/skills, ~/.gemini/skills
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
+schemas/               # JSON Schemas for this repo's own config formats (e.g. agents/mcp-servers.json)
 ```
 
 ### Key Design Patterns
@@ -87,6 +89,8 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
 - `agents/mcp-servers.json` -> every agent's MCP config via `scripts/agent-mcp.sh`. An `agents` list on a server limits it to those agents, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors.
 - `bin/*` → `~/bin/`
+
+**Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `dotfiles validate-schemas` after editing configs.
 
 ## Key Files
 

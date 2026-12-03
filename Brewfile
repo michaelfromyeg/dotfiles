@@ -48,6 +48,7 @@ brew "direnv"
 brew "mise"
 brew "shellcheck"
 brew "shfmt"
+brew "check-jsonschema" # dotfiles validate-schemas
 brew "git-branchless"
 # Terminal-native replacements for GUI dev tools
 brew "yazi"          # file manager
