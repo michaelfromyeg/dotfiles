@@ -75,16 +75,6 @@ alias rs3='cd "$HOME/code/rowspace-3"'
 alias rs4='cd "$HOME/code/rowspace-4"'
 alias rs5='cd "$HOME/code/rowspace-5"'
 
-# Reset terminal after SSH to clear any terminfo weirdness. Only for
-# interactive sessions -- `reset` on a non-tty emits escape junk, and scripted
-# ssh calls shouldn't clear scrollback.
-ssh() {
-  command ssh "$@"
-  local _rc=$?
-  [ -t 1 ] && [ -t 0 ] && reset
-  return $_rc
-}
-
 # (quick) git aliases; more in gitconfig
 alias g='git'
 alias ga='git add'
