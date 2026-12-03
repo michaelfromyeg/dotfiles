@@ -39,7 +39,9 @@
 
 ## Workflow
 
-- Prefix branches with `michaelfromyeg--`
+- Name branches `michaelfromyeg--<descriptive-name>`, e.g. `michaelfromyeg--fix-login-redirect`. Don't put the ticket ID in the branch name.
+- When starting work, make sure it has a ticket: use the one I gave you, or find an existing one. If there isn't one, ask me, or create one if I've said to.
+- Start every PR title with the ticket ID, e.g. `ENG-123 Fix login redirect loop`.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
 - PR descriptions should be concise with minimal Markdown formatting.
 - Use conventional commits (feat:, fix:, chore:, etc.).
