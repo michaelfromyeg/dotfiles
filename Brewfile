@@ -102,6 +102,7 @@ if OS.mac?
 
   # Development
   cask "visual-studio-code"
+  cask "powershell@preview" # pwsh, to run the Windows scripts (scripts/*.ps1) locally; the stable cask was removed
   cask "zed"
   cask "zed-delta"
   # Coding agent CLIs
