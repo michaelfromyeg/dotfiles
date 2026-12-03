@@ -6,6 +6,11 @@
       "name": "local-times",
       "source": "./mods/local-times",
       "description": "Annotates UTC times in Claude's replies with your local time."
+    },
+    {
+      "name": "agent-env",
+      "source": "./mods/agent-env",
+      "description": "Starts each session with an Environment block: machine, shell behavior, and where the user is."
     }
   ]
 }

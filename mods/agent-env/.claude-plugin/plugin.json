@@ -1,0 +1,5 @@
+{
+  "name": "agent-env",
+  "version": "0.1.0",
+  "description": "Starts each session with an Environment block: the machine, how its shell behaves, and whether the user is at this machine or watching through Rex."
+}

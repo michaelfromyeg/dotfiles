@@ -217,6 +217,23 @@ if command -v rex >/dev/null 2>&1; then
   fi
 fi
 
+# The Environment block (bin/agent-env) at the start of each Codex session.
+# Claude Code gets it from the agent-env plugin. Codex asks you to approve a
+# new hook once. Rex's hook lives in the same file, so add ours rather than
+# replacing the file.
+codex_hooks="$HOME/.codex/hooks.json"
+agent_env_hook=$(jq -n --arg cmd "$HOME/bin/agent-env" \
+  '{hooks: [{type: "command", command: $cmd, timeout: 10, statusMessage: "Describing the environment"}]}')
+if ! jq -e --arg cmd "$HOME/bin/agent-env" \
+  'any(.hooks.SessionStart[]?.hooks[]?; .command == $cmd)' "$codex_hooks" >/dev/null 2>&1; then
+  log "Adding the agent-env SessionStart hook to $codex_hooks"
+  if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+    existing_hooks='{}'
+    [ -f "$codex_hooks" ] && existing_hooks=$(cat "$codex_hooks")
+    jq --argjson entry "$agent_env_hook" '.hooks.SessionStart += [$entry]' <<<"$existing_hooks" >"$codex_hooks"
+  fi
+fi
+
 # Register the MCP servers declared in agents/mcp-servers.json with each agent.
 SYNCED_FILES+=("agents/mcp-servers.json")
 run_cmd bash "$script_dir/scripts/agent-mcp.sh"

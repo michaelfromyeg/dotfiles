@@ -16,6 +16,7 @@ set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
   echo "usage: rex-open URL|PORT" >&2
+  echo "       rex-open --client   # print the Rex app the user is at: ID, transport, label" >&2
   exit 2
 fi
 
@@ -32,19 +33,32 @@ open_locally() {
   fi
 }
 
-if [[ ${TERM_PROGRAM:-} != "rex" ]] || ! command -v rex >/dev/null 2>&1; then
-  open_locally "$target"
-  exit
-fi
+in_rex() {
+  [[ ${TERM_PROGRAM:-} == "rex" ]] && command -v rex >/dev/null 2>&1
+}
 
 # Rex can't tell which app has your attention, so guess: an app connected from
 # another machine beats the server's own app (which stays open on the mini
 # whether or not you're there), and among those the newest connection wins.
-client=$(rex client ls --json | jq -r '
-  [.clients[] | select(.info.kind == "app")]
-  | sort_by(.principal.transport != "unix", .connected_at)
-  | last // empty
-  | [.client_id, .principal.transport, .info.label] | @tsv')
+current_client() {
+  rex client ls --json | jq -r '
+    [.clients[] | select(.info.kind == "app")]
+    | sort_by(.principal.transport != "unix", .connected_at)
+    | last // empty
+    | [.client_id, .principal.transport, .info.label] | @tsv'
+}
+
+if [[ $target == "--client" ]]; then
+  in_rex && current_client
+  exit
+fi
+
+if ! in_rex; then
+  open_locally "$target"
+  exit
+fi
+
+client=$(current_client)
 
 if [[ -z $client ]]; then
   open_locally "$target"
