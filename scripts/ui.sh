@@ -33,16 +33,18 @@ fi
 log "Installing from Brewfile..."
 brew bundle --file="$repo_root/Brewfile"
 
-# gh-stack (stacked PRs) is a gh extension, not a Homebrew package. Installing
-# needs a gh login, so skip with a hint instead of failing a fresh machine.
-if gh extension list 2>/dev/null | grep -q 'github/gh-stack'; then
-  log "gh-stack already installed"
-elif gh auth status &>/dev/null; then
-  log "Installing gh-stack..."
-  gh extension install github/gh-stack
-else
-  log "Skipping gh-stack: run 'gh auth login', then rerun this script"
-fi
+# gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
+# with a hint instead of failing a fresh machine.
+for extension in github/gh-stack dlvhdr/gh-dash; do
+  if gh extension list 2>/dev/null | grep -q "$extension"; then
+    log "$extension already installed"
+  elif gh auth status &>/dev/null; then
+    log "Installing $extension..."
+    run_cmd gh extension install "$extension"
+  else
+    log "Skipping $extension: run 'gh auth login', then rerun this script"
+  fi
+done
 
 # Casks are macOS-only, so install GUI apps natively on desktop Linux. WSL
 # skips this: the Windows clients (scripts/ui.ps1) cover it.

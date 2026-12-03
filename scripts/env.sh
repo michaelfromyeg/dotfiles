@@ -217,9 +217,12 @@ if grep -qi microsoft /proc/version 2>/dev/null; then
   fi
 fi
 
-# make `run.sh` runnable from anywhere
+# make `run.sh` runnable from anywhere, plus standalone commands in bin/
 run_cmd mkdir -p "$HOME/bin"
 run_cmd ln -sf "$script_dir/run.sh" "$HOME/bin/dotfiles"
+for command_file in "$script_dir"/bin/*; do
+  copy_file "$command_file" "$HOME/bin"
+done
 
 # Claude Desktop MCP servers (WSL and macOS)
 SYNCED_FILES+=("claude/desktop-mcp-servers.json" "claude/desktop-preferences.json")
@@ -246,7 +249,7 @@ WARN_YELLOW='\033[0;33m'
 WARN_NC='\033[0m'
 unsynced=0
 
-for dir in dotfiles claude codex zed; do
+for dir in dotfiles claude codex zed bin; do
   [[ ! -d "$script_dir/$dir" ]] && continue
   while IFS= read -r file; do
     rel="$dir/$file"

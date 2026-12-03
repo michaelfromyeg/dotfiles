@@ -2,3 +2,9 @@ git:
   pagers:
     - colorArg: always
       pager: delta --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format="lazygit-edit://{path}:{line}"
+os:
+  # Inside Rex the shell may be on another machine than the screen you're
+  # using; OSC 52 copies to the clipboard of the machine running the terminal.
+  copyToClipboardCmd: printf "\033]52;c;$(printf %s {{text}} | base64 | tr -d '\n')\a" > /dev/tty
+  # $BROWSER is rex-open inside Rex, so PR links open on your screen.
+  openLink: ${BROWSER:-open} {{link}}
