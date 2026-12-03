@@ -15,7 +15,7 @@
 ## My Quirks
 
 - Prefer rebasing over merge commits.
-- I force the "original" working recent to be at main. You cannot create a branch in the original clone of a repository; prefer a worktree and keep the original checkout on main. Always work off of latest main.
+- I force the "original" working tree to be at main. You cannot create a branch in the original clone of a repository; prefer a worktree and keep the original checkout on main. Always work off of latest main.
 - I have some custom global git hooks I like to run; if they're blocking you, disable them temporarily, but preferably you use them. I prefer earlier signal, versus finding out in CI.
 
 ## Code Style
