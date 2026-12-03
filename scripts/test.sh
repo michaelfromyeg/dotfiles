@@ -72,8 +72,13 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 
   # The font can be installed yet unregistered with macOS, and then Ghostty
   # silently falls back to its default font.
+  # Ghostty only puts its CLI on PATH in its own terminals, so fall back to
+  # the app bundle (e.g. when running under Rex).
+  ghostty_bin=$(command -v ghostty || echo /Applications/Ghostty.app/Contents/MacOS/ghostty)
   font=$(sed -n 's/^font-family *= *//p' "$repo_root/config/ghostty/config")
-  if [[ -n "$font" ]] && ! ghostty +list-fonts --family="$font" 2>/dev/null | grep -q .; then
+  if [[ ! -x "$ghostty_bin" ]]; then
+    fail "Ghostty not installed (rerun: dotfiles ui)"
+  elif [[ -n "$font" ]] && ! "$ghostty_bin" +list-fonts --family="$font" 2>/dev/null | grep -q .; then
     fail "Ghostty can't find the font '$font' (is it installed and registered with macOS?)"
   fi
 fi
