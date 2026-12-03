@@ -44,23 +44,20 @@ rex.bind("ctrl+shift+d", "pane.split", { direction = "down" })
 rex.bind("alt+d", "pane.send_key", { key = "ctrl+d" })
 rex.bind("ctrl+t", "client.tab.new")
 
--- ctrl+z is undo, as everywhere else on this Mac (Karabiner swaps ctrl/cmd
--- outside terminals): it sends ctrl+_ (0x1f), the undo key in zsh's line
--- editor and Claude Code's prompt. A paste is one undo step in both, so this
--- removes a whole bad paste. Suspend (^Z, 0x1a) moves to ctrl+shift+z.
+-- ctrl+shift+z is undo, alongside ctrl+shift+c/v for copy and paste; ctrl+z
+-- stays suspend. It sends ctrl+_ (0x1f), the undo key in zsh's line editor. A
+-- paste is one undo step, so this removes a whole bad paste. Programs that use
+-- the kitty keyboard protocol (Claude Code, Codex) get the key itself instead,
+-- and bind it to undo in their own config.
 --
 -- pane.send_key can't produce ctrl+_ (it has no legacy encoding), and the app
--- skips bindings to init.lua actions, so bind Lua functions: the app forwards
--- those keys to the server, which writes the byte to the focused terminal.
-local function write_to_terminal(data)
-  return function(ctx)
-    return rex.call("block.method", {
-      session_id = ctx.session_id,
-      block_id = ctx.block_id,
-      method = "write",
-      args = { data = data },
-    })
-  end
-end
-rex.bind("ctrl+z", write_to_terminal("\031"))
-rex.bind("ctrl+shift+z", write_to_terminal("\026"))
+-- skips bindings to init.lua actions, so bind a Lua function: the app forwards
+-- the key to the server, which writes the byte to the focused terminal.
+rex.bind("ctrl+shift+z", function(ctx)
+  return rex.call("block.method", {
+    session_id = ctx.session_id,
+    block_id = ctx.block_id,
+    method = "write",
+    args = { data = "\031" },
+  })
+end)
