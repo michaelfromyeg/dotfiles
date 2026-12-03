@@ -46,6 +46,12 @@
 - Format PR titles as `<ticket ID>: <descriptive title>`, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
 - PR descriptions should be concise with minimal Markdown formatting.
+- Make every PR and ticket you write traceable to the agent session(s) that produced it: end the PR description (and any ticket you create or comment on) with the command to resume your session, run from the directory you ran in, e.g. `cd ~/code/foo && claude --resume <id>`. If earlier sessions contributed (e.g. a previous PR body already lists one), keep those lines and add yours. Read the ID from the environment; never guess it:
+  - Claude Code: `claude --resume "$CLAUDE_CODE_SESSION_ID"`
+  - Codex: `codex resume "$CODEX_THREAD_ID"`
+  - pi: `pi --session "$PI_SESSION_ID"`
+  - omp: `omp --resume "$PI_SESSION_ID"`
+  - Anything else: find your agent's equivalent; if you can't, say so in the PR instead of leaving it out silently.
 - Use conventional commits (feat:, fix:, chore:, etc.).
 - If it's a PR stack, use `gh stack` (the github/gh-stack extension). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` a branch in a stack; use `gh stack rebase`. When in doubt, run `gh stack view`.
 
