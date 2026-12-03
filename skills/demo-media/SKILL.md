@@ -98,9 +98,34 @@ a frame (`ffmpeg -v error -ss 2 -i demo.mp4 -frames:v 1 frame.png`) and read
 that. Check the change is visible, nothing sensitive is on screen (tokens,
 customer data, other tabs), and the text is legible.
 
-## Getting it to the user or into a PR
+## Getting it into a PR or issue
 
-GitHub has no API for PR attachments, so `gh` can't upload images. Give the
-user the absolute paths and say what each file shows, so they can drag them
-into the PR. If they're working on another machine through Rex, they can pull
-the files over with `rex cp ':<path>' .` run on their own machine.
+`gh` uploads media with `--attach` on `pr create`, `pr edit`, `pr comment`,
+`issue create`, `issue edit` and `issue comment`. Repeat the flag per file (up
+to 50). Supported: png, jpg, gif, webp, svg (10 MB max) and mp4, mov, webm.
+
+Reference each file in the body by its local path, where it should appear;
+`gh` swaps in the uploaded URL. Files the body doesn't reference are appended
+at the end. Give images alt text after `#` (videos can't have any):
+
+```bash
+cat > "$out/body.md" <<'EOF'
+Fixes the redirect loop after login.
+
+![Login page after the fix](./after.png)
+EOF
+gh pr edit --body-file "$out/body.md" \
+  --attach "$out/after.png" \
+  --attach "$out/demo.mp4"
+```
+
+Paths in a `--body-file` resolve relative to that file's directory, so keep
+the body next to the media. Editing replaces the whole description: start from
+`gh pr view --json body -q .body` when there's existing text to keep.
+
+After attaching, open the PR (`gh pr view --web`, or read it with
+agent-browser) and check the media renders.
+
+To hand files to the user instead, give the absolute paths and say what each
+shows. If they're working on another machine through Rex, they can pull the
+files over with `rex cp ':<path>' .` run on their own machine.
