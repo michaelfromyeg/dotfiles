@@ -144,7 +144,8 @@ run_cmd vim +PlugInstall +qall
 # Claude Code user-level config (~/.claude/ is not XDG, so handled separately)
 run_cmd mkdir -p "$HOME/.claude"
 copy_file "$script_dir/claude/statusline-command.sh" "$HOME/.claude"
-# ctrl+z is undo in the prompt, matching Rex (config/rex/init.lua).
+# Undo in the prompt is ctrl+z. Elsewhere it's ctrl+shift+z (config/rex/init.lua),
+# but Claude Code hardwires ctrl+shift+z to suspend; only ctrl+z can be rebound.
 copy_file "$script_dir/claude/keybindings.json" "$HOME/.claude"
 
 # Claude Code writes to settings.json itself (e.g. auto mode's work-specific
@@ -236,6 +237,20 @@ if ! jq -e --arg cmd "$HOME/bin/agent-env" \
     [ -f "$codex_hooks" ] && existing_hooks=$(cat "$codex_hooks")
     jq --argjson entry "$agent_env_hook" '.hooks.SessionStart += [$entry]' <<<"$existing_hooks" >"$codex_hooks"
   fi
+fi
+
+# ctrl+shift+z is undo in Codex's composer, matching Rex (config/rex/init.lua).
+# Codex reserves ctrl+z for suspend. Its own defaults (alt+z, cmd+z, F7) are
+# kept, since setting the action replaces them. Codex writes its own state to
+# config.toml, so add the table only when it's missing.
+codex_config="$HOME/.codex/config.toml"
+if ! grep -q '^\[tui\.keymap\.composer\]' "$codex_config" 2>/dev/null; then
+  log "Adding ctrl+shift+z undo to $codex_config"
+  if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+    printf '\n[tui.keymap.composer]\nundo = ["ctrl-shift-z", "alt-z", "super-z", "f7"]\n' >>"$codex_config"
+  fi
+elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
+  log "Warning: $codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
 
 # Register the MCP servers declared in agents/mcp-servers.json with each agent.
