@@ -27,7 +27,7 @@ dotfiles ui            # Install CLI tools + apps via `brew bundle` (Brewfile)
 dotfiles languages     # Install programming languages
 dotfiles neovim        # Build Neovim from source
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
-dotfiles claude-mcp     # Register user-scoped MCP servers from claude/mcp-servers.json
+dotfiles agent-mcp      # Register MCP servers from agents/mcp-servers.json with every agent
 ```
 
 Fresh machines bootstrap with `bootstrap.sh` (curl-able; clones to `~/code/dotfiles` and runs `env`).
@@ -46,8 +46,10 @@ run.sh                 # Main entry point harness
 scripts/               # Modular setup scripts (.sh for POSIX, .ps1 for Windows)
 config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .tmux.conf)
-claude/                # Claude Code user-level config (settings.json, CLAUDE.md)
-skills/                # Agent skills -> ~/.claude/skills (Claude Code) and ~/.agents/skills (Codex)
+agents/                # Shared by every coding agent (Claude Code, Codex, pi, omp): AGENTS.md, mcp-servers.json
+claude/                # Claude Code-only config (settings.json, statusline, subagents)
+codex/                 # Codex-only config (subagents)
+skills/                # Agent skills -> ~/.claude/skills, ~/.agents/skills (Codex, pi), ~/.omp/agent/skills
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 ```
@@ -81,7 +83,8 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `config/*` → `~/.config/`
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
-- `claude/*` → `~/.claude/`
+- `agents/AGENTS.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.omp/agent/AGENTS.md`
+- `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
 - `bin/*` → `~/bin/`
 
 ## Key Files

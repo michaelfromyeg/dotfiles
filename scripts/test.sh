@@ -45,8 +45,17 @@ check_synced() {
 check_synced dotfiles/.shellrc "$HOME/.shellrc"
 check_synced dotfiles/.zshrc "$HOME/.zshrc"
 check_synced dotfiles/.gitconfig "$HOME/.gitconfig"
-check_synced claude/settings.json "$HOME/.claude/settings.json"
-check_synced claude/CLAUDE.md "$HOME/.claude/CLAUDE.md"
+check_synced agents/AGENTS.md "$HOME/.claude/CLAUDE.md"
+check_synced agents/AGENTS.md "$HOME/.codex/AGENTS.md"
+check_synced agents/AGENTS.md "$HOME/.pi/agent/AGENTS.md"
+check_synced agents/AGENTS.md "$HOME/.omp/agent/AGENTS.md"
+
+# env.sh merges settings.json rather than copying it, so the live file may
+# carry extra keys; it's in sync when merging the repo's copy changes nothing.
+claude_settings="$HOME/.claude/settings.json"
+if ! jq -e --slurpfile repo "$repo_root/claude/settings.json" '. == (. * $repo[0])' "$claude_settings" >/dev/null 2>&1; then
+  fail "$claude_settings is missing settings from claude/settings.json (rerun: dotfiles env)"
+fi
 check_synced config/mise/config.toml "$config_home/mise/config.toml"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
