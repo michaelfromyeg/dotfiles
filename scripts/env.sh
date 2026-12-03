@@ -79,6 +79,8 @@ fi
 # the 'real' dotfiles
 copy_file "$script_dir"/dotfiles/.shellrc "$HOME"
 copy_file "$script_dir"/dotfiles/.zshrc "$HOME"
+copy_file "$script_dir"/dotfiles/.zshenv "$HOME"
+copy_file "$script_dir"/dotfiles/.agentrc "$HOME"
 copy_file "$script_dir"/dotfiles/.zsh_plugins.txt "$HOME"
 copy_file "$script_dir"/dotfiles/.bashrc "$HOME"
 copy_file "$script_dir"/dotfiles/.bash_profile "$HOME"

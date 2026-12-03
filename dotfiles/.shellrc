@@ -50,21 +50,9 @@ fi
 export LESS="-FRX"
 export PAGER=less
 
-# Coding agents run their commands through this shell, but they write bash and
-# expect standard tools. AI_AGENT is the shared marker (Claude Code, pi, omp);
-# the others cover agents that don't set it. Claude Code and Codex snapshot
-# this shell's aliases and options, so what's set here is what agents get.
-if [ -n "${AI_AGENT:-}${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${GEMINI_CLI:-}" ]; then
-  export DOTFILES_AGENT_SHELL=1
-fi
-
-# zsh differs from bash in two ways that silently break agent commands:
-# unquoted $var isn't split into words (cmd=(...) style is needed instead), and
-# a glob that matches nothing is an error rather than passed through, which
-# also bites unquoted URLs with ? in them. Make zsh behave like bash for agents.
-if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ]; then
-  setopt sh_word_split no_nomatch
-fi
+# Detects coding agents (DOTFILES_AGENT_SHELL) and makes zsh act like bash for
+# them. zsh already read it via .zshenv; bash needs it here.
+[ -f "$HOME/.agentrc" ] && . "$HOME/.agentrc"
 
 # Some common aliases
 # Use eza if available, otherwise fall back to ls. Agents keep the real ls,

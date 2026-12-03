@@ -1,0 +1,20 @@
+# shellcheck shell=sh
+# Settings for shells that coding agents run commands in. Agents write bash and
+# expect standard tools, so make zsh act like bash and skip aliases that change
+# standard commands (see .shellrc).
+#
+# Sourced by .zshenv, which every zsh reads (including the non-interactive
+# `zsh -c` / `zsh -lc` shells agents use), and by .shellrc for bash.
+
+# AI_AGENT is the shared marker (Claude Code, pi, omp); the others cover agents
+# that don't set it.
+if [ -n "${AI_AGENT:-}${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${GEMINI_CLI:-}" ]; then
+  export DOTFILES_AGENT_SHELL=1
+fi
+
+# zsh differs from bash in two ways that silently break agent commands: an
+# unquoted $var isn't split into words, and a glob that matches nothing is an
+# error instead of passing through (which also breaks unquoted URLs with ?).
+if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ]; then
+  setopt sh_word_split no_nomatch
+fi

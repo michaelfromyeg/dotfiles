@@ -24,10 +24,11 @@ echo "- Machine: $machine ($os, $(uname -m))."
 
 bin_dir=$(cd "$(dirname "$0")" && pwd)
 
-# Ask an interactive zsh in this agent's environment rather than assuming:
-# .shellrc only makes zsh bash-like when it recognizes the agent.
+# Ask zsh in this agent's environment rather than assuming: .agentrc only makes
+# it bash-like when it recognizes the agent. Non-interactive, like the shells
+# agents run commands in.
 zsh_acts_like_bash() {
-  zsh -ic '[[ -o sh_word_split && ! -o nomatch ]]' </dev/null >/dev/null 2>&1
+  zsh -c '[[ -o sh_word_split && ! -o nomatch ]]' </dev/null >/dev/null 2>&1
 }
 
 case "$(basename "${SHELL:-}")" in
@@ -47,8 +48,12 @@ case "$(basename "${SHELL:-}")" in
 esac
 
 if [[ ${TERM_PROGRAM:-} == "rex" ]] && command -v rex >/dev/null 2>&1; then
-  IFS=$'\t' read -r _ transport label <<<"$("$bin_dir/rex-open" --client)"
-  if [[ -n ${transport:-} && $transport != "unix" ]]; then
+  # Fails when a sandbox blocks the Rex socket (e.g. Codex's read-only mode).
+  client=$("$bin_dir/rex-open" --client 2>/dev/null)
+  IFS=$'\t' read -r _ transport label <<<"$client"
+  if [[ -z $client ]]; then
+    echo "- User: in a Rex terminal, possibly watching from another machine (couldn't reach Rex to check). If so, GUI apps, open and pbcopy won't reach them; open URLs with rex-open and hand over text inline."
+  elif [[ $transport != "unix" ]]; then
     echo "- User: in a Rex terminal, watching from \"$label\", another machine. GUI apps, open, pbcopy and notifications act on $machine, where they won't see them. Open URLs (and localhost ports) on their screen with rex-open; hand over text inline, not via the clipboard; they can fetch files with rex cp."
   else
     echo "- User: in a Rex terminal on this machine."
