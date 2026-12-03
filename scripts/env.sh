@@ -83,7 +83,6 @@ copy_file "$script_dir"/dotfiles/.bashrc "$HOME"
 copy_file "$script_dir"/dotfiles/.bash_profile "$HOME"
 copy_file "$script_dir/dotfiles/.vimrc" "$HOME"
 copy_file "$script_dir/dotfiles/.gitconfig" "$HOME"
-copy_file "$script_dir/dotfiles/.gitconfig-notion" "$HOME"
 copy_file "$script_dir/dotfiles/.tmux.conf" "$HOME"
 copy_file "$script_dir/dotfiles/.ripgreprc" "$HOME"
 copy_file "$script_dir/dotfiles/.gitignore_global" "$HOME"
@@ -171,15 +170,15 @@ copy_file "$script_dir/zed/settings.json" "$config_home/zed"
 copy_file "$script_dir/zed/keymap.json" "$config_home/zed"
 
 # Install the Claude Code plugins declared in settings.json (no-op if the
-# claude CLI isn't present yet, e.g. early in a fresh Boxy provision).
+# claude CLI isn't present yet).
 run_cmd bash "$script_dir/scripts/claude-plugins.sh"
 
 # Register the user-scoped MCP servers declared in claude/mcp-servers.json.
 SYNCED_FILES+=("claude/mcp-servers.json")
 run_cmd bash "$script_dir/scripts/claude-mcp.sh"
 
-# Narrow fetches and schedule git maintenance for the repos git-repos.sh lists.
-run_cmd bash "$script_dir/scripts/git-repos.sh"
+# Run `dotfiles update` daily via launchd (macOS) or a systemd user timer.
+run_cmd bash "$script_dir/scripts/daily-update.sh"
 
 # Windows Terminal settings (WSL only — push config to Windows filesystem)
 if grep -qi microsoft /proc/version 2>/dev/null; then
@@ -232,53 +231,7 @@ SYNCED_FILES+=("dotfiles/windows-terminal.json")
 # Cold Turkey block lists are imported manually via the app's UI, not deployed.
 SYNCED_FILES+=("dotfiles/cold-turkey-block-lists.ctbbl")
 
-# Boxy remote dev profile (macOS only — synced to boxy containers from laptop)
-if [[ "$(uname -s)" == "Darwin" ]]; then
-  log "Setting up boxy profile..."
-
-  boxy_dotfiles="$HOME/.boxy/profile/dotfiles"
-  boxy_config="$boxy_dotfiles/.config"
-
-  run_cmd mkdir -p "$boxy_dotfiles"
-  run_cmd mkdir -p "$boxy_config"
-
-  # Shell configs
-  copy_file "$script_dir/dotfiles/.shellrc" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.zshrc" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.zsh_plugins.txt" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.bashrc" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.bash_profile" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.vimrc" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.gitconfig" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.gitconfig-notion" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.ripgreprc" "$boxy_dotfiles"
-  copy_file "$script_dir/dotfiles/.gitignore_global" "$boxy_dotfiles"
-
-  # tmux.conf — append zsh as default shell for boxy sessions
-  copy_file "$script_dir/dotfiles/.tmux.conf" "$boxy_dotfiles"
-  if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
-    printf '\n# Boxy: use zsh as default shell\nset-option -g default-shell /usr/bin/zsh\n' >>"$boxy_dotfiles/.tmux.conf"
-  fi
-
-  # App configs (skip ghostty — macOS-only terminal)
-  for dir in bat git lazygit nvim ohmyposh; do
-    if [ -d "$script_dir/config/$dir" ]; then
-      run_cmd rm -rf "$boxy_config/$dir"
-      run_cmd cp -r "$script_dir/config/$dir" "$boxy_config"
-    fi
-  done
-
-  # Claude Code config
-  boxy_claude="$boxy_dotfiles/.claude"
-  run_cmd mkdir -p "$boxy_claude"
-  copy_file "$script_dir/claude/CLAUDE.md" "$boxy_claude"
-  copy_file "$script_dir/claude/settings.json" "$boxy_claude"
-
-  # The boxy init script itself lives in the private layer, whose installer
-  # deploys it to ~/.boxy/profile/init.sh.
-fi
-
-# Optional private layer: work-specific config that has no business in a public
+# Optional private layer: config that has no business in a public
 # repo. It registers itself here by symlink, and deploys on top of everything
 # above, so it has to run last. Absent on personal machines.
 private_install="$HOME/.config/dotfiles/private-install.sh"

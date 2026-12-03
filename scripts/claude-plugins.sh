@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 
 # Installs the Claude Code marketplaces and plugins declared in
-# claude/settings.json, so the same set is present on every machine -- laptop
-# and Boxy remote dev containers alike. env.sh calls this after syncing the
-# Claude config, and Boxy's init.sh runs `dotfiles env`, so it reaches both.
+# claude/settings.json, so the same set is present on every machine. env.sh
+# calls this after syncing the Claude config.
 #
 # settings.json is the source of truth: enabledPlugins says which plugins to
 # install, extraKnownMarketplaces says which github marketplaces they come
-# from. The makenotion-plugins marketplace is sourced from a local notion-next
-# checkout whose path differs per machine, so it's detected here rather than
-# hardcoded in settings.json -- a missing local path makes Claude error loudly.
+# from.
 #
 # Idempotent and cheap: skips marketplaces/plugins already present without
 # spawning the claude CLI, so it's safe to run on every `dotfiles env`.
@@ -59,17 +56,7 @@ while IFS=$'\t' read -r name repo; do
   add_marketplace "$name" "$repo"
 done < <(jq -r '.extraKnownMarketplaces // {} | to_entries[] | select(.value.source.repo) | "\(.key)\t\(.value.source.repo)"' "$settings")
 
-# 2. Notion's marketplace lives inside a notion-next checkout, whose path
-#    varies by machine (/work on Boxy, ~/code on the laptop). Register the
-#    first one we find; skip silently if there's no checkout here.
-for candidate in /work/notion-next "$HOME/code/notion-next"; do
-  if [ -f "$candidate/.claude-plugin/marketplace.json" ]; then
-    add_marketplace makenotion-plugins "$candidate"
-    break
-  fi
-done
-
-# 3. Install every enabled plugin whose marketplace exists here and that isn't
+# 2. Install every enabled plugin whose marketplace exists here and that isn't
 #    already cached. Skipping plugins from absent marketplaces avoids retrying
 #    (and failing) the install on every env sync.
 while IFS= read -r plugin; do

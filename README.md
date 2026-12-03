@@ -50,15 +50,13 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `claude-plugins` | Install Claude Code plugins declared in `claude/settings.json` |
 | `claude-mcp` | Register user-scoped Claude Code MCP servers declared in `claude/mcp-servers.json` |
 | `test` | Sanity check |
-| `test-changed` | Run tests for files changed vs a base branch (notion-next) |
-| `tmux-dev` | Start a dev tmux session (claude + scratchpad + notion run); `tdev` alias |
+| `tmux-dev` | Start a dev tmux session in the current directory (claude + scratchpad); `tdev` alias |
 | `stats` | Git contribution stats |
 | `cold-turkey` | Quit Cold Turkey Blocker (it breaks headless Chrome) |
 | `getignore` | Download a gitignore template |
 | `repo` | Show repo files as a tree |
 | `toggle-dock` | Restart the macOS Dock |
 | `font` | Install a Nerd Font via oh-my-posh |
-| `notion` | Run Notion's environment setup |
 | `homelab` | Install Tailscale if missing, offer to create `~/.ssh/id_ed25519`, print the remaining manual steps |
 
 Windows-native scripts (`scripts/*.ps1`) run directly in PowerShell, not via
@@ -89,12 +87,10 @@ mods/           # Claude Code mods, installed from this repo's marketplace (.cla
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
 ```
 
-Work-specific config (boxy helpers, Opal access requests, internal hostnames)
-lives in a separate private repo and layers on top of this one: `.shellrc`
-sources `~/.shellrc.notion` when it exists, and `~/.claude/CLAUDE.md` imports
-`~/.claude/CLAUDE.notion.md`. Neither is required — this repo stands alone.
-That repo symlinks its installer to `~/.config/dotfiles/private-install.sh`;
-`env.sh` runs it last when it's there, so one `dotfiles env` covers both.
+Private config can layer on top of this repo: a private repo symlinks its
+installer to `~/.config/dotfiles/private-install.sh`, and `env.sh` runs it last
+when it's there, so one `dotfiles env` covers both. This repo stands alone
+without it.
 
 `env.sh` copies (not symlinks) configs into place and warns about repo files
 it doesn't know how to sync. Shell config layering: `.zshrc`/`.bashrc` source

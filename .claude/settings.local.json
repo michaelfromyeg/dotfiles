@@ -21,7 +21,6 @@
       "Bash(java:*)",
       "Bash(kotlin:*)",
       "Bash(ls:*)",
-      "Bash(notion:*)",
       "Bash(nvm:*)",
       "Bash(python3:*)",
       "Bash(rg *)",

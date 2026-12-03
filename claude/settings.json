@@ -21,9 +21,6 @@
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "notion-iac@makenotion-plugins": true,
-    "notion-observability@makenotion-plugins": true,
-    "notion-statsig@makenotion-plugins": true,
     "trace-claude-code@braintrust-claude-plugin": false,
     "local-times@michaelfromyeg": true
   },

@@ -7,7 +7,11 @@ source "$(dirname "$0")/lib.sh"
 
 log "Running system updates..."
 
-if command -v apt &>/dev/null; then
+# Unattended runs (the daily-update.sh job) have no terminal to type a sudo
+# password into; skip apt there unless sudo is passwordless.
+if command -v apt &>/dev/null && ! [[ -t 0 ]] && ! sudo -n true 2>/dev/null; then
+  log "Skipping apt: no terminal for a sudo password"
+elif command -v apt &>/dev/null; then
   run_cmd sudo apt update &&
     run_cmd sudo apt -y upgrade
   run_cmd sudo apt -y dist-upgrade

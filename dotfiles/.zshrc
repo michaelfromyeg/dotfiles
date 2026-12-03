@@ -26,8 +26,8 @@ setopt HIST_FIND_NO_DUPS  # Ignore duplicates in search
 setopt HIST_REDUCE_BLANKS # Remove blank lines
 
 # Load antidote plugin manager
-# Homebrew locally; boxy/init.sh clones it under ~/.local/share on remotes
-# (nothing there can install to /usr/local without root).
+# Homebrew where available; otherwise a manual install under ~/.local/share or
+# /usr/local.
 _antidote_dir=""
 if type brew &>/dev/null; then
   _antidote_dir="$(brew --prefix)/opt/antidote/share/antidote"
@@ -80,8 +80,6 @@ bindkey '^[[1;5D' backward-word
 
 # fzf keybindings: CTRL-R history, CTRL-T files, ALT-C cd
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
-
-export NOTION_BOXY_TYPECHECK_SLOTS=3
 
 # pnpm (macOS install location)
 if [[ -d "$HOME/Library/pnpm" ]]; then
