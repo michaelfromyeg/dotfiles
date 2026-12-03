@@ -49,6 +49,7 @@ check_synced agents/AGENTS.md "$HOME/.claude/CLAUDE.md"
 check_synced agents/AGENTS.md "$HOME/.codex/AGENTS.md"
 check_synced agents/AGENTS.md "$HOME/.pi/agent/AGENTS.md"
 check_synced agents/AGENTS.md "$HOME/.omp/agent/AGENTS.md"
+check_synced agents/AGENTS.md "$HOME/.gemini/GEMINI.md"
 
 # env.sh merges settings.json rather than copying it, so the live file may
 # carry extra keys; it's in sync when merging the repo's copy changes nothing.

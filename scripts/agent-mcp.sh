@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # Registers the user-scoped MCP servers declared in agents/mcp-servers.json
-# with every coding agent that's installed: Claude Code, Codex, pi and omp.
+# with every coding agent: Claude Code, Codex, pi, omp and Antigravity.
 #
 # Additive only: a server an agent already has is skipped (not updated), and
 # servers removed from mcp-servers.json stay registered. To change a server's
@@ -9,7 +9,7 @@
 #
 # Claude Code and Codex keep MCP servers in files they also write their own
 # state to (~/.claude.json, ~/.codex/config.toml), so their CLIs edit those in
-# place. pi and omp read a plain mcp.json, which is merged here directly.
+# place. pi, omp and Antigravity read a plain JSON file, merged here directly.
 
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -62,14 +62,21 @@ register_with_codex() {
   done < <(jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"' "$servers")
 }
 
-# pi and omp share one format: {"mcpServers": {name: config}}. Servers already
-# in the file win, matching the add-only behavior above.
+# These share one format, {"mcpServers": {name: config}}, except that
+# Antigravity names an HTTP server's address serverUrl instead of url (pass
+# "antigravity" as the second argument). Servers already in the file win,
+# matching the add-only behavior above.
 merge_into_mcp_json() {
-  local mcp_json=$1
+  local mcp_json=$1 dialect=${2:-}
   local existing='{}'
   [ -f "$mcp_json" ] && existing=$(cat "$mcp_json")
+  local declared
+  declared=$(cat "$servers")
+  if [[ $dialect == "antigravity" ]]; then
+    declared=$(jq 'map_values(if has("url") then {serverUrl: .url} + del(.url, .type) else . end)' <<<"$declared")
+  fi
   local merged
-  merged=$(jq --slurpfile declared "$servers" '.mcpServers = ($declared[0] + (.mcpServers // {}))' <<<"$existing")
+  merged=$(jq --argjson declared "$declared" '.mcpServers = ($declared + (.mcpServers // {}))' <<<"$existing")
   if [ "$merged" != "$existing" ]; then
     run_cmd mkdir -p "$(dirname "$mcp_json")"
     if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
@@ -79,12 +86,13 @@ merge_into_mcp_json() {
   fi
 }
 
-# Files are written even before pi/omp are installed, like their AGENTS.md
-# (see env.sh), so they're configured on first launch.
+# Files are written even before their agent is installed, like its AGENTS.md
+# (see env.sh), so it's configured on first launch.
 command -v claude >/dev/null 2>&1 && register_with_claude
 command -v codex >/dev/null 2>&1 && register_with_codex
 merge_into_mcp_json "$HOME/.pi/agent/mcp.json"
 merge_into_mcp_json "$HOME/.omp/agent/mcp.json"
+merge_into_mcp_json "$HOME/.gemini/config/mcp_config.json" antigravity
 
 if [[ $failures -gt 0 ]]; then
   log "$failures server(s) failed"

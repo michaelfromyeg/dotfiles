@@ -162,20 +162,22 @@ else
   run_cmd cp "$script_dir/claude/settings.json" "$claude_settings"
 fi
 
-# Global agent instructions: one file, installed under each harness's name for
-# it. pi and omp get theirs even before they're installed, so they're
-# configured on first launch.
-run_cmd mkdir -p "$HOME/.codex" "$HOME/.pi/agent" "$HOME/.omp/agent"
+# Global agent instructions: one file, installed under each agent's name for
+# it. Agents not installed yet still get theirs, so they're configured on
+# first launch.
+run_cmd mkdir -p "$HOME/.codex" "$HOME/.pi/agent" "$HOME/.omp/agent" "$HOME/.gemini"
 copy_file "$script_dir/agents/AGENTS.md" "$HOME/.claude" CLAUDE.md
 copy_file "$script_dir/agents/AGENTS.md" "$HOME/.codex"
 copy_file "$script_dir/agents/AGENTS.md" "$HOME/.pi/agent"
 copy_file "$script_dir/agents/AGENTS.md" "$HOME/.omp/agent"
+copy_file "$script_dir/agents/AGENTS.md" "$HOME/.gemini" GEMINI.md # Antigravity
 
 # Agent skills: Claude Code reads ~/.claude/skills; Codex and pi read
-# ~/.agents/skills; omp reads only its own ~/.omp/agent/skills. copy_dirs
-# replaces only the skill folders in skills/, so tool-managed folders (e.g.
-# ~/.claude/skills/synced, Rex's rex skill) are left alone.
-for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.omp/agent/skills"; do
+# ~/.agents/skills; omp and Antigravity read only their own directories.
+# copy_dirs replaces only the skill folders in skills/, so tool-managed folders
+# (e.g. ~/.claude/skills/synced, Rex's rex skill) are left alone.
+own_skills_dirs=("$HOME/.omp/agent/skills" "$HOME/.gemini/skills")
+for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "${own_skills_dirs[@]}"; do
   run_cmd mkdir -p "$skills_dir"
   if [ -d "$script_dir/skills" ] && [ "$(ls -A "$script_dir/skills" 2>/dev/null)" ]; then
     copy_dirs "$script_dir/skills" "$skills_dir"
@@ -200,6 +202,20 @@ copy_file "$script_dir/zed/keymap.json" "$config_home/zed"
 # Install the Claude Code plugins declared in settings.json (no-op if the
 # claude CLI isn't present yet).
 run_cmd bash "$script_dir/scripts/claude-plugins.sh"
+
+# Rex's skill (how to drive the rex CLI) and its SessionStart hook (which Rex
+# session the agent runs in). Rex installs them for Claude Code, Codex and pi
+# but doesn't know omp or Antigravity, so copy its skill there too. The skill
+# is a stub that asks the rex CLI for the current guide, so copies stay fresh.
+if command -v rex >/dev/null 2>&1; then
+  run_cmd rex skill setup
+  if [ -f "$HOME/.agents/skills/rex/SKILL.md" ]; then
+    for skills_dir in "${own_skills_dirs[@]}"; do
+      run_cmd mkdir -p "$skills_dir/rex"
+      run_cmd cp "$HOME/.agents/skills/rex/SKILL.md" "$skills_dir/rex/SKILL.md"
+    done
+  fi
+fi
 
 # Register the MCP servers declared in agents/mcp-servers.json with each agent.
 SYNCED_FILES+=("agents/mcp-servers.json")

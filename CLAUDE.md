@@ -46,10 +46,10 @@ run.sh                 # Main entry point harness
 scripts/               # Modular setup scripts (.sh for POSIX, .ps1 for Windows)
 config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .tmux.conf)
-agents/                # Shared by every coding agent (Claude Code, Codex, pi, omp): AGENTS.md, mcp-servers.json
+agents/                # Shared by every coding agent (Claude Code, Codex, pi, omp, Antigravity): AGENTS.md, mcp-servers.json
 claude/                # Claude Code-only config (settings.json, statusline, subagents)
 codex/                 # Codex-only config (subagents)
-skills/                # Agent skills -> ~/.claude/skills, ~/.agents/skills (Codex, pi), ~/.omp/agent/skills
+skills/                # Agent skills -> ~/.claude/skills, ~/.agents/skills (Codex, pi), ~/.omp/agent/skills, ~/.gemini/skills
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 ```
@@ -83,7 +83,7 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `config/*` → `~/.config/`
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
-- `agents/AGENTS.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.omp/agent/AGENTS.md`
+- `agents/AGENTS.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.omp/agent/AGENTS.md`, `~/.gemini/GEMINI.md` (Antigravity)
 - `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
 - `bin/*` → `~/bin/`
 
