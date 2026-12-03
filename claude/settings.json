@@ -40,7 +40,7 @@
   },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
-  "fastMode": true,
+  "fastMode": false,
   "skipDangerousModePermissionPrompt": true,
   "permissions": {
     "defaultMode": "auto"
