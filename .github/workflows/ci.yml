@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
 name: CI
 
 on:
@@ -27,6 +28,12 @@ jobs:
         # .vscode/ and zed/ are JSONC (comments, trailing commas), so strict jq skips them
         run: |
           git ls-files '*.json' ':!:.vscode/*' ':!:zed/*' | xargs -n1 jq empty
+
+      - name: validate against JSON schemas
+        # Every JSON/YAML/TOML config declares a schema (see the script)
+        run: |
+          pipx install check-jsonschema
+          bash scripts/validate-schemas.sh
 
       - name: python compiles
         run: python3 -m py_compile scripts/sync-claude-desktop.py

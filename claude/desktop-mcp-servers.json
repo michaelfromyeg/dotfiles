@@ -1,4 +1,5 @@
 {
+  "$schema": "../schemas/mcp-servers.schema.json",
   "beeminder": {
     "command": "uv",
     "args": ["run", "__BEEMINDER_MCP_SERVER__"],

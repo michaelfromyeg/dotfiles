@@ -27,9 +27,10 @@ fi
 
 failures=0
 
-# servers_for AGENT: the servers meant for AGENT, without the "agents" key.
+# servers_for AGENT: the servers meant for AGENT, without the "agents" key
+# (or the file's "$schema" reference, which isn't a server).
 servers_for() {
-  jq --arg agent "$1" 'with_entries(select(.value.agents == null or (.value.agents | index($agent)))) | map_values(del(.agents))' "$servers"
+  jq --arg agent "$1" 'del(."$schema") | with_entries(select(.value.agents == null or (.value.agents | index($agent)))) | map_values(del(.agents))' "$servers"
 }
 
 register_with_claude() {

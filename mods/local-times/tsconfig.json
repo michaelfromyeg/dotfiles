@@ -1,3 +1,4 @@
 {
+  "$schema": "https://www.schemastore.org/tsconfig.json",
   "extends": "./.claude-plugin/types/tsconfig.json"
 }

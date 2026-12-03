@@ -7,11 +7,11 @@
       "id": "User.ShiftEnter"
     },
     {
-      "command": { "action": "splitPane", "split": "vertical" },
+      "command": { "action": "splitPane", "split": "right" },
       "id": "User.SplitPaneVertical"
     },
     {
-      "command": { "action": "splitPane", "split": "horizontal" },
+      "command": { "action": "splitPane", "split": "down" },
       "id": "User.SplitPaneHorizontal"
     },
     {
