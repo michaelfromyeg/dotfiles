@@ -6,6 +6,7 @@
 tap "jandedobbeleer/oh-my-posh"
 tap "michaelfromorg/tiled"
 tap "schpet/tap"
+tap "pulumi/tap"
 
 # Core command line tools
 brew "gcc"
@@ -64,6 +65,18 @@ brew "ffmpeg"        # also needed by `agent-browser record`
 brew "gifski"        # high-quality GIF encoder
 brew "vhs"           # scripted terminal recordings
 brew "schpet/tap/linear"
+# Work tooling
+brew "awscli"
+brew "pulumi/tap/pulumi"
+brew "pulumi/tap/esc"        # Pulumi ESC secrets
+brew "just"                  # command runner
+brew "caddy"                 # local HTTPS / reverse proxy
+brew "nss"                   # certutil, for trusting local certs in Firefox
+brew "dekit"                 # process manager
+brew "entr"                  # rerun commands when files change
+brew "esbuild"
+brew "cmake"
+brew "luarocks"
 # Rendering stuff
 brew "imagemagick"
 brew "ghostscript"
