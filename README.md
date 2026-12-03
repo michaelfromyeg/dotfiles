@@ -48,7 +48,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `homebrew` | Install Homebrew itself |
 | `neovim` | Build Neovim from source |
 | `claude-plugins` | Install Claude Code plugins declared in `claude/settings.json` |
-| `claude-mcp` | Register user-scoped Claude Code MCP servers declared in `claude/mcp-servers.json` |
+| `agent-mcp` | Register the MCP servers in `agents/mcp-servers.json` with Claude Code, Codex, pi and omp |
 | `test` | Sanity check |
 | `tmux-dev` | Start a dev tmux session in the current directory (claude + scratchpad); `tdev` alias |
 | `stats` | Git contribution stats |
@@ -80,9 +80,10 @@ dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
 config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 config/git/hooks/  # global git hooks (core.hooksPath)
 hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
-claude/         # Claude Code user config (settings, CLAUDE.md, statusline, agents/)
+agents/         # shared by all coding agents: AGENTS.md (global instructions), mcp-servers.json
+claude/         # Claude Code user config (settings, statusline, agents/)
 codex/          # Codex user config (agents/)
-skills/         # agent skills, synced to ~/.claude/skills and ~/.agents/skills
+skills/         # agent skills, synced to ~/.claude/skills, ~/.agents/skills, ~/.omp/agent/skills
 mods/           # Claude Code mods, installed from this repo's marketplace (.claude-plugin/)
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
 ```

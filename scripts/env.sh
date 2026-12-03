@@ -49,10 +49,11 @@ copy_dirs() {
 
 SYNCED_FILES=()
 
+# copy_file FROM TO_DIR [NAME]: NAME defaults to FROM's basename.
 copy_file() {
   from=$1
   to=$2
-  name=$(basename "$from")
+  name=${3:-$(basename "$from")}
 
   # Track relative path from script_dir for sync check
   SYNCED_FILES+=("${from#"$script_dir"/}")
@@ -61,7 +62,7 @@ copy_file() {
 
   backup "$to/$name"
   run_cmd rm -f "$to/$name"
-  run_cmd cp "$from" "$to"
+  run_cmd cp "$from" "$to/$name"
 
 }
 
@@ -140,14 +141,41 @@ run_cmd vim +PlugInstall +qall
 
 # Claude Code user-level config (~/.claude/ is not XDG, so handled separately)
 run_cmd mkdir -p "$HOME/.claude"
-copy_file "$script_dir/claude/settings.json" "$HOME/.claude"
 copy_file "$script_dir/claude/statusline-command.sh" "$HOME/.claude"
-copy_file "$script_dir/claude/CLAUDE.md" "$HOME/.claude"
 
-# Agent skills: Claude Code reads ~/.claude/skills, Codex reads ~/.agents/skills.
-# copy_dirs replaces only the skill folders in skills/, so tool-managed folders
-# (e.g. ~/.claude/skills/synced) are left alone.
-for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills"; do
+# Claude Code writes to settings.json itself (e.g. auto mode's work-specific
+# rules, which don't belong in a public repo), so merge instead of replacing:
+# keys set here win, keys only in the live file survive. Removing a key here
+# doesn't remove it from the live file.
+claude_settings="$HOME/.claude/settings.json"
+SYNCED_FILES+=("claude/settings.json")
+if [ -f "$claude_settings" ]; then
+  merged_settings=$(jq -s '.[0] * .[1]' "$claude_settings" "$script_dir/claude/settings.json")
+  if [ "$merged_settings" != "$(jq . "$claude_settings")" ]; then
+    backup "$claude_settings"
+    log "Merging $script_dir/claude/settings.json into $claude_settings"
+    if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+      printf '%s\n' "$merged_settings" >"$claude_settings"
+    fi
+  fi
+else
+  run_cmd cp "$script_dir/claude/settings.json" "$claude_settings"
+fi
+
+# Global agent instructions: one file, installed under each harness's name for
+# it. pi and omp get theirs even before they're installed, so they're
+# configured on first launch.
+run_cmd mkdir -p "$HOME/.codex" "$HOME/.pi/agent" "$HOME/.omp/agent"
+copy_file "$script_dir/agents/AGENTS.md" "$HOME/.claude" CLAUDE.md
+copy_file "$script_dir/agents/AGENTS.md" "$HOME/.codex"
+copy_file "$script_dir/agents/AGENTS.md" "$HOME/.pi/agent"
+copy_file "$script_dir/agents/AGENTS.md" "$HOME/.omp/agent"
+
+# Agent skills: Claude Code reads ~/.claude/skills; Codex and pi read
+# ~/.agents/skills; omp reads only its own ~/.omp/agent/skills. copy_dirs
+# replaces only the skill folders in skills/, so tool-managed folders (e.g.
+# ~/.claude/skills/synced, Rex's rex skill) are left alone.
+for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.omp/agent/skills"; do
   run_cmd mkdir -p "$skills_dir"
   if [ -d "$script_dir/skills" ] && [ "$(ls -A "$script_dir/skills" 2>/dev/null)" ]; then
     copy_dirs "$script_dir/skills" "$skills_dir"
@@ -173,9 +201,9 @@ copy_file "$script_dir/zed/keymap.json" "$config_home/zed"
 # claude CLI isn't present yet).
 run_cmd bash "$script_dir/scripts/claude-plugins.sh"
 
-# Register the user-scoped MCP servers declared in claude/mcp-servers.json.
-SYNCED_FILES+=("claude/mcp-servers.json")
-run_cmd bash "$script_dir/scripts/claude-mcp.sh"
+# Register the MCP servers declared in agents/mcp-servers.json with each agent.
+SYNCED_FILES+=("agents/mcp-servers.json")
+run_cmd bash "$script_dir/scripts/agent-mcp.sh"
 
 # Run `dotfiles update` daily via launchd (macOS) or a systemd user timer.
 run_cmd bash "$script_dir/scripts/daily-update.sh"
@@ -249,7 +277,7 @@ WARN_YELLOW='\033[0;33m'
 WARN_NC='\033[0m'
 unsynced=0
 
-for dir in dotfiles claude codex zed bin; do
+for dir in dotfiles claude codex zed bin agents; do
   [[ ! -d "$script_dir/$dir" ]] && continue
   while IFS= read -r file; do
     rel="$dir/$file"
