@@ -59,16 +59,19 @@ if ! jq -e --slurpfile repo "$repo_root/claude/settings.json" '. == (. * $repo[0
 fi
 check_synced config/mise/config.toml "$config_home/mise/config.toml"
 
-# Agents run commands through zsh but write bash; .shellrc makes zsh split
-# words and pass unmatched globs through when it detects one.
+# Agents run commands in non-interactive zsh (zsh -c / -lc) but write bash;
+# .agentrc, via .zshenv, makes zsh split words and pass unmatched globs through
+# when it detects one.
 if command -v zsh >/dev/null 2>&1; then
   bash_like='[[ -o sh_word_split && ! -o nomatch ]]'
-  if ! env CLAUDECODE=1 zsh -ic "$bash_like" </dev/null >/dev/null 2>&1; then
-    fail "zsh doesn't act like bash for agents (check the agent block in .shellrc; rerun: dotfiles env)"
-  fi
+  for agent_var in CLAUDECODE=1 CODEX_THREAD_ID=test AI_AGENT=test; do
+    if ! env -u DOTFILES_AGENT_SHELL "$agent_var" zsh -c "$bash_like" </dev/null >/dev/null 2>&1; then
+      fail "zsh doesn't act like bash for agents ($agent_var; check .agentrc and .zshenv; rerun: dotfiles env)"
+    fi
+  done
   if env -u CLAUDECODE -u AI_AGENT -u CODEX_THREAD_ID -u PI_CODING_AGENT -u GEMINI_CLI -u DOTFILES_AGENT_SHELL \
-    zsh -ic "$bash_like" </dev/null >/dev/null 2>&1; then
-    fail "zsh acts like bash outside agents too (check the agent block in .shellrc)"
+    zsh -c "$bash_like" </dev/null >/dev/null 2>&1; then
+    fail "zsh acts like bash outside agents too (check .agentrc)"
   fi
 fi
 

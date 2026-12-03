@@ -29,7 +29,7 @@
 - For commands that are slow (more than a few seconds) or produce large output (tests, builds, installs, long scripts), redirect to a temp file instead of piping through `head`/`tail`: `cmd > /tmp/claude-<desc>.log 2>&1; echo exit=$?`. Then grep or Read the file for the slices you need.
   - This preserves the real exit code (a pipeline's exit status is the last command, so `| tail` masks failures), keeps the full output available to inspect multiple ways without re-running, and preserves context.
   - Never blind-truncate test or build output.
-- My shell is zsh, not bash. Write commands that work in both: quote variables, URLs and glob patterns, and put argument lists in arrays (`args=(-a -b); cmd "${args[@]}"`) instead of relying on word splitting. Run real bash scripts with `bash`.
+- My shell varies by machine: zsh on macOS, bash on Linux and WSL, and over ssh it's whatever the remote host runs. Write commands that work in both bash and zsh: quote variables, URLs and glob patterns, and put argument lists in arrays (`args=(-a -b); cmd "${args[@]}"`) instead of relying on word splitting. Run real bash scripts with `bash`.
 - Sessions start with an "Environment" block (machine, shell behavior, whether I'm at this machine or watching through Rex). If yours didn't, run `agent-env` before your first command.
 
 ## Testing
