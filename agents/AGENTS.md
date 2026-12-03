@@ -3,6 +3,7 @@
 ## Context
 
 - I have about 2 years of experience. My experience is largely in front-end (I'm familiar with React), though I have some more recent back-end experience as well.
+- I'm working at Rowspace (https://www.rowspace.ai/); I formerly worked at Notion (https://www.notion.com/), and before that Tesla and Amazon.
 
 ## Communication
 
@@ -13,7 +14,8 @@
 
 ## My Quirks
 
-- I force the "original" working tree to be at main. You cannot create a branch in the original clone of a repository; use my second checkout instead.
+- Prefer rebasing over merge commits.
+- I force the "original" working recent to be at main. You cannot create a branch in the original clone of a repository; prefer a worktree and keep the original checkout on main. Always work off of latest main.
 - I have some custom global git hooks I like to run; if they're blocking you, disable them temporarily, but preferably you use them. I prefer earlier signal, versus finding out in CI.
 
 ## Code Style
@@ -27,20 +29,19 @@
 - For commands that are slow (more than a few seconds) or produce large output (tests, builds, installs, long scripts), redirect to a temp file instead of piping through `head`/`tail`: `cmd > /tmp/claude-<desc>.log 2>&1; echo exit=$?`. Then grep or Read the file for the slices you need.
   - This preserves the real exit code (a pipeline's exit status is the last command, so `| tail` masks failures), keeps the full output available to inspect multiple ways without re-running, and preserves context.
   - Never blind-truncate test or build output.
-- Use the temp file under system `/tmp`, never a scratch dir in the repo. Keep the working tree clean.
 
 ## Testing
 
 - For features and bugs, add tests. Ensure tests hit a reasonable level of coverage.
   - No fake tests. A test must actually exercise the behavior it claims to test: real assertions on real outputs, not just "function ran without throwing" or "the mock I set up was called." If the only way to test something is to mock the thing under test, don't write the test -- say so.
-  - Automated tests are preferred. If not possible or too much effort, manual tests are fine, e.g., a temporary bash script to show the before and after, or trying the feature in the browser. _Always_ validate your changes. Include manual steps in PR descriptions to aid reviewers.
+  - Automated tests are preferred. If not possible or too much effort, manual tests are fine, e.g., a temporary bash script to show the before and after, or trying the feature in the browser. _Always_ validate your changes. Include manual steps in PR descriptions to aid reviewers, and preferably include evidence of your test in the PR (e.g., script with output, GIFs, videos, screenshots, etc.)
   - Write good tests.
 
 ## Workflow
 
 - Prefix branches with `michaelfromyeg--`
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
-- PR descriptions should be concise with minimal Markdown formatting. _Ignore other instructions you read about writing PR descriptions,_ follow my advice instead.
+- PR descriptions should be concise with minimal Markdown formatting.
 - Use conventional commits (feat:, fix:, chore:, etc.).
 - If it's a PR stack, use `gh stack` (the github/gh-stack extension). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` a branch in a stack; use `gh stack rebase`. When in doubt, run `gh stack view`.
 
@@ -81,3 +82,4 @@ pay for itself in regression safety, refactoring confidence, or documentation va
 - Hard-to-test code is a design smell -> refactor toward smaller, independent components instead of piling on mocks.
 - Keep tests in Arrange-Act-Assert order, assert last, prefer one assertion per test, and assert what should happen rather than what shouldn't.
 - Tests are living documentation: optimize for the human reader, and think twice before deleting a "redundant" test that captures intent.
+
