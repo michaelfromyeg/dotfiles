@@ -1,0 +1,5 @@
+[global]
+hide_env_diff = true
+
+[whitelist]
+exact = ["~/code/rowspace/.envrc", "~/code/rowspace-verify-fetch/.envrc"]

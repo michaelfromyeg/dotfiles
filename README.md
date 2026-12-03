@@ -77,7 +77,7 @@ bootstrap.sh    # fresh-machine setup, curl-able
 Brewfile        # Homebrew packages + casks (brew bundle)
 scripts/        # setup scripts; lib.sh holds shared log/run_cmd helpers
 dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
-config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh)
+config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 config/git/hooks/  # global git hooks (core.hooksPath)
 hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
 claude/         # Claude Code user config (settings, CLAUDE.md, statusline, agents/)
