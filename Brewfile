@@ -58,6 +58,10 @@ brew "xh"            # HTTP requests from the shell
 brew "lazydocker"
 brew "lnav"          # log viewer
 brew "glow"          # markdown renderer
+# Demo media for agents (skills/demo-media)
+brew "ffmpeg"        # also needed by `agent-browser record`
+brew "gifski"        # high-quality GIF encoder
+brew "vhs"           # scripted terminal recordings
 brew "schpet/tap/linear"
 # Rendering stuff
 brew "imagemagick"
