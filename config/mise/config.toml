@@ -5,7 +5,9 @@
 [tools]
 node = "lts"
 # Keep pnpm available when a repository switches the active Node version.
-pnpm = "10.34.5"
+# Stays on 10.x to match rowspace's packageManager; repos with a packageManager
+# field get that exact version anyway.
+pnpm = "10.34.9"
 go = "latest"
 erlang = "latest"
 elixir = "latest"
