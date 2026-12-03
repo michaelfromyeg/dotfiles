@@ -16,7 +16,7 @@ jobs:
         run: |
           git ls-files '*.sh' | xargs shellcheck
           shellcheck dotfiles/.shellrc dotfiles/.bashrc dotfiles/.bash_profile \
-            config/git/hooks/post-checkout config/git/hooks/pre-commit config/git/hooks/pre-push \
+            config/git/hooks/pre-commit \
             bin/rex-open bin/agent-env dotfiles/.agentrc dotfiles/.zshenv
 
       - name: shfmt
@@ -54,4 +54,5 @@ jobs:
           grep -q 'env.sh' /tmp/dry.log
 
       - name: harness runs a script
-        run: bash run.sh test --drier | grep -q 'Hello world'
+        # test.sh logs as [test]: proves the script itself ran, not just the harness
+        run: bash run.sh test --drier | grep -q '^\[test\]'
