@@ -56,6 +56,10 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
     fail "Brewfile not satisfied (rerun: dotfiles ui)"
   fi
 
+  if ! launchctl print "gui/$(id -u)/com.michaelfromyeg.dotfiles-update" &>/dev/null; then
+    fail "daily update job not loaded (rerun: dotfiles daily-update)"
+  fi
+
   # The font can be installed yet unregistered with macOS, and then Ghostty
   # silently falls back to its default font.
   font=$(sed -n 's/^font-family *= *//p' "$repo_root/config/ghostty/config")

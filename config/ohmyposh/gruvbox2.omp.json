@@ -21,14 +21,6 @@
           "type": "session"
         },
         {
-          "background": "#d3869b",
-          "foreground": "#282828",
-          "style": "powerline",
-          "powerline_symbol": "\ue0b0",
-          "template": "{{ if .Env.NOTION_BOXY_NAME }} \uf49e {{ .Env.NOTION_BOXY_NAME }} {{ end }}",
-          "type": "text"
-        },
-        {
           "background": "#458588",
           "foreground": "#282828",
           "powerline_symbol": "\ue0b0",

@@ -18,26 +18,15 @@ export RIPGREP_CONFIG_PATH="$HOME/.ripgreprc"
 export TIL_DATA_DIR="$HOME/til-data"
 export TIL_NOTION_DATABASE_ID="1b8c4188-fa0e-8096-a37b-c5c21681c47e"
 
-# Ghostty and every terminal we connect from is truecolor, but `notion boxy mosh`
-# (forces TERM=xterm-256color) and `notion boxy sshv2` (kubectl exec) both drop
-# COLORTERM, so 24-bit apps downgrade to 256 colors. Re-assert it on the remote.
-export COLORTERM=truecolor
-
-# Safety net: kubectl exec can leave TERM unset. Only fills in when missing, so a
-# forwarded xterm-ghostty / mosh's xterm-256color is left untouched.
-: "${TERM:=xterm-256color}"
-export TERM
-
 # A UTF-8 locale keeps multibyte glyphs (powerline separators, Nerd Font icons)
-# rendering correctly. mosh's launch-time locale is handled in .bash_profile; this
-# covers interactive zsh and `notion boxy sshv2`. Only set when unset/non-UTF-8.
+# rendering correctly. Only set when unset/non-UTF-8.
 case "${LC_ALL:-${LC_CTYPE:-$LANG}}" in
 *[Uu][Tt][Ff]-8 | *[Uu][Tt][Ff]8) ;;
 *) export LANG=C.UTF-8 ;;
 esac
 
 # Zed needs --wait so editor-blocking tools (git, crontab -e, kubectl edit)
-# get a real editing session; nvim covers remote boxes where zed isn't installed.
+# get a real editing session; nvim covers machines where zed isn't installed.
 if command -v zed >/dev/null 2>&1; then
   export EDITOR="zed --wait"
 elif command -v nvim >/dev/null 2>&1; then
@@ -145,7 +134,7 @@ _gw_copy_configs() {
   local dest="$2"
 
   # Essential files (always copy if they exist)
-  local essential_files=(".env" ".envrc" ".notion-cli.json" ".devex.config.yaml" "CLAUDE.local.md")
+  local essential_files=(".env" ".envrc" "CLAUDE.local.md")
 
   for file in "${essential_files[@]}"; do
     if [ -f "$src/$file" ]; then
@@ -223,12 +212,6 @@ gw_create_f() {
   if git worktree add "$worktree_path" -b "$branch_name" 2>/dev/null ||
     git worktree add "$worktree_path" "$branch_name"; then
     _gw_copy_configs "$repo_root" "$worktree_path"
-
-    # Run notion install-node-modules for notion-next repos
-    if [ "$repo_name" = "notion-next" ]; then
-      echo "Installing node modules for notion-next..."
-      (cd "$worktree_path" && notion install-node-modules)
-    fi
 
     echo "Worktree created: $worktree_path (branch: $branch_name)"
   else
@@ -363,7 +346,7 @@ alias tks='tmux kill-session -t'
 alias tka='tmux kill-server'
 alias tn='tmux new-session -s'
 alias tq='tmux kill-session && exit'
-# Create or reattach the `dev` session (claude + scratchpad + notion run)
+# Create or reattach the `dev` session (claude + scratchpad)
 alias tdev='~/code/dotfiles/scripts/tmux-dev.sh'
 
 # Alert alias for long running commands (Linux/notify-send only)
@@ -412,7 +395,7 @@ fi
 
 # Languages
 # mise is the single version manager (node, go, erlang/elixir via ~/.tool-versions,
-# and notion-next's .nvmrc via idiomatic_version_file_enable_tools=["node"]).
+# and per-repo .nvmrc via idiomatic_version_file_enable_tools=["node"]).
 # It replaced nvm, pyenv, asdf, and rvm here -- together they cost ~0.5s per
 # shell and shimmed the same tools mise already provides.
 
@@ -474,93 +457,6 @@ fi
 
 unset _running_shell
 
-# Notion-specific configurations (local or boxy)
-_notion_next=""
-if [ -d "$HOME/code/notion-next" ]; then
-  _notion_next="$HOME/code/notion-next"
-elif [ -d "/work/notion-next" ]; then
-  _notion_next="/work/notion-next"
-fi
-
-# shellcheck disable=SC2139  # aliases intentionally bake in the path resolved at shell startup
-if [ -n "$_notion_next" ]; then
-  export NOTION_ENV=dev
-
-  alias nn="cd $_notion_next"
-  alias nn1="cd ${_notion_next}-1"
-  alias nn2="cd ${_notion_next}-2"
-  alias nn3="cd ${_notion_next}-3"
-  alias nr="notion run"
-  alias nd="notion desktop run"
-  alias ne="notion lint"
-
-  alias nfix="notion lint --branch --fix --ratchet && notion format --branch && notion extract"
-  alias ncheck="nfix && notion test --branch && notion typecheck"
-
-  # On boxy, disable the git-hook autofixes (typecheck, lint, relevant tests)
-  # that otherwise run on commit/push -- too slow to want blocking a remote box.
-  # NOTION_AUTOFIX_TRIGGERS is Notion's sanctioned per-env override; empty turns
-  # autofixes off entirely. The cheap safety checks (no pushing main, no replayed
-  # commits) still run. Run the disabled checks on demand with the helpers below.
-  if [ -n "$NOTION_BOXY_NAME" ]; then
-    export NOTION_AUTOFIX_TRIGGERS=""
-  fi
-
-  # The push-hook checks, exposed as manual helpers:
-  alias ntc="notion typecheck"     # typecheck
-  alias ntb="notion test --branch" # relevant tests for the current branch
-  # nhook: exactly what the pre-push hook runs -- lint-staged over the branch diff
-  nhook() {
-    (cd "$(git rev-parse --show-toplevel)" &&
-      CI=true NOTION_LINT_STAGED=1 NOTION_LINT_STAGED_HOOK=pre-push \
-        ./ntx lint-staged --diff="origin/main...HEAD" --config .lintstagedrc.mjs)
-  }
-
-  # Notion Android paths
-  if [ -n "${ANDROID_HOME:-}" ]; then
-    export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin"
-  fi
-
-  # Notion shell completion -- cached, because `notion completion --install`
-  # costs ~600ms per shell. Regenerated when the notion CLI script changes.
-  if command -v notion >/dev/null 2>&1; then
-    _notion_comp="$HOME/.cache/notion-completion-${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}.sh"
-    _notion_bin="$(command -v notion)"
-    if [ ! -s "$_notion_comp" ] || [ "$_notion_bin" -nt "$_notion_comp" ]; then
-      mkdir -p "$HOME/.cache"
-      notion completion --install >"$_notion_comp" 2>/dev/null
-    fi
-    . "$_notion_comp"
-    unset _notion_comp _notion_bin
-  fi
-
-  # Run all modified test files on current branch vs main
-  test-branch() {
-    echo "Finding modified test files..."
-    local test_files
-    test_files=$(git diff --name-only main...HEAD | grep '\.test\.tsx\?$')
-
-    if [ -z "$test_files" ]; then
-      echo "No modified test files found"
-      return 0
-    fi
-
-    echo "Found test files:"
-    echo "$test_files"
-    echo ""
-
-    echo "$test_files" | while read -r file; do
-      if [ -f "$file" ]; then
-        echo "========================================"
-        echo "Testing: $file"
-        echo "========================================"
-        notion test "$file"
-        echo ""
-      fi
-    done
-  }
-fi
-
 # Gemini (service-account key lives outside the repo; keep it chmod 600)
 export GOOGLE_CLOUD_PROJECT=assistant-vertex
 export GOOGLE_CLOUD_LOCATION=global
@@ -573,10 +469,4 @@ if command -v gh >/dev/null 2>&1; then
   alias prs='gh pr status'
   alias prc='gh pr checks'
   alias prv='gh pr view --web'
-fi
-
-# Work-specific config (see README). Lives in a private repo so this one stays
-# free of internal hostnames and resource ids; absent on personal machines.
-if [ -f "$HOME/.shellrc.notion" ]; then
-  . "$HOME/.shellrc.notion"
 fi

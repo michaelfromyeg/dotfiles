@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sets up a dev tmux session: claude + scratchpad + notion run
+# Sets up a dev tmux session in the current directory: claude + scratchpad
 
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -8,14 +8,7 @@ log "Starting..."
 
 SESSION="dev"
 
-# Find notion-next directory
-if [ -d "/work/notion-next" ]; then
-  WORK_DIR="/work/notion-next"
-elif [ -d "$HOME/code/notion-next" ]; then
-  WORK_DIR="$HOME/code/notion-next"
-else
-  WORK_DIR="$HOME"
-fi
+WORK_DIR="$PWD"
 
 # If session exists, attach/switch to it
 if tmux has-session -t "=$SESSION" 2>/dev/null; then
@@ -43,17 +36,11 @@ fi
 tmux new-session -d -s "$SESSION" -c "$WORK_DIR"
 tmux rename-window -t "$SESSION:1" "main"
 
-# Bottom 30%: scratchpad + notion run (if available)
+# Bottom 30%: scratchpad
 tmux split-window -v -t "$SESSION:1.1" -l 30% -c "$WORK_DIR"
 
-if [ "$WORK_DIR" != "$HOME" ] && command -v notion &>/dev/null; then
-  # Split bottom: scratchpad (left) + notion run (right)
-  tmux split-window -h -t "$SESSION:1.2" -l 50% -c "$WORK_DIR"
-  tmux send-keys -t "$SESSION:1.3" "notion run" C-m
-fi
-
 # Start claude in the top pane
-tmux send-keys -t "$SESSION:1.1" "notion local claude" C-m
+tmux send-keys -t "$SESSION:1.1" "claude" C-m
 
 # Focus claude pane
 tmux select-pane -t "$SESSION:1.1"

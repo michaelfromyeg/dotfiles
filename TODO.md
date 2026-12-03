@@ -3,9 +3,7 @@
 Things I should do. At some point.
 
 - `macos.sh` defaults script (`defaults write` for Dock, Finder, key repeat, screenshots)
-- Watch for: ssh `ControlMaster` (new in .ssh/config.local `Host *`) misbehaving with `notion boxy` connections -- scope it narrower if so
-- Watch for: boxy tool pins going stale (boxy/init.sh pins versions + sha256s now; bump deliberately)
-- tmux plugin manager + session persistence (tpm, tmux-resurrect) — useful for ephemeral boxies
+- tmux plugin manager + session persistence (tpm, tmux-resurrect)
 - A winget manifest for `ui.ps1` (the Brewfile equivalent on Windows)
 - Consider symlink-based deployment (or managed blocks) to end repo-vs-$HOME drift
 - Prune old `~/.dotfiles-backup/` entries automatically (e.g. keep last 10)

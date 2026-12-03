@@ -13,5 +13,5 @@ ruby = "latest"
 bun = "latest"
 
 [settings]
-# Honor per-repo .nvmrc / .node-version files (notion-next, rowspace, ...)
+# Honor per-repo .nvmrc / .node-version files
 idiomatic_version_file_enable_tools = ["node"]

@@ -20,6 +20,7 @@ dotfiles <script-name>
 # Examples
 dotfiles env           # Sync configs to home directory (backs up overwrites to ~/.dotfiles-backup/)
 dotfiles update        # Update package managers (apt, brew)
+dotfiles daily-update  # Schedule `update` daily (launchd / systemd timer); env runs it too
 dotfiles test          # Sanity check
 dotfiles homebrew      # Install Homebrew itself
 dotfiles ui            # Install CLI tools + apps via `brew bundle` (Brewfile)
@@ -37,20 +38,6 @@ The filter matches a script name exactly first (`dotfiles test` runs only test.s
 
 - `--dry`: Harness-level dry run (shows what scripts would run)
 - `--drier`: Script-level dry run (scripts log but don't execute)
-
-### Testing Changed Files
-
-```bash
-./scripts/test-changed.sh [options] [-- notion-test-args...]
-# -b, --base BRANCH   Compare against BRANCH (gh stack parent); discovers tests
-#                     over BRANCH..HEAD. Unset: falls back to `notion test --branch`.
-# -o, --output FILE   Tee combined output to FILE ( -t appends a timestamp)
-# -u, --untracked     Also include untracked *.test.{ts,tsx,js,jsx} files
-# -a, --all           Include integration tests (excluded by default)
-# -i, --integration   Run ONLY integration tests
-# -c, --cap N         Cap discovered tests at N (random sample; default 40, 0 = off)
-# Everything after -- is forwarded to `notion test` (e.g. --coverage --bail)
-```
 
 ## Architecture
 
@@ -94,8 +81,6 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
 - `claude/*` → `~/.claude/`
-- On macOS: also syncs a boxy remote dev profile to `~/.boxy/profile/` (its
-  init script comes from the private layer, not this repo)
 
 ## Key Files
 

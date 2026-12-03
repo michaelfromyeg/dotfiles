@@ -25,7 +25,7 @@
   # stay fast in big repos
   writeCommitGraph = true
 # Compute changed-path Bloom filters on commit-graph writes -- makes
-# `git log -- <path>` ~10x faster in notion-next
+# `git log -- <path>` ~10x faster in big repos
 [commitGraph]
   changedPaths = true
 [diff]
@@ -79,13 +79,7 @@
   helper = "!f() { if command -v gh >/dev/null 2>&1; then gh auth git-credential \"$@\"; elif [ \"$1\" = get ] && [ -n \"$GH_TOKEN\" ]; then echo username=x-access-token; echo \"password=$GH_TOKEN\"; fi; }; f"
 [advice]
   skippedCherryPicks = false
-# Work identity for Notion repos (covers notion-next and its -N worktrees
-# locally, and /work/notion-next on boxies). Trailing / matches everything under.
-[includeIf "gitdir:~/code/notion-next*/"]
-  path = ~/.gitconfig-notion
-[includeIf "gitdir:/work/"]
-  path = ~/.gitconfig-notion
-# Machine-local state that env.sh must not clobber, e.g. the maintenance.repo
-# list scripts/git-repos.sh registers. Git skips the include if it's absent.
+# Machine-local config that env.sh must not clobber. Git skips the include if
+# it's absent.
 [include]
   path = ~/.gitconfig.local
