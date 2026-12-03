@@ -3,6 +3,10 @@
 # Registers the user-scoped MCP servers declared in agents/mcp-servers.json
 # with every coding agent: Claude Code, Codex, pi, omp and Antigravity.
 #
+# A server with an "agents" list goes only to those agents (claude, codex, pi,
+# omp, antigravity); without one it goes to all. Use it to skip agents that
+# already have a first-party integration for the same service.
+#
 # Additive only: a server an agent already has is skipped (not updated), and
 # servers removed from mcp-servers.json stay registered. To change a server's
 # config, remove it from each agent and rerun.
@@ -23,6 +27,11 @@ fi
 
 failures=0
 
+# servers_for AGENT: the servers meant for AGENT, without the "agents" key.
+servers_for() {
+  jq --arg agent "$1" 'with_entries(select(.value.agents == null or (.value.agents | index($agent)))) | map_values(del(.agents))' "$servers"
+}
+
 register_with_claude() {
   local claude_json="$HOME/.claude.json"
   while IFS=$'\t' read -r name config; do
@@ -33,7 +42,7 @@ register_with_claude() {
       log "failed to add MCP server to Claude Code: $name"
       failures=$((failures + 1))
     fi
-  done < <(jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"' "$servers")
+  done < <(servers_for claude | jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"')
 }
 
 register_with_codex() {
@@ -59,20 +68,20 @@ register_with_codex() {
       log "failed to add MCP server to Codex: $name"
       failures=$((failures + 1))
     fi
-  done < <(jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"' "$servers")
+  done < <(servers_for codex | jq -r 'to_entries[] | "\(.key)\t\(.value | tojson)"')
 }
 
-# These share one format, {"mcpServers": {name: config}}, except that
-# Antigravity names an HTTP server's address serverUrl instead of url (pass
-# "antigravity" as the second argument). Servers already in the file win,
+# merge_into_mcp_json AGENT FILE: these agents share one format,
+# {"mcpServers": {name: config}}, except that Antigravity names an HTTP
+# server's address serverUrl instead of url. Servers already in the file win,
 # matching the add-only behavior above.
 merge_into_mcp_json() {
-  local mcp_json=$1 dialect=${2:-}
+  local agent=$1 mcp_json=$2
   local existing='{}'
-  [ -f "$mcp_json" ] && existing=$(cat "$mcp_json")
+  [ -f "$mcp_json" ] && existing=$(jq . "$mcp_json")
   local declared
-  declared=$(cat "$servers")
-  if [[ $dialect == "antigravity" ]]; then
+  declared=$(servers_for "$agent")
+  if [[ $agent == "antigravity" ]]; then
     declared=$(jq 'map_values(if has("url") then {serverUrl: .url} + del(.url, .type) else . end)' <<<"$declared")
   fi
   local merged
@@ -90,9 +99,9 @@ merge_into_mcp_json() {
 # (see env.sh), so it's configured on first launch.
 command -v claude >/dev/null 2>&1 && register_with_claude
 command -v codex >/dev/null 2>&1 && register_with_codex
-merge_into_mcp_json "$HOME/.pi/agent/mcp.json"
-merge_into_mcp_json "$HOME/.omp/agent/mcp.json"
-merge_into_mcp_json "$HOME/.gemini/config/mcp_config.json" antigravity
+merge_into_mcp_json pi "$HOME/.pi/agent/mcp.json"
+merge_into_mcp_json omp "$HOME/.omp/agent/mcp.json"
+merge_into_mcp_json antigravity "$HOME/.gemini/config/mcp_config.json"
 
 if [[ $failures -gt 0 ]]; then
   log "$failures server(s) failed"

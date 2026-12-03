@@ -8,16 +8,9 @@
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
-    "trace-claude-code@braintrust-claude-plugin": false,
     "local-times@michaelfromyeg": true
   },
   "extraKnownMarketplaces": {
-    "braintrust-claude-plugin": {
-      "source": {
-        "source": "github",
-        "repo": "braintrustdata/braintrust-claude-plugin"
-      }
-    },
     "michaelfromyeg": {
       "source": {
         "source": "github",

@@ -85,6 +85,7 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
 - `agents/AGENTS.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.omp/agent/AGENTS.md`, `~/.gemini/GEMINI.md` (Antigravity)
 - `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
+- `agents/mcp-servers.json` -> every agent's MCP config via `scripts/agent-mcp.sh`. An `agents` list on a server limits it to those agents, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors.
 - `bin/*` → `~/bin/`
 
 ## Key Files
