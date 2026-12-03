@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+# Print a short "Environment" block for a coding agent at session start: the
+# machine, how its shell behaves, and where the user actually is. Only what an
+# agent can't already see from its own system prompt.
+#
+# Wired up as a SessionStart hook for Claude Code (the agent-env plugin) and
+# Codex (~/.codex/hooks.json, by env.sh). Other agents are told to run it.
+
+machine=$(scutil --get ComputerName 2>/dev/null || hostname -s)
+if [[ $(uname -s) == "Darwin" ]]; then
+  os="macOS $(sw_vers -productVersion)"
+else
+  # shellcheck source=/dev/null
+  os=$(
+    . /etc/os-release 2>/dev/null
+    echo "${PRETTY_NAME:-$(uname -s)}"
+  )
+fi
+
+echo "## Environment"
+echo
+echo "- Machine: $machine ($os, $(uname -m))."
+
+bin_dir=$(cd "$(dirname "$0")" && pwd)
+
+# Ask an interactive zsh in this agent's environment rather than assuming:
+# .shellrc only makes zsh bash-like when it recognizes the agent.
+zsh_acts_like_bash() {
+  zsh -ic '[[ -o sh_word_split && ! -o nomatch ]]' </dev/null >/dev/null 2>&1
+}
+
+case "$(basename "${SHELL:-}")" in
+  zsh)
+    if zsh_acts_like_bash; then
+      echo "- Shell: commands run in zsh, set up to act like bash for agents: unquoted \$vars split into words and unmatched globs pass through (sh_word_split, no_nomatch), and ls/cat/tree are the standard tools. Still quote variables. For bash-only syntax, run bash -c."
+    else
+      echo "- Shell: commands run in zsh with zsh semantics, not bash's: an unquoted \$var is one word even with spaces (use arrays for argument lists), and a glob or unquoted URL with ? that matches no file is an error. Quote URLs and patterns; for bash scripts, run bash -c."
+    fi
+    ;;
+  bash)
+    echo "- Shell: commands run in bash."
+    ;;
+  *)
+    echo "- Shell: commands run in ${SHELL:-an unknown shell}."
+    ;;
+esac
+
+if [[ ${TERM_PROGRAM:-} == "rex" ]] && command -v rex >/dev/null 2>&1; then
+  IFS=$'\t' read -r _ transport label <<<"$("$bin_dir/rex-open" --client)"
+  if [[ -n ${transport:-} && $transport != "unix" ]]; then
+    echo "- User: in a Rex terminal, watching from \"$label\", another machine. GUI apps, open, pbcopy and notifications act on $machine, where they won't see them. Open URLs (and localhost ports) on their screen with rex-open; hand over text inline, not via the clipboard; they can fetch files with rex cp."
+  else
+    echo "- User: in a Rex terminal on this machine."
+  fi
+fi

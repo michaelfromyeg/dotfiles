@@ -50,9 +50,28 @@ fi
 export LESS="-FRX"
 export PAGER=less
 
+# Coding agents run their commands through this shell, but they write bash and
+# expect standard tools. AI_AGENT is the shared marker (Claude Code, pi, omp);
+# the others cover agents that don't set it. Claude Code and Codex snapshot
+# this shell's aliases and options, so what's set here is what agents get.
+if [ -n "${AI_AGENT:-}${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${GEMINI_CLI:-}" ]; then
+  export DOTFILES_AGENT_SHELL=1
+fi
+
+# zsh differs from bash in two ways that silently break agent commands:
+# unquoted $var isn't split into words (cmd=(...) style is needed instead), and
+# a glob that matches nothing is an error rather than passed through, which
+# also bites unquoted URLs with ? in them. Make zsh behave like bash for agents.
+if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ]; then
+  setopt sh_word_split no_nomatch
+fi
+
 # Some common aliases
-# Use eza if available, otherwise fall back to ls
-if command -v eza >/dev/null 2>&1; then
+# Use eza if available, otherwise fall back to ls. Agents keep the real ls,
+# tree and cat, whose flags and output they know.
+if [ -n "${DOTFILES_AGENT_SHELL:-}" ]; then
+  :
+elif command -v eza >/dev/null 2>&1; then
   alias ls='eza --color=auto'
   alias ll='eza -alF --git'
   alias la='eza -a'
@@ -69,7 +88,7 @@ else
 fi
 
 # Use bat if available
-if command -v bat >/dev/null 2>&1; then
+if [ -z "${DOTFILES_AGENT_SHELL:-}" ] && command -v bat >/dev/null 2>&1; then
   alias cat='bat --paging=never'
 fi
 alias grep='grep --color=auto'
