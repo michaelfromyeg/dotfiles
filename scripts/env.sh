@@ -144,6 +144,8 @@ run_cmd vim +PlugInstall +qall
 # Claude Code user-level config (~/.claude/ is not XDG, so handled separately)
 run_cmd mkdir -p "$HOME/.claude"
 copy_file "$script_dir/claude/statusline-command.sh" "$HOME/.claude"
+# ctrl+z is undo in the prompt, matching Rex (config/rex/init.lua).
+copy_file "$script_dir/claude/keybindings.json" "$HOME/.claude"
 
 # Claude Code writes to settings.json itself (e.g. auto mode's work-specific
 # rules, which don't belong in a public repo), so merge instead of replacing:
