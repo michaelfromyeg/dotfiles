@@ -15,6 +15,10 @@ fi
 # zsh differs from bash in two ways that silently break agent commands: an
 # unquoted $var isn't split into words, and a glob that matches nothing is an
 # error instead of passing through (which also breaks unquoted URLs with ?).
-if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ]; then
+# Only for command shells: a zsh script ($ZSH_SCRIPT set) is written for zsh
+# and breaks under these options. antidote, for one, regenerates the plugin
+# bundle in a `zsh antidote.zsh` child and would emit `source` and each path on
+# separate lines, leaving every later shell unable to load plugins.
+if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ] && [ -z "${ZSH_SCRIPT:-}" ]; then
   setopt sh_word_split no_nomatch
 fi
