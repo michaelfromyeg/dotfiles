@@ -55,7 +55,9 @@
   - omp: `omp --resume "$PI_SESSION_ID"`
   - Anything else: find your agent's equivalent; if you can't, say so in the PR instead of leaving it out silently.
 - Use conventional commits (feat:, fix:, chore:, etc.).
+- Keep PRs small enough to review in one sitting: one logical change each. If a change is getting big, split it into a stack (e.g. refactor first, then the feature on top) rather than one large PR. Unrelated cleanups you notice along the way go in their own PR.
 - If it's a PR stack, use `gh stack` (the github/gh-stack extension). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` a branch in a stack; use `gh stack rebase`. When in doubt, run `gh stack view`.
+- Clean up after yourself before calling work done: stop servers and background processes you started, delete temp files and scratch scripts, revert debug logging and temporary config changes, and remove worktrees (`wt remove <branch>`) and branches once their PR has merged. Leave the machine as you found it, minus the intended change.
 
 # Software design principles
 
