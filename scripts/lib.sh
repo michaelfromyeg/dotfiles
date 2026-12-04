@@ -11,6 +11,11 @@
 
 dry="${dry:-0}"
 
+# .shellrc sets this, but launchd/systemd (dotfiles daily-update) don't load it.
+# Tools that read it, like Homebrew's tap trust store, would otherwise use a
+# different file depending on how a script was started.
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+
 # Log prefix, e.g. [languages] for languages.sh.
 tag="$(basename "$0" .sh)"
 

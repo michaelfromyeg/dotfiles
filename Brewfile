@@ -3,10 +3,13 @@
 # `dotfiles ui` also uninstalls anything not listed here, so add packages here
 # rather than with `brew install`. Preview removals with `dotfiles ui --drier`.
 
-tap "jandedobbeleer/oh-my-posh"
-tap "michaelfromorg/tiled"
-tap "schpet/tap"
-tap "pulumi/tap"
+# Homebrew only loads formulae from trusted third-party taps. `brew bundle`
+# applies `trusted: true`, and `brew bundle cleanup --force` (dotfiles ui) resets
+# the trust store to exactly these, so trust taps here, not with `brew trust`.
+tap "jandedobbeleer/oh-my-posh", trusted: true
+tap "michaelfromorg/tiled", trusted: true
+tap "schpet/tap", trusted: true
+tap "pulumi/tap", trusted: true
 
 # Core command line tools
 brew "gcc"
