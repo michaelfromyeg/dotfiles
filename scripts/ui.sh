@@ -15,6 +15,8 @@ fi
 
 if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
   log "would run: brew bundle --file=$repo_root/Brewfile"
+  log "would remove packages not in Brewfile:"
+  brew bundle cleanup --file="$repo_root/Brewfile" || true
   exit 0
 fi
 
@@ -32,6 +34,13 @@ fi
 
 log "Installing from Brewfile..."
 brew bundle --file="$repo_root/Brewfile"
+
+# The Brewfile is the source of truth: uninstall anything it doesn't list, so
+# deleting a line removes the package on every machine. List it first so a
+# surprise removal shows up in the log; `brew install` brings it back.
+log "Removing packages not in Brewfile..."
+brew bundle cleanup --file="$repo_root/Brewfile" || true
+brew bundle cleanup --force --file="$repo_root/Brewfile"
 
 # gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
 # with a hint instead of failing a fresh machine.
@@ -57,4 +66,3 @@ log "Cleaning up..."
 brew cleanup
 
 log "Done. Some apps may need a login or restart."
-log "Audit drift with: brew bundle cleanup --file=$repo_root/Brewfile"
