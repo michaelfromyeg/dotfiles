@@ -1,7 +1,7 @@
 # Homebrew Bundle manifest. Install with `dotfiles ui`, or directly:
 #   brew bundle --file=~/code/dotfiles/Brewfile
-# Audit drift (things installed but not listed here):
-#   brew bundle cleanup --file=~/code/dotfiles/Brewfile
+# `dotfiles ui` also uninstalls anything not listed here, so add packages here
+# rather than with `brew install`. Preview removals with `dotfiles ui --drier`.
 
 tap "jandedobbeleer/oh-my-posh"
 tap "michaelfromorg/tiled"
@@ -47,6 +47,7 @@ brew "hyperfine"
 brew "direnv"
 # version manager (node, ...); config in config/mise, activated in .shellrc
 brew "mise"
+brew "openssl@3" # mise's Ruby builds link it instead of compiling their own
 brew "shellcheck"
 brew "shfmt"
 brew "check-jsonschema" # dotfiles validate-schemas
