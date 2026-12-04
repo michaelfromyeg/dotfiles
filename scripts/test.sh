@@ -73,6 +73,12 @@ if command -v zsh >/dev/null 2>&1; then
     zsh -c "$bash_like" </dev/null >/dev/null 2>&1; then
     fail "zsh acts like bash outside agents too (check .agentrc)"
   fi
+  zsh_script=$(mktemp)
+  printf '%s\n' "$bash_like" >"$zsh_script"
+  if CLAUDECODE=1 zsh "$zsh_script" </dev/null >/dev/null 2>&1; then
+    fail "zsh scripts act like bash for agents; they need zsh semantics (check .agentrc)"
+  fi
+  rm -f "$zsh_script"
 fi
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
