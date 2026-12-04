@@ -461,6 +461,11 @@ if command -v direnv >/dev/null 2>&1; then
   eval "$(direnv hook "$_running_shell")"
 fi
 
+# worktrunk: a shell function so `wt switch` can cd into the worktree
+if command -v wt >/dev/null 2>&1; then
+  eval "$(wt config shell init "$_running_shell")"
+fi
+
 unset _running_shell
 
 # Gemini (service-account key lives outside the repo; keep it chmod 600)
