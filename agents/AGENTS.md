@@ -43,6 +43,7 @@
 
 - Name branches `michaelfromyeg--<descriptive-name>`, e.g. `michaelfromyeg--fix-login-redirect`. Don't put the ticket ID in the branch name.
 - When starting work, make sure it has a ticket: use the one I gave you, or find an existing one. If there isn't one, ask me, or create one if I've said to.
+- Once you know the ticket, run `agent-tag <ticket ID> <short description>` (e.g. `agent-tag ENG-123 fix login redirect`) to label my terminal tab and pane with it; run it again after opening a PR so the labels pick up the PR number. It does nothing outside Rex.
 - Format PR titles as `<ticket ID>: <descriptive title>`, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
 - PR descriptions should be concise with minimal Markdown formatting.

@@ -31,6 +31,48 @@ DIRTY=$'\uf044'
 STAGED=$'\uf046'
 
 SEP="${DIM} | ${RESET}"
+BOLD=$'\033[1m'
+
+# The branch's PRs as clickable #numbers (OSC 8 links): the whole stack when the
+# branch is in a gh stack, with this branch's PR highlighted. gh goes over the
+# network, so the lookup refreshes in the background at most once a minute and
+# the status line shows the last result.
+pr_cache_dir="${TMPDIR:-/tmp}/claude-statusline-prs"
+
+refresh_prs() {
+  local dir=$1 cache=$2 rows
+  rows=$(cd "$dir" && gh stack view --json 2>/dev/null |
+    jq -r '.branches[] | select(.pr and (.isMerged | not)) | [.pr.number, .pr.url, .isCurrent] | @tsv')
+  if [[ -z $rows ]]; then
+    rows=$(cd "$dir" && gh pr view --json number,url --jq '[.number, .url, true] | @tsv' 2>/dev/null)
+  fi
+  printf '%s\n' "$rows" >"$cache.tmp" && mv "$cache.tmp" "$cache"
+}
+
+pr_links() {
+  local dir=$1 branch=$2 key cache number url current link out=""
+  [[ $branch == main || $branch == master ]] && return
+
+  key=$(printf '%s' "$(git -C "$dir" rev-parse --show-toplevel)/$branch" | cksum | cut -d' ' -f1)
+  mkdir -p "$pr_cache_dir"
+  cache="$pr_cache_dir/$key"
+  if [[ ! -f $cache || -n $(find "$cache" -mmin +1) ]]; then
+    # Touching first keeps concurrent renders from starting more refreshes.
+    touch "$cache"
+    (refresh_prs "$dir" "$cache" >/dev/null 2>&1 &)
+  fi
+
+  while IFS=$'\t' read -r number url current; do
+    [[ -z $number ]] && continue
+    link=$'\033]8;;'"$url"$'\033\\'"#$number"$'\033]8;;\033\\'
+    if [[ $current == true ]]; then
+      out+="${BOLD}${FG_YELLOW}${link}${RESET} "
+    else
+      out+="${FG_GRAY}${link}${RESET} "
+    fi
+  done <"$cache"
+  printf '%s' "${out% }"
+}
 
 parts=()
 
@@ -59,6 +101,7 @@ if git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$current_dir" rev-parse --short HEAD 2>/dev/null)
 
   if [[ -n "$branch" ]]; then
+    full_branch=$branch
     # Truncate to 25 chars
     if [[ ${#branch} -gt 25 ]]; then
       branch="${branch:0:25}..."
@@ -106,6 +149,9 @@ if git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     fi
 
     parts+=("${git_color}${git_text}${RESET}")
+
+    prs=$(pr_links "$current_dir" "$full_branch")
+    [[ -n "$prs" ]] && parts+=("$prs")
   fi
 fi
 
