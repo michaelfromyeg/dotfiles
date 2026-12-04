@@ -152,7 +152,7 @@ if OS.mac?
 
   # Additional Mac-specific tools
   cask "alfred"
-  cask "bartender"
+  cask "thaw" # menu bar manager (maintained fork of Ice); Bartender needs a paid license
   cask "monitorcontrol"
   cask "app-cleaner"
 end
