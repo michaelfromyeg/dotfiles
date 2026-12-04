@@ -64,6 +64,12 @@ if command -v til >/dev/null 2>&1; then
   unset _til_completion _til_binary
 fi
 
+# just completion that also completes rowspace recipe arguments (deploy targets,
+# customers, ...); other justfiles get just's own completion.
+if command -v just >/dev/null 2>&1 && [[ -f "$HOME/code/rowspace/tools/just_completion/just-completion.zsh" ]]; then
+  source "$HOME/code/rowspace/tools/just_completion/just-completion.zsh"
+fi
+
 # Better completion styles
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' # Case insensitive
