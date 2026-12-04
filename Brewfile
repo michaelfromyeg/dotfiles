@@ -51,6 +51,7 @@ brew "shellcheck"
 brew "shfmt"
 brew "check-jsonschema" # dotfiles validate-schemas
 brew "git-branchless"
+brew "worktrunk"       # `wt` worktree manager; rowspace hooks in .config/wt.toml
 # Terminal-native replacements for GUI dev tools
 brew "yazi"          # file manager
 brew "harlequin"     # SQL client TUI
