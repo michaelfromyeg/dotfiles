@@ -137,6 +137,7 @@ if OS.mac?
   cask "libreoffice"
   cask "notion"
   cask "notion-calendar"
+  cask "linear"
   cask "figma"
   cask "beeper"
   cask "cold-turkey-blocker"
