@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+
+# Label the Rex tab and pane a coding agent runs in with the ticket it's working
+# on, so a glance at the tab bar says which shell is doing what:
+#
+#   tab:  ENG-123 #4567
+#   pane: ENG-123 #4567 fix login redirect
+#
+# The PR number comes from the current branch (via gh), so rerun this after
+# opening a PR. Agents are told to run it in AGENTS.md. Outside Rex it does
+# nothing: agents set their own terminal title, and Rex's labels win over it.
+
+set -euo pipefail
+
+if [[ $# -lt 1 || $1 == -* ]]; then
+  echo "usage: agent-tag TICKET [SHORT DESCRIPTION...]" >&2
+  echo "  e.g. agent-tag ENG-123 fix login redirect" >&2
+  exit 2
+fi
+
+ticket=$1
+shift
+description="$*"
+
+if [[ -z ${REX_BLOCK:-} ]] || ! command -v rex >/dev/null 2>&1; then
+  exit 0
+fi
+
+pr=$(gh pr view --json number --jq .number 2>/dev/null || true)
+
+tab="$ticket${pr:+ #$pr}"
+pane="$tab${description:+ $description}"
+
+window=$(rex block inspect "$REX_BLOCK" --json | jq -r .block.window_id)
+rex window rename "$window" "$tab" >/dev/null
+rex block rename "$REX_BLOCK" "$pane" >/dev/null
+
+echo "tab: $tab"
+echo "pane: $pane"

@@ -17,7 +17,7 @@ jobs:
           git ls-files '*.sh' | xargs shellcheck
           shellcheck dotfiles/.shellrc dotfiles/.bashrc dotfiles/.bash_profile \
             config/git/hooks/pre-commit \
-            bin/rex-open bin/agent-env dotfiles/.agentrc dotfiles/.zshenv
+            bin/rex-open bin/agent-env bin/agent-tag dotfiles/.agentrc dotfiles/.zshenv
 
       - name: shfmt
         run: |
