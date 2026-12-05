@@ -47,10 +47,20 @@ for extension in github/gh-stack dlvhdr/gh-dash; do
 done
 
 # Casks are macOS-only, so install GUI apps natively on desktop Linux. WSL
-# skips this: the Windows clients (scripts/ui.ps1) cover it.
+# skips this: the Windows clients (scripts/ui.ps1) cover it. So do headless
+# servers (e.g. the homelab VMs): a desktop environment installs a session
+# file, so no session files means no desktop.
+has_desktop_session() {
+  compgen -G "/usr/share/xsessions/*.desktop" >/dev/null ||
+    compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null
+}
 if [[ $(uname -s) == "Linux" ]] && ! grep -qi microsoft /proc/version 2>/dev/null && command -v apt-get &>/dev/null; then
-  log "Installing Linux desktop apps..."
-  sudo apt-get install -y nextcloud-desktop
+  if has_desktop_session; then
+    log "Installing Linux desktop apps..."
+    run_cmd sudo apt-get install -y nextcloud-desktop
+  else
+    log "No desktop session; skipping Linux desktop apps"
+  fi
 fi
 
 log "Cleaning up..."
