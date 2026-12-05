@@ -23,6 +23,15 @@ fi
 log "Updating Homebrew..."
 HOMEBREW_NO_AUTO_UPDATE=1 brew update
 
+# oh-my-posh moved from its own tap to homebrew-core. brew bundle counts the
+# tap's build as installed, and the untrusted tap stops it from upgrading, so
+# swap it for core's build once. Remove this once every machine has run it.
+if brew tap | grep -qx "jandedobbeleer/oh-my-posh"; then
+  log "Moving oh-my-posh from its tap to homebrew-core..."
+  run_cmd brew uninstall --formula oh-my-posh
+  run_cmd brew untap jandedobbeleer/oh-my-posh
+fi
+
 log "Installing from Brewfile..."
 brew bundle --file="$repo_root/Brewfile"
 
