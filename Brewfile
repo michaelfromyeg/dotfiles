@@ -142,7 +142,6 @@ if OS.mac?
   cask "beeper"
   cask "cold-turkey-blocker"
   cask "logi-options+"
-  cask "keepassxc"
 
   # Cloud Storage
   cask "dropbox"
