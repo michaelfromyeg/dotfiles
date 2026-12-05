@@ -6,7 +6,6 @@
 # Homebrew only loads formulae from trusted third-party taps. `brew bundle`
 # applies `trusted: true`, and `brew bundle cleanup --force` (dotfiles ui) resets
 # the trust store to exactly these, so trust taps here, not with `brew trust`.
-tap "jandedobbeleer/oh-my-posh", trusted: true
 tap "michaelfromorg/tiled", trusted: true
 tap "schpet/tap", trusted: true
 tap "pulumi/tap", trusted: true
@@ -86,7 +85,7 @@ brew "luarocks"
 brew "imagemagick"
 brew "ghostscript"
 brew "tectonic"
-brew "jandedobbeleer/oh-my-posh/oh-my-posh"
+brew "oh-my-posh"
 
 if OS.mac?
   # Leave apps alone when something other than Homebrew installed them (e.g. IT
