@@ -138,6 +138,21 @@ if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
   exit 0
 fi
 
+# Cask installers and uninstallers that touch /Applications or run a .pkg
+# call sudo partway through, where it can't prompt without a terminal. Ask
+# once up front and keep the ticket fresh for the rest of the run.
+if [[ $(uname -s) == "Darwin" ]]; then
+  if [[ -t 0 ]] && sudo -v; then
+    while sudo -n true 2>/dev/null && kill -0 "$$" 2>/dev/null; do sleep 50; done &
+  else
+    log "No sudo (not a terminal?): casks that need it will fail"
+  fi
+fi
+
+# Keep going after a failed step so one broken cask doesn't block the rest,
+# but exit non-zero at the end so the failure isn't mistaken for success.
+failed=()
+
 log "Updating Homebrew..."
 HOMEBREW_NO_AUTO_UPDATE=1 brew update
 
@@ -151,14 +166,14 @@ if brew tap | grep -qx "jandedobbeleer/oh-my-posh"; then
 fi
 
 log "Installing from Brewfile..."
-brew bundle --file="$repo_root/Brewfile"
+brew bundle --file="$repo_root/Brewfile" || failed+=("brew bundle")
 
 # The Brewfile is the source of truth: uninstall anything it doesn't list, so
 # deleting a line removes the package on every machine. List it first so a
 # surprise removal shows up in the log; `brew install` brings it back.
 log "Removing packages not in Brewfile..."
 brew bundle cleanup --file="$repo_root/Brewfile" || true
-brew bundle cleanup --force --file="$repo_root/Brewfile"
+brew bundle cleanup --force --file="$repo_root/Brewfile" || failed+=("brew bundle cleanup")
 
 # gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
 # with a hint instead of failing a fresh machine.
@@ -189,5 +204,10 @@ trim_startup
 
 log "Cleaning up..."
 brew cleanup
+
+if ((${#failed[@]})); then
+  log "Failed: ${failed[*]} (see the errors above)"
+  exit 1
+fi
 
 log "Done. Some apps may need a login or restart."

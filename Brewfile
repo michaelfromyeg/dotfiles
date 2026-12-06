@@ -142,7 +142,7 @@ if OS.mac?
   cask "firefox"
   cask "google-chrome"
   cask "slack" unless installed_outside_brew?("slack", "Slack.app")
-  cask "zoom"
+  cask "zoom" unless installed_outside_brew?("zoom", "zoom.us.app")
   cask "thunderbird"
 
   # AI apps
