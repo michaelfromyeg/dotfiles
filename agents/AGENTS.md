@@ -17,6 +17,7 @@
 - Prefer rebasing over merge commits.
 - I force the "original" working tree to be at main. You cannot create a branch in the original clone of a repository; prefer a worktree and keep the original checkout on main. Always work off of latest main.
 - Create and remove worktrees only with Worktrunk (`wt`), never with `git worktree add`/`remove` or your agent's built-in worktree feature. `wt` runs the repo's hooks (e.g. rowspace's `.config/wt.toml` allocates ports and sets up the env), which the other routes skip. From the original checkout: `git fetch origin && wt switch -c <branch> -b origin/main --no-cd`, then `cd` into the path `wt list` shows; agent shells don't load the `wt` shell function, so it can't change your directory. Clean up with `wt remove <branch>`.
+- Software on my machines is declared in `~/code/dotfiles`: the `Brewfile` (macOS/Linux) and `Wingetfile` (Windows). To install or remove an app or CLI tool, edit those and run `dotfiles ui` (or `scripts/ui.ps1` on Windows) rather than `brew install`/`winget install` directly (`dotfiles ui` uninstalls brew packages the Brewfile doesn't list). Project dependencies (npm, uv, cargo, etc.) are unaffected.
 - I have some custom global git hooks I like to run; if they're blocking you, disable them temporarily, but preferably you use them. I prefer earlier signal, versus finding out in CI.
 
 ## Code Style
