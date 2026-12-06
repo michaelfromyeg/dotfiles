@@ -40,6 +40,27 @@ The filter matches a script name exactly first (`dotfiles test` runs only test.s
 - `--dry`: Harness-level dry run (shows what scripts would run)
 - `--drier`: Script-level dry run (scripts log but don't execute)
 
+### Windows-native scripts
+
+`scripts/*.ps1` run directly in PowerShell (elevated), not via the harness:
+
+```powershell
+scripts/ui.ps1 -DryRun    # preview: missing apps, undeclared apps, startup entries to turn off (no admin)
+scripts/ui.ps1            # install from Wingetfile + trim startup
+scripts/ui.ps1 -Cleanup   # ...and uninstall winget packages not in the Wingetfile
+scripts/update.ps1        # Windows Update + winget upgrade --all
+```
+
+### Linting (what CI runs)
+
+```bash
+git ls-files '*.sh' | xargs shellcheck
+git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
+dotfiles validate-schemas
+```
+
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. There is no unit test suite; validate script changes with `--drier` runs.
+
 ## Architecture
 
 ```
@@ -92,6 +113,14 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 
 **Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `dotfiles validate-schemas` after editing configs.
 
+**Package Manifests:** `Brewfile` (macOS/Linux) and `Wingetfile` (Windows) are the source of truth for installed software. Add packages there, never with ad-hoc `brew install`/`winget install`:
+
+- `dotfiles ui` runs `brew bundle cleanup --force`, so deleting a Brewfile line uninstalls the package on every machine. `ui.ps1` only reports undeclared winget packages unless given `-Cleanup` (runtimes and built-ins are ignored via `$ignore` in `ui.ps1`).
+- The Brewfile must stay safe on a headless Linux server: casks live inside `if OS.mac?`, GUI-only formulae sit behind `linux_gui`. That test (desktop session files, or WSL) is duplicated as `is_linux_desktop` in `scripts/lib.sh`; change both together. Homebrew strips `$DISPLAY` and `PATH` when evaluating the Brewfile, so don't test those there.
+- Wingetfile format: `<winget id> [extra install args]`, split on whitespace (no quoted args). Apps winget can't install are listed in its header comment.
+
+**Startup Allowlists:** Startup is kept minimal on purpose. `# startup: <regex>` lines in the Brewfile and `startup <regex>` lines in the Wingetfile list what may run at login; `ui.sh`/`ui.ps1` turn everything else off reversibly (StartupApproved bytes, `launchctl disable`, `Hidden=true`, services to Manual), never by uninstalling. Deliberate exceptions, kept in the scripts: app updaters (turning them off stops security updates), `brew services` agents, Microsoft-signed Windows services, and anything in macOS `/Library` (MDM/security agents on work laptops). On Linux, distro services are a fixed denylist in `ui.sh`, not an allowlist.
+
 ## Key Files
 
 | Purpose                 | File                   |
@@ -129,6 +158,6 @@ Don't mix: e.g., don't `git rebase` a branch in a stack.
 
 ## Platform Notes
 
-- **macOS:** Homebrew, zsh default, xcode-select required
-- **Linux:** apt, bash primary, Linuxbrew optional
-- **Windows:** WSL 2 (Ubuntu), PowerShell scripts for native tasks
+- **macOS:** Homebrew, zsh default, xcode-select required. Scripts may run under `/bin/bash` 3.2 with BSD userland before Homebrew exists: no `mapfile`, `declare -A`, GNU-only `sed -i`/`find -executable`.
+- **Linux:** apt, bash primary, Linuxbrew optional. Machines include headless Debian/Proxmox VMs that use cloud-init; don't disable services that boot depends on.
+- **Windows:** WSL 2 (Ubuntu), PowerShell scripts for native tasks. `run.sh` launches `.ps1` with `powershell.exe`, so they must stay Windows PowerShell 5.1-compatible (no `??`, ternaries, `&&`). The Windows checkout has CRLF line endings (`core.autocrlf`; the index is LF): to lint or run `.sh` files from WSL, copy them and strip `\r` first.
