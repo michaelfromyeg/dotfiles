@@ -57,3 +57,14 @@ check_cmd() {
     return 0
   fi
 }
+
+# prune_old_backups DIR KEEP: delete all but the newest KEEP subdirectories of
+# DIR. Relies on the names sorting by age (env.sh names them YYYYmmdd-HHMMSS).
+prune_old_backups() {
+  local dir=$1 keep=$2 old
+  [ -d "$dir" ] || return 0
+  find "$dir" -mindepth 1 -maxdepth 1 -type d | sort -r | tail -n +$((keep + 1)) |
+    while IFS= read -r old; do
+      run_cmd rm -rf "$old"
+    done
+}
