@@ -89,6 +89,10 @@ brew "caddy"                 # local HTTPS / reverse proxy
 brew "nss"                   # certutil, for trusting local certs in Firefox
 brew "dekit"                 # process manager
 brew "entr"                  # rerun commands when files change
+brew "pre-commit"            # hooks in repos with .pre-commit-config.yaml
+brew "pipx"                  # isolated Python CLI apps
+brew "openjdk"               # Java runtime
+brew "nvm"                   # one-off Node versions; mise is the default
 brew "esbuild"
 brew "cmake"
 brew "luarocks"
