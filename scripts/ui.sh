@@ -23,10 +23,15 @@ fi
 # --- Startup -----------------------------------------------------------------
 
 startup_allow=(
-  "com\.michaelfromyeg\." # this repo's own agents (daily-update)
-  "homebrew\.mxcl\."      # `brew services`: started on purpose
+  "com\.michaelfromyeg\."       # this repo's own agents (daily-update)
+  "homebrew\.mxcl\.|sh\.brew\." # `brew services` (old and new label prefixes): started on purpose
   # Updaters run briefly and exit; turning them off stops security updates.
-  "com\.google\.(keystone|GoogleUpdater)" "com\.microsoft\.(update|autoupdate)"
+  # Matched by name since every vendor labels them differently (GoogleUpdater,
+  # dropboxmacupdate, com.microsoft.update.agent, ...); keystone is Google's.
+  "updat(e|er)" "com\.google\.keystone"
+  # Compliance agents a work laptop must run. MDM ones live in /Library and are
+  # never touched; these are per-user login items instead.
+  "drata"
 )
 while IFS= read -r re; do
   startup_allow+=("$re")
