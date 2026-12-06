@@ -36,6 +36,7 @@ brew "sqlite"
 brew "postgresql@16", link: true
 brew "qpdf"
 brew "wget"
+brew "unzip"
 # GNU find; macOS's BSD find is limited
 brew "findutils"
 brew "fzf"
