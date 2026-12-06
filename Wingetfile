@@ -1,0 +1,138 @@
+# Windows app manifest: the Brewfile equivalent. Install with (elevated):
+#   pwsh ~/code/dotfiles/scripts/ui.ps1
+# ui.ps1 installs anything here that's missing, then lists installed winget
+# packages that aren't here. Pass -Cleanup to uninstall those, -DryRun to only
+# preview. Add apps here rather than with `winget install`.
+#
+# Format: one winget package ID per line, optionally followed by extra
+# `winget install` args (e.g. --source; split on spaces, so no quoted args).
+# `#` at the start of a line or after a space starts a comment. Find IDs with
+# `winget search <name>` or https://winstall.app. `startup` lines are the
+# startup allowlist (see the end of this file).
+#
+# Kept roughly in parity with the Brewfile; mac-only casks are mapped to their
+# Windows equivalents in comments. WSL gets CLI tooling from the Brewfile.
+#
+# Not in winget, installed by hand: DaVinci Resolve (blackmagicdesign.com),
+# Cold Turkey Micromanager (getcoldturkey.com).
+
+# Core Windows utilities
+Microsoft.PowerShell
+Microsoft.WindowsTerminal
+Microsoft.WSL
+Canonical.Ubuntu
+
+# Utilities
+7zip.7zip                     # the-unarchiver
+AutoHotkey.AutoHotkey         # karabiner-elements
+Microsoft.PowerToys           # rectangle (FancyZones), alfred (Command Palette)
+xanderfrangos.twinkletray     # monitorcontrol
+Calibre.Calibre
+WinDirStat.WinDirStat
+JanDeDobbeleer.OhMyPosh
+
+# Command line tools (native Windows; WSL gets the full Brewfile)
+Git.Git
+GitHub.cli
+vim.vim
+SQLite.SQLite
+QPDF.QPDF
+Kitware.CMake
+BurntSushi.ripgrep.MSVC
+sharkdp.fd
+sharkdp.bat
+junegunn.fzf
+jqlang.jq
+eza-community.eza
+JesseDuffield.lazygit
+dandavison.delta
+ajeetdsouza.zoxide
+Gyan.FFmpeg
+Ookla.Speedtest.CLI
+
+# Development
+Microsoft.VisualStudioCode
+ZedIndustries.Zed
+CoreyButler.NVMforWindows     # the only node: `nvm install lts`, then `nvm use` (admin)
+astral-sh.uv
+Rustlang.Rustup
+Microsoft.VisualStudio.2022.BuildTools # MSVC linker for Rust
+Docker.DockerDesktop
+Tailscale.Tailscale
+# Rex (terminal multiplexer, superlogical.com) ships from its own winget
+# source, which ui.ps1 adds. Config lives in config/rex.
+Superlogical.RexServer --source rex --installer-type msi
+
+# Coding agents. Claude Code uses its native installer (~/.local/bin/claude)
+Anthropic.Claude
+OpenAI.Codex
+
+# Browsers and communication
+Mozilla.Firefox
+Google.Chrome
+SlackTechnologies.Slack
+Discord.Discord
+Zoom.Zoom
+Mozilla.Thunderbird
+
+# Media and file management
+DupeGuru.DupeGuru
+FlorianHeidenreich.Mp3tag
+VideoLAN.VLC
+GIMP.GIMP
+darktable.darktable
+RawTherapee.RawTherapee
+IrfanSkiljan.IrfanView
+HandBrake.HandBrake
+OBSProject.OBSStudio
+Spotify.Spotify
+# pocketcasts.com's bot check can 403 winget's download; if it does, install
+# from pocketcasts.com/get/windows in a browser and winget will recognize it.
+Automattic.PocketCasts
+SumatraPDF.SumatraPDF         # skim
+
+# Office and productivity
+Notion.Notion
+Notion.NotionCalendar
+LinearOrbit.Linear
+Figma.Figma
+Beeper.Beeper
+ColdTurkeySoftware.ColdTurkeyBlocker
+Logitech.OptionsPlus
+Logitech.GHUB
+Garmin.Express
+TheDocumentFoundation.LibreOffice
+Notepad++.Notepad++
+flux.flux
+
+# Cloud storage
+Dropbox.Dropbox
+Google.GoogleDrive
+Nextcloud.NextcloudDesktop
+
+# VPN and downloads
+MullvadVPN.MullvadVPN
+qBittorrent.qBittorrent
+
+# Gaming
+Valve.Steam
+EpicGames.EpicGamesLauncher
+GOG.Galaxy
+
+# Startup allowlist: the only things that run at login or boot. ui.ps1 turns
+# off every other startup entry it finds (Run keys, Startup folders, Store app
+# startup tasks, logon/boot scheduled tasks), the same switch Task Manager's
+# Startup tab flips, and sets other third-party auto-start services to Manual.
+# Each is a regex matched against the entry's name and command (for Store
+# apps, the package name). ui.ps1 itself keeps the Defender tray, the audio
+# driver, WSL, app updaters, and Microsoft-signed services; Microsoft's Store
+# apps (Phone Link, Cross-Device, Power Automate) are off unless listed here.
+# It changes the elevated account's startup, so elevate as yourself.
+startup Tailscale
+startup PowerToys|CommandPalette
+startup f\.lux
+startup Nextcloud
+startup Mullvad
+startup Cold Turkey                     # blocker must run to block
+startup LogiOptionsPlus                 # mouse/keyboard button mappings
+startup Claude                          # Claude desktop's background service

@@ -36,6 +36,17 @@ run_cmd() {
   "$@"
 }
 
+# Linux with a desktop (incl. WSLg), not a headless server or container: a
+# desktop environment installs a session file, or it's WSL. Same test as
+# `linux_gui` in the Brewfile; works over SSH, unlike $DISPLAY. Not
+# `systemctl get-default`: servers default to graphical.target too.
+is_linux_desktop() {
+  [[ $(uname -s) == "Linux" ]] || return 1
+  compgen -G "/usr/share/xsessions/*.desktop" >/dev/null ||
+    compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null ||
+    grep -qi microsoft /proc/version 2>/dev/null
+}
+
 # Report whether a command is installed, logging what was found.
 check_cmd() {
   if ! command -v "$1" &>/dev/null; then

@@ -22,7 +22,8 @@ exec $SHELL
 
 On Windows: install WSL + Ubuntu from the Microsoft Store, run the Linux steps
 inside WSL, and for native apps run `scripts/ui.ps1` in an elevated PowerShell
-(`Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` first).
+(`Set-ExecutionPolicy RemoteSigned -Scope CurrentUser` first). It installs the
+apps listed in `Wingetfile`, the Windows counterpart to the `Brewfile`.
 
 ## Usage
 
@@ -42,7 +43,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | Script | What it does |
 |---|---|
 | `env` | Sync configs to `$HOME` (backs up anything it overwrites to `~/.dotfiles-backup/`) |
-| `ui` | Install CLI tools and apps via `brew bundle` (see `Brewfile`) |
+| `ui` | Install CLI tools and apps via `brew bundle` (see `Brewfile`), then turn off startup items not on its `# startup:` allowlist. Safe on a headless Linux server |
 | `languages` | Install language toolchains (rust, go, etc.) |
 | `update` | Update apt/brew packages |
 | `homebrew` | Install Homebrew itself |
@@ -64,7 +65,7 @@ the harness:
 
 | Script | What it does |
 |---|---|
-| `ui.ps1` | Install apps via winget (admin) |
+| `ui.ps1` | Install the `Wingetfile` apps via winget, list undeclared ones, and turn off startup entries not on its `startup` allowlist (admin; `-Cleanup` uninstalls undeclared apps, `-DryRun` previews) |
 | `update.ps1` | Windows Update + `winget upgrade --all` (admin) |
 | `font.ps1` | Install a Nerd Font via oh-my-posh |
 | `display.ps1` | Force an external monitor's resolution when its EDID doesn't come through (`-W 2560 -H 1440`; `-Edid` writes a Dell P2720D override, admin) |
@@ -75,6 +76,7 @@ the harness:
 run.sh          # entry-point harness ($dry, $script_dir contract)
 bootstrap.sh    # fresh-machine setup, curl-able
 Brewfile        # Homebrew packages + casks (brew bundle)
+Wingetfile      # Windows apps (winget), installed by scripts/ui.ps1
 scripts/        # setup scripts; lib.sh holds shared log/run_cmd helpers
 dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
 config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
@@ -124,6 +126,10 @@ stop resolving. In `about:config`, set `network.trr.excluded-domains` to
 ## Notes
 
 - Window managers: Rectangle on macOS, FancyZones (PowerToys) on Windows.
+- Startup is kept minimal on purpose: only input tools, Tailscale, Mullvad,
+  Cold Turkey, Nextcloud (and f.lux on Windows) run at login. Everything else
+  starts when opened. To keep an app starting at login, add it to the
+  allowlist (`# startup:` in the Brewfile, `startup` in the Wingetfile).
 - Windows-style keys on macOS: Karabiner-Elements swaps Cmd and Ctrl (except in
   terminals, where Ghostty and Rex bind Ctrl+C/V themselves), adds Ctrl+arrow word
   navigation, Home/End, and Win+arrows for Rectangle snapping. AltTab handles
