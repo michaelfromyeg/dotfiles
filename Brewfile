@@ -24,6 +24,9 @@ linux_gui = OS.linux? && (
 brew "gcc"
 brew "git"
 brew "gh"
+brew "bitwarden-cli"
+brew "rclone"          # cloud storage sync
+brew "d2"              # diagram scripting language
 brew "agent-browser"
 # pi coding agent CLI (pi.dev); a formula, unlike the agent casks below
 brew "pi-coding-agent"
@@ -86,6 +89,7 @@ brew "awscli"
 brew "pulumi/tap/pulumi"
 brew "pulumi/tap/esc"        # Pulumi ESC secrets
 brew "just"                  # command runner
+brew "temporal"              # Temporal CLI + dev server
 brew "caddy"                 # local HTTPS / reverse proxy
 brew "nss"                   # certutil, for trusting local certs in Firefox
 brew "dekit"                 # process manager
@@ -129,6 +133,7 @@ if OS.mac?
   cask "claude-code"
   cask "codex"
   cask "antigravity-cli"
+  cask "devin-desktop"
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
   # Homelab access (see scripts/homelab.sh)
   cask "tailscale-app"
@@ -137,8 +142,13 @@ if OS.mac?
   cask "firefox"
   cask "google-chrome"
   cask "slack" unless installed_outside_brew?("slack", "Slack.app")
-  cask "zoom" unless installed_outside_brew?("zoom", "zoom.us.app")
+  cask "zoom"
   cask "thunderbird"
+
+  # AI apps
+  cask "claude"
+  cask "chatgpt"
+  cask "granola"
 
   # Media and File Management
   cask "vlc"
@@ -157,6 +167,8 @@ if OS.mac?
   cask "beeper"
   cask "cold-turkey-blocker"
   cask "logi-options+"
+  cask "1password"
+  cask "1password-cli"
 
   # Cloud Storage
   cask "dropbox"
