@@ -355,3 +355,6 @@ fi
 if [ -d "$BACKUP_DIR" ]; then
   log "Overwritten files backed up to $BACKUP_DIR"
 fi
+
+# Every run adds a backup; keep the last few so they don't pile up.
+prune_old_backups "$HOME/.dotfiles-backup" 5
