@@ -10,6 +10,16 @@ tap "michaelfromorg/tiled", trusted: true
 tap "schpet/tap", trusted: true
 tap "pulumi/tap", trusted: true
 
+# Safe on a headless Linux server too (e.g. Debian over SSH): casks are
+# macOS-only, and GUI-only formulae sit behind linux_gui. Desktop means a
+# desktop environment installed a session file, or WSL (WSLg shows Linux GUI
+# apps). Homebrew strips $DISPLAY, so it can't be checked here. Same test as
+# is_linux_desktop in scripts/lib.sh.
+linux_gui = OS.linux? && (
+  Dir.glob("/usr/share/{xsessions,wayland-sessions}/*.desktop").any? ||
+  File.read("/proc/version").match?(/microsoft/i)
+)
+
 # Core command line tools
 brew "gcc"
 brew "git"
@@ -35,7 +45,7 @@ brew "fd"
 brew "git-delta"
 brew "tree"
 brew "tmux"
-brew "xclip"
+brew "xclip" if linux_gui # X11 clipboard; macOS has pbcopy
 brew "jq"
 brew "bat"
 brew "eza"
@@ -66,6 +76,7 @@ brew "lnav"          # log viewer
 brew "glow"          # markdown renderer
 # Demo media for agents (skills/demo-media)
 brew "ffmpeg"        # also needed by `agent-browser record`
+brew "yt-dlp"        # video/audio downloader
 brew "gifski"        # high-quality GIF encoder
 brew "vhs"           # scripted terminal recordings
 brew "schpet/tap/linear"
@@ -151,7 +162,7 @@ if OS.mac?
   cask "calibre"
   cask "the-unarchiver"
   # dupeguru and qbittorrent casks were disabled by Homebrew (fail Gatekeeper); install manually if needed
-  cask "private-internet-access"
+  cask "mullvad-vpn"
 
   # Additional Mac-specific tools
   cask "alfred"
@@ -159,3 +170,25 @@ if OS.mac?
   cask "monitorcontrol"
   cask "app-cleaner"
 end
+
+# Startup allowlist: the only apps that run at login. `dotfiles ui` reads these
+# `# startup:` lines (case-insensitive regexes, matched against a login item's
+# name or a launch agent's label) and turns off everything else it can reach:
+#   macOS: login items, and agents in ~/Library/LaunchAgents. Not /Library:
+#          on a work laptop that's where MDM and security agents live. Apps
+#          that open at login from their own settings can't be scripted:
+#          check System Settings > General > Login Items by hand.
+#   Linux: ~/.config/autostart entries (desktop), plus distro services listed
+#          in scripts/ui.sh.
+# Windows has its own allowlist in the Wingetfile.
+# startup: rectangle
+# startup: karabiner|org\.pqrs
+# startup: alt-?tab|lwouis
+# startup: alfred
+# startup: thaw
+# startup: monitorcontrol
+# startup: logi ?options|com\.logi\.
+# startup: tailscale
+# startup: mullvad
+# startup: cold ?turkey
+# startup: nextcloud

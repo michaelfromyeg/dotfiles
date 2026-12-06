@@ -100,6 +100,7 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 | Git settings & aliases  | `dotfiles/.gitconfig`  |
 | Neovim config (LazyVim) | `config/nvim/init.lua` |
 | Homebrew packages/apps  | `Brewfile` (installed by `scripts/ui.sh`) |
+| Windows apps (winget)   | `Wingetfile` (installed by `scripts/ui.ps1`) |
 | Language installers     | `scripts/languages.sh` |
 | Shared script helpers   | `scripts/lib.sh`       |
 
