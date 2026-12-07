@@ -195,11 +195,15 @@ if command -v rex >/dev/null 2>&1; then
   fi
 fi
 
+# Codex also writes to this file, so sync only the settings we manage.
+codex_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
+backup "$codex_config" || exit 1
+run_cmd python3 "$script_dir/scripts/sync-codex-approvals.py" "$codex_config" || exit 1
+
 # ctrl+shift+z is undo in Codex's composer, matching Rex (config/rex/init.lua).
 # Codex reserves ctrl+z for suspend. Its own defaults (alt+z, cmd+z, F7) are
 # kept, since setting the action replaces them. Codex writes its own state to
 # config.toml, so add the table only when it's missing.
-codex_config="$HOME/.codex/config.toml"
 if ! grep -q '^\[tui\.keymap\.composer\]' "$codex_config" 2>/dev/null; then
   log "Adding ctrl+shift+z undo to $codex_config"
   if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then

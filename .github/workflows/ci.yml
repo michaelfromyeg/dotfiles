@@ -36,7 +36,10 @@ jobs:
           bash scripts/validate-schemas.sh
 
       - name: python compiles
-        run: python3 -m py_compile scripts/sync-claude-desktop.py
+        run: python3 -m py_compile scripts/sync-claude-desktop.py scripts/sync-codex-approvals.py
+
+      - name: Python tests
+        run: python3 -m unittest discover -s tests
 
   smoke:
     strategy:
