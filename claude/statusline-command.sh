@@ -74,6 +74,50 @@ pr_links() {
   printf '%s' "${out% }"
 }
 
+# "1h23m" / "3d4h" until an epoch timestamp.
+time_until() {
+  local secs=$(($1 - $(date +%s)))
+  ((secs < 0)) && secs=0
+  local d=$((secs / 86400)) h=$((secs % 86400 / 3600)) m=$((secs % 3600 / 60))
+  if ((d > 0)); then
+    printf '%dd%dh' "$d" "$h"
+  elif ((h > 0)); then
+    printf '%dh%02dm' "$h" "$m"
+  else
+    printf '%dm' "$m"
+  fi
+}
+
+usage_color() {
+  if (($1 >= 90)); then
+    printf '%s' "$FG_RED"
+  elif (($1 >= 70)); then
+    printf '%s' "$FG_YELLOW"
+  else
+    printf '%s' "$FG_GREEN"
+  fi
+}
+
+# Plan rate limits (claude.ai subscriptions only; absent with an API key).
+# A full 5-hour window means further requests draw on extra usage, which is
+# billed, so it gets a loud marker.
+usage_segment() {
+  local label pct resets out=""
+  while IFS=$'\t' read -r label pct resets; do
+    [[ -z $pct ]] && continue
+    pct=${pct%.*}
+    out+="${out:+ }$(usage_color "$pct")${label} ${pct}%${RESET}${FG_GRAY} $(time_until "$resets")${RESET}"
+    if [[ $label == 5h ]] && ((pct >= 100)); then
+      out+=" ${BOLD}${FG_RED}\$EXTRA${RESET}"
+    fi
+  done < <(echo "$input" | jq -r '
+    .rate_limits // {} |
+    (["5h", .five_hour], ["7d", .seven_day]) |
+    select(.[1].used_percentage != null) |
+    [.[0], .[1].used_percentage, .[1].resets_at] | @tsv')
+  printf '%s' "$out"
+}
+
 parts=()
 
 # --- Claude mode ---
@@ -155,6 +199,9 @@ if git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     [[ -n "$prs" ]] && parts+=("$prs")
   fi
 fi
+
+usage=$(usage_segment)
+[[ -n "$usage" ]] && parts+=("$usage")
 
 # Join with separators
 output=""
