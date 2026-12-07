@@ -5,8 +5,9 @@
 # calls this after syncing the Claude config.
 #
 # settings.json is the source of truth: enabledPlugins says which plugins to
-# install, extraKnownMarketplaces says which github marketplaces they come
-# from.
+# install (those set to true; false keeps a retired plugin disabled on machines
+# that still have it), extraKnownMarketplaces says which github marketplaces
+# they come from.
 #
 # Idempotent and cheap: skips marketplaces/plugins already present without
 # spawning the claude CLI, so it's safe to run on every `dotfiles env`.
@@ -71,7 +72,7 @@ while IFS= read -r plugin; do
     log "failed to install plugin: $plugin"
     failures=$((failures + 1))
   fi
-done < <(jq -r '.enabledPlugins // {} | keys[]' "$settings")
+done < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$settings")
 
 if [[ $failures -gt 0 ]]; then
   log "$failures item(s) failed"

@@ -14,6 +14,9 @@ elixir = "latest"
 ruby = "latest"
 # Runtime for oh-my-pi (`omp`), installed globally by scripts/languages.sh
 bun = "latest"
+# weft applies weft.yaml (skills, sub-agents, MCP servers, hooks) to every
+# coding agent's user config (scripts/agents.sh).
+"npm:@michaelfromyeg/weft-cli" = "latest"
 
 [settings]
 # Honor per-repo .nvmrc / .node-version files
