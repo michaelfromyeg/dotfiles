@@ -1,30 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "MCP servers",
-  "description": "MCP servers to register with coding agents, keyed by name (agents/mcp-servers.json, read by scripts/agent-mcp.sh; claude/desktop-mcp-servers.json, read by scripts/sync-claude-desktop.py).",
+  "description": "Claude Desktop MCP server template, keyed by name (claude/desktop-mcp-servers.json, read by scripts/sync-claude-desktop.py).",
   "type": "object",
   "properties": {
     "$schema": { "type": "string" }
   },
   "additionalProperties": {
     "type": "object",
-    "properties": {
-      "agents": {
-        "description": "Only register the server with these agents. Without it, every agent gets it. Use it to skip agents with a first-party integration for the same service.",
-        "type": "array",
-        "items": { "enum": ["claude", "codex", "pi", "omp", "antigravity"] },
-        "minItems": 1,
-        "uniqueItems": true
-      }
-    },
     "oneOf": [
       {
         "title": "HTTP server",
         "properties": {
           "type": { "const": "http" },
           "url": { "type": "string", "format": "uri" },
-          "headers": { "type": "object", "additionalProperties": { "type": "string" } },
-          "agents": true
+          "headers": { "type": "object", "additionalProperties": { "type": "string" } }
         },
         "required": ["type", "url"],
         "additionalProperties": false
@@ -35,8 +25,7 @@
           "type": { "const": "stdio" },
           "command": { "type": "string", "minLength": 1 },
           "args": { "type": "array", "items": { "type": "string" } },
-          "env": { "type": "object", "additionalProperties": { "type": "string" } },
-          "agents": true
+          "env": { "type": "object", "additionalProperties": { "type": "string" } }
         },
         "required": ["command"],
         "additionalProperties": false

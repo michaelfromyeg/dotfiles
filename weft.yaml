@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/weft-schema@1/dist/schemas/weft-yaml.schema.json
+# Agent config shared by every coding agent I use, applied to each one's own
+# user-level files by `weft apply` (scripts/agents.sh). See docs/apply.md in
+# github.com/michaelfromyeg/weft for where each kind lands per harness.
+name: dotfiles
+version: "1.0.0"
+owner:
+  name: michaelfromyeg
+  namespace: co.michaeldemar
+description: Global instructions, skills, sub-agents, MCP servers and hooks for every coding agent.
+components:
+  - instructions: agents/AGENTS.md
+
+  - skill: skills/agent-browser
+  - skill: skills/agent-readiness
+  - skill: skills/architecture
+  - skill: skills/demo-media
+  - skill: skills/testing
+  - skill: skills/test-quality
+
+  - agent: agents/subagents/test-quality.md
+
+  - mcp: agents/mcp/tldraw
+  # Claude Code and Codex have first-party Linear and Notion connectors.
+  - mcp: agents/mcp/linear
+    targets: [pi, omp, antigravity]
+  - mcp: agents/mcp/notion
+    targets: [pi, omp, antigravity]
+
+  - hook: agents/hooks/agent-env.json
