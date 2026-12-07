@@ -25,10 +25,10 @@ FG_PURPLE=$'\033[38;2;179;136;255m'  # #B388FF
 FG_RED=$'\033[38;2;204;36;29m'       # #cc241d
 FG_YELLOW=$'\033[38;2;250;189;47m'   # #fabd2f
 
-# Git icons (actual UTF-8 characters)
-BRANCH=$'\ue0a0'
-DIRTY=$'\uf044'
-STAGED=$'\uf046'
+# Git icons as UTF-8 bytes: bash 3.2 (macOS /bin/bash) has no \u escapes
+BRANCH=$'\xee\x82\xa0' # U+E0A0
+DIRTY=$'\xef\x81\x84'  # U+F044
+STAGED=$'\xef\x81\x86' # U+F046
 
 SEP="${DIM} | ${RESET}"
 BOLD=$'\033[1m'
@@ -78,7 +78,7 @@ parts=()
 
 # --- Claude mode ---
 mode_text="CLAUDE"
-if [[ "$output_style" != "null" && -n "$output_style" ]]; then
+if [[ -n "$output_style" && "$output_style" != "null" && "$output_style" != "default" ]]; then
   mode_text="CLAUDE:${output_style}"
 fi
 parts+=("${FG_MAGENTA}${mode_text}${RESET}")
@@ -90,7 +90,8 @@ fi
 
 # --- Path ---
 if [[ -n "$current_dir" && "$current_dir" != "null" ]]; then
-  dir_display="${current_dir/#$HOME/~}"
+  dir_display=$current_dir
+  [[ $current_dir == "$HOME" || $current_dir == "$HOME"/* ]] && dir_display="~${current_dir#"$HOME"}"
   parts+=("${FG_BLUE}${dir_display}${RESET}")
 fi
 
