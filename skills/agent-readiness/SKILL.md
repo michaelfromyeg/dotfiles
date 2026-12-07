@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, or bootstrap tooling in a new repo.
+description: "Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, or bootstrap tooling in a new repo."
 ---
 
 # Agent readiness
