@@ -1,22 +1,24 @@
 #!/bin/bash
 
 # Claude Code statusline — gruvbox theme (foreground colors)
-# Mirrors gruvbox2.omp.json color palette
-
-# shellcheck disable=SC2034  # full palette kept to mirror the omp theme, even colors currently unused
+# Mirrors gruvbox2.omp.json color palette. Icons need a Nerd Font.
 
 input=$(cat)
 
-current_dir=$(echo "$input" | jq -r '.workspace.current_dir')
-model_name=$(echo "$input" | jq -r '.model.display_name')
-output_style=$(echo "$input" | jq -r '.output_style.name')
+IFS="|" read -r current_dir model_name effort output_style fast ctx_pct h5_pct h5_resets wk_pct wk_resets < <(
+  echo "$input" | jq -r '[
+    .workspace.current_dir, .model.display_name, .effort.level, .output_style.name, .fast_mode,
+    .context_window.used_percentage,
+    .rate_limits.five_hour.used_percentage, .rate_limits.five_hour.resets_at,
+    .rate_limits.seven_day.used_percentage, .rate_limits.seven_day.resets_at
+  ] | map(if type == "number" then floor else . end | . // "" | tostring) | join("|")'
+)
 
 RESET=$'\033[0m'
-DIM=$'\033[2m'
+BOLD=$'\033[1m'
 
 # Gruvbox truecolor foreground palette
-FG_WHITE=$'\033[38;2;255;255;255m'
-FG_GRAY=$'\033[38;2;146;131;116m'    # #928374 gruvbox gray
+FG_GRAY=$'\033[38;2;146;131;116m'    # #928374
 FG_BLUE=$'\033[38;2;69;133;136m'     # #458588
 FG_GREEN=$'\033[38;2;152;151;26m'    # #98971A
 FG_MAGENTA=$'\033[38;2;211;134;155m' # #d3869b
@@ -25,13 +27,20 @@ FG_PURPLE=$'\033[38;2;179;136;255m'  # #B388FF
 FG_RED=$'\033[38;2;204;36;29m'       # #cc241d
 FG_YELLOW=$'\033[38;2;250;189;47m'   # #fabd2f
 
-# Git icons as UTF-8 bytes: bash 3.2 (macOS /bin/bash) has no \u escapes
-BRANCH=$'\xee\x82\xa0' # U+E0A0
-DIRTY=$'\xef\x81\x84'  # U+F044
-STAGED=$'\xef\x81\x86' # U+F046
+# Icons as UTF-8 bytes: bash 3.2 (macOS /bin/bash) has no \u escapes
+I_BRANCH=$'\xee\x82\xa0' # U+E0A0 powerline branch
+I_DIRTY=$'\xef\x81\x84'  # U+F044 pencil
+I_STAGED=$'\xef\x81\x86' # U+F046 check square
+I_MODEL=$'\xef\x8b\x9b'  # U+F2DB microchip
+I_FAST=$'\xef\x83\xa7'   # U+F0E7 bolt
+I_DIR=$'\xef\x81\xbc'    # U+F07C open folder
+I_PR=$'\xef\x90\x87'     # U+F407 pull request
+I_CTX=$'\xef\x83\xa4'    # U+F0E4 gauge
+I_5H=$'\xef\x80\x97'     # U+F017 clock
+I_WEEK=$'\xef\x81\xb3'   # U+F073 calendar
+I_EXTRA=$'\xef\x85\x95'  # U+F155 dollar
 
-SEP="${DIM} | ${RESET}"
-BOLD=$'\033[1m'
+SEP="  "
 
 # The branch's PRs as clickable #numbers (OSC 8 links): the whole stack when the
 # branch is in a gh stack, with this branch's PR highlighted. gh goes over the
@@ -71,10 +80,10 @@ pr_links() {
       out+="${FG_GRAY}${link}${RESET} "
     fi
   done <"$cache"
-  printf '%s' "${out% }"
+  [[ -n $out ]] && printf '%s' "${FG_GRAY}${I_PR}${RESET} ${out% }"
 }
 
-# "1h23m" / "3d4h" until an epoch timestamp.
+# "31m" / "1h23m" / "3d4h" until an epoch timestamp.
 time_until() {
   local secs=$(($1 - $(date +%s)))
   ((secs < 0)) && secs=0
@@ -88,41 +97,31 @@ time_until() {
   fi
 }
 
-usage_color() {
-  if (($1 >= 90)); then
+# Green, then yellow at $2%, then red at $3%.
+pct_color() {
+  if (($1 >= $3)); then
     printf '%s' "$FG_RED"
-  elif (($1 >= 70)); then
+  elif (($1 >= $2)); then
     printf '%s' "$FG_YELLOW"
   else
     printf '%s' "$FG_GREEN"
   fi
 }
 
-# Plan rate limits (claude.ai subscriptions only; absent with an API key).
-IFS="|" read -r h5_pct h5_resets wk_pct wk_resets < <(echo "$input" | jq -r '
-  .rate_limits // {} |
-  [.five_hour.used_percentage, .five_hour.resets_at, .seven_day.used_percentage, .seven_day.resets_at] |
-  map(. // "" | tostring | sub("\\..*"; "")) | join("|")')
-
-mode_text="CLAUDE"
-if [[ -n "$output_style" && "$output_style" != "null" && "$output_style" != "default" ]]; then
-  mode_text="CLAUDE:${output_style}"
-fi
-
 dir_display=""
-if [[ -n "$current_dir" && "$current_dir" != "null" ]]; then
+if [[ -n $current_dir ]]; then
   dir_display=$current_dir
   [[ $current_dir == "$HOME" || $current_dir == "$HOME"/* ]] && dir_display="~${current_dir#"$HOME"}"
 fi
 
 branch=""
-if git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+if [[ -n $current_dir ]] && git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   branch=$(git -C "$current_dir" symbolic-ref --short HEAD 2>/dev/null ||
     git -C "$current_dir" describe --tags --exact-match 2>/dev/null ||
     git -C "$current_dir" rev-parse --short HEAD 2>/dev/null)
 fi
 
-if [[ -n "$branch" ]]; then
+if [[ -n $branch ]]; then
   ahead=0
   behind=0
   if git -C "$current_dir" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
@@ -143,61 +142,60 @@ if [[ -n "$branch" ]]; then
   git_suffix=""
   ((ahead > 0)) && git_suffix+=" ↑${ahead}"
   ((behind > 0)) && git_suffix+=" ↓${behind}"
-  ((has_working)) && git_suffix+=" ${DIRTY}"
-  ((has_staging)) && git_suffix+=" ${STAGED}"
+  ((has_working)) && git_suffix+=" ${I_DIRTY}"
+  ((has_staging)) && git_suffix+=" ${I_STAGED}"
 
   prs=$(pr_links "$current_dir" "$branch")
 fi
 
-# One usage window. Detail 0: "5h limit 100% (resets in 31m)",
-# 1: "5h 100% (31m)", 2: "5h 100%".
+# A plan rate-limit window: icon, used %, and (when $4 is set) time to reset.
 usage_part() {
-  local long=$1 short=$2 pct=$3 resets=$4 detail=$5 label=$1 when=""
-  ((detail > 0)) && label=$short
-  case $detail in
-    0) when=" (resets in $(time_until "$resets"))" ;;
-    1) when=" ($(time_until "$resets"))" ;;
-  esac
-  printf '%s' "$(usage_color "$pct")${label} ${pct}%${RESET}${FG_GRAY}${when}${RESET}"
+  local icon=$1 pct=$2 resets=$3 show_reset=$4 when=""
+  ((show_reset)) && [[ -n $resets ]] && when=" ${FG_GRAY}$(time_until "$resets")${RESET}"
+  printf '%s' "$(pct_color "$pct" 70 90)${icon} ${pct}%${RESET}${when}"
 }
 
 # The status line at a level of compaction: 0 shows everything, and each level
 # drops the least useful detail so the line fits narrower terminals.
 render() {
-  local level=$1 parts=() b=$branch max_branch=25 out="" i
+  local level=$1 parts=() b=$branch max_branch=25 out="" i model
   ((level >= 3)) && max_branch=15
 
-  if ((level < 2)); then
-    parts+=("${FG_MAGENTA}${mode_text}${RESET}")
-    [[ -n "$model_name" && "$model_name" != "null" ]] && parts+=("${FG_GRAY}${model_name}${RESET}")
+  if [[ -n $output_style && $output_style != default ]]; then
+    parts+=("${FG_MAGENTA}${output_style}${RESET}")
   fi
 
-  if [[ -n $dir_display ]]; then
-    if ((level < 2)); then
-      parts+=("${FG_BLUE}${dir_display}${RESET}")
-    elif ((level < 4)); then
-      parts+=("${FG_BLUE}${dir_display##*/}${RESET}")
-    fi
+  if ((level < 2)) && [[ -n $model_name ]]; then
+    model="${FG_GRAY}${I_MODEL} ${model_name}"
+    ((level < 1)) && [[ -n $effort ]] && model+=" ${effort}"
+    parts+=("${model}${RESET}")
+  fi
+  [[ $fast == true ]] && parts+=("${FG_YELLOW}${I_FAST}${RESET}")
+
+  if [[ -n $dir_display ]] && ((level < 3)); then
+    local dir=$dir_display
+    ((level >= 1)) && dir=${dir_display##*/}
+    parts+=("${FG_BLUE}${I_DIR} ${dir}${RESET}")
   fi
 
   if [[ -n $b ]]; then
     ((${#b} > max_branch)) && b="${b:0:max_branch}..."
-    parts+=("${git_color}${BRANCH} ${b}${git_suffix}${RESET}")
-    [[ -n $prs ]] && parts+=("$prs")
+    parts+=("${git_color}${I_BRANCH} ${b}${git_suffix}${RESET}")
+    [[ -n $prs ]] && ((level < 4)) && parts+=("$prs")
   fi
 
-  local detail=$((level < 1 ? 0 : level < 3 ? 1 : 2))
-  [[ -n $h5_pct ]] && parts+=("$(usage_part "5h limit" 5h "$h5_pct" "$h5_resets" "$detail")")
-  if [[ -n $h5_pct ]] && ((h5_pct >= 100)); then
+  # Autocompact kicks in near the end of the window, so warn well before.
+  [[ -n $ctx_pct ]] && parts+=("$(pct_color "$ctx_pct" 50 75)${I_CTX} ${ctx_pct}%${RESET}")
+
+  # Plan rate limits (claude.ai subscriptions only; absent with an API key).
+  local show_reset=$((level < 2))
+  if [[ -n $h5_pct ]]; then
+    parts+=("$(usage_part "$I_5H" "$h5_pct" "$h5_resets" "$show_reset")")
     # A full 5-hour window means requests now draw on billed extra usage.
-    if ((level < 1)); then
-      parts+=("${BOLD}${FG_RED}USING EXTRA USAGE${RESET}")
-    else
-      parts+=("${BOLD}${FG_RED}EXTRA${RESET}")
-    fi
+    ((h5_pct >= 100)) && parts+=("${BOLD}${FG_RED}${I_EXTRA} extra${RESET}")
   fi
-  if [[ -n $wk_pct ]] && ((level < 3 || wk_pct >= 70)); then
-    parts+=("$(usage_part weekly wk "$wk_pct" "$wk_resets" "$detail")")
+  if [[ -n $wk_pct ]] && ((level < 2 || wk_pct >= 70)); then
+    parts+=("$(usage_part "$I_WEEK" "$wk_pct" "$wk_resets" "$show_reset")")
   fi
 
   for i in "${!parts[@]}"; do
