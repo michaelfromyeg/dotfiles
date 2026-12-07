@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+# CLI for the zed-delta cask (Delta.app). The cask links it as `delta`, but
+# git-delta already owns that name and git/lazygit use it as their pager, so
+# brew skips the link and the CLI is reachable here instead.
+
+set -euo pipefail
+
+exec /Applications/Delta.app/Contents/MacOS/delta "$@"
