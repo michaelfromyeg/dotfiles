@@ -167,36 +167,9 @@ else
   run_cmd cp "$script_dir/claude/settings.json" "$claude_settings"
 fi
 
-# Global agent instructions: one file, installed under each agent's name for
-# it. Agents not installed yet still get theirs, so they're configured on
-# first launch.
-run_cmd mkdir -p "$HOME/.codex" "$HOME/.pi/agent" "$HOME/.omp/agent" "$HOME/.gemini"
-copy_file "$script_dir/agents/AGENTS.md" "$HOME/.claude" CLAUDE.md
-copy_file "$script_dir/agents/AGENTS.md" "$HOME/.codex"
-copy_file "$script_dir/agents/AGENTS.md" "$HOME/.pi/agent"
-copy_file "$script_dir/agents/AGENTS.md" "$HOME/.omp/agent"
-copy_file "$script_dir/agents/AGENTS.md" "$HOME/.gemini" GEMINI.md # Antigravity
-
-# Agent skills: Claude Code reads ~/.claude/skills; Codex and pi read
-# ~/.agents/skills; omp and Antigravity read only their own directories.
-# copy_dirs replaces only the skill folders in skills/, so tool-managed folders
-# (e.g. ~/.claude/skills/synced, Rex's rex skill) are left alone.
+# Skills Rex installs (below) go only to the agents it knows; omp and
+# Antigravity read skills from their own directories.
 own_skills_dirs=("$HOME/.omp/agent/skills" "$HOME/.gemini/skills")
-for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "${own_skills_dirs[@]}"; do
-  run_cmd mkdir -p "$skills_dir"
-  if [ -d "$script_dir/skills" ] && [ "$(ls -A "$script_dir/skills" 2>/dev/null)" ]; then
-    copy_dirs "$script_dir/skills" "$skills_dir"
-  fi
-done
-
-# Custom agents: Claude Code reads ~/.claude/agents, Codex reads ~/.codex/agents.
-run_cmd mkdir -p "$HOME/.claude/agents" "$HOME/.codex/agents"
-for agent in "$script_dir"/claude/agents/*; do
-  [ -f "$agent" ] && copy_file "$agent" "$HOME/.claude/agents"
-done
-for agent in "$script_dir"/codex/agents/*; do
-  [ -f "$agent" ] && copy_file "$agent" "$HOME/.codex/agents"
-done
 
 # Zed: copy individual files, not the directory, since ~/.config/zed also holds
 # Zed's own state (prompt library, installed extensions).
@@ -222,23 +195,6 @@ if command -v rex >/dev/null 2>&1; then
   fi
 fi
 
-# The Environment block (bin/agent-env) at the start of each Codex session.
-# Claude Code gets it from the agent-env plugin. Codex asks you to approve a
-# new hook once. Rex's hook lives in the same file, so add ours rather than
-# replacing the file.
-codex_hooks="$HOME/.codex/hooks.json"
-agent_env_hook=$(jq -n --arg cmd "$HOME/bin/agent-env" \
-  '{hooks: [{type: "command", command: $cmd, timeout: 10, statusMessage: "Describing the environment"}]}')
-if ! jq -e --arg cmd "$HOME/bin/agent-env" \
-  'any(.hooks.SessionStart[]?.hooks[]?; .command == $cmd)' "$codex_hooks" >/dev/null 2>&1; then
-  log "Adding the agent-env SessionStart hook to $codex_hooks"
-  if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
-    existing_hooks='{}'
-    [ -f "$codex_hooks" ] && existing_hooks=$(cat "$codex_hooks")
-    jq --argjson entry "$agent_env_hook" '.hooks.SessionStart += [$entry]' <<<"$existing_hooks" >"$codex_hooks"
-  fi
-fi
-
 # ctrl+shift+z is undo in Codex's composer, matching Rex (config/rex/init.lua).
 # Codex reserves ctrl+z for suspend. Its own defaults (alt+z, cmd+z, F7) are
 # kept, since setting the action replaces them. Codex writes its own state to
@@ -253,9 +209,9 @@ elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
   log "Warning: $codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
 
-# Register the MCP servers declared in agents/mcp-servers.json with each agent.
-SYNCED_FILES+=("agents/mcp-servers.json")
-run_cmd bash "$script_dir/scripts/agent-mcp.sh"
+# Instructions, skills, sub-agents, MCP servers and hooks for every coding
+# agent, from weft.yaml (agents/ and skills/). weft handles its own dry run.
+bash "$script_dir/scripts/agents.sh"
 
 # Run `dotfiles update` daily via launchd (macOS) or a systemd user timer.
 run_cmd bash "$script_dir/scripts/daily-update.sh"
@@ -329,7 +285,7 @@ WARN_YELLOW='\033[0;33m'
 WARN_NC='\033[0m'
 unsynced=0
 
-for dir in dotfiles claude codex zed bin agents; do
+for dir in dotfiles claude zed bin; do
   [[ ! -d "$script_dir/$dir" ]] && continue
   while IFS= read -r file; do
     rel="$dir/$file"
