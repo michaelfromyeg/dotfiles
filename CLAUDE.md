@@ -27,7 +27,7 @@ dotfiles ui            # Install CLI tools + apps via `brew bundle` (Brewfile)
 dotfiles languages     # Install programming languages
 dotfiles neovim        # Build Neovim from source
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
-dotfiles agent-mcp      # Register MCP servers from agents/mcp-servers.json with every agent
+dotfiles agents         # weft apply: weft.yaml -> every coding agent's user config
 dotfiles validate-schemas # Check every JSON/YAML/TOML config against its declared schema (CI runs it too)
 ```
 
@@ -68,13 +68,13 @@ run.sh                 # Main entry point harness
 scripts/               # Modular setup scripts (.sh for POSIX, .ps1 for Windows)
 config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .tmux.conf)
-agents/                # Shared by every coding agent (Claude Code, Codex, pi, omp, Antigravity): AGENTS.md, mcp-servers.json
-claude/                # Claude Code-only config (settings.json, statusline, subagents)
-codex/                 # Codex-only config (subagents)
-skills/                # Agent skills -> ~/.claude/skills, ~/.agents/skills (Codex, pi), ~/.omp/agent/skills, ~/.gemini/skills
+weft.yaml              # Lists what every coding agent gets (applied by scripts/agents.sh via weft)
+agents/                # Shared by every coding agent: AGENTS.md, subagents/*.md, mcp/<name>/server.json, hooks/*.json
+claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
+skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
-schemas/               # JSON Schemas for this repo's own config formats (e.g. agents/mcp-servers.json)
+schemas/               # JSON Schemas for this repo's own config formats (e.g. claude/desktop-mcp-servers.json)
 ```
 
 ### Key Design Patterns
@@ -106,9 +106,8 @@ run_cmd some command       # logs, then runs unless $dry is 1 or 2
 - `config/*` → `~/.config/`
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
-- `agents/AGENTS.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md`, `~/.omp/agent/AGENTS.md`, `~/.gemini/GEMINI.md` (Antigravity)
 - `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
-- `agents/mcp-servers.json` -> every agent's MCP config via `scripts/agent-mcp.sh`. An `agents` list on a server limits it to those agents, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors.
+- `weft.yaml` -> every coding agent (Claude Code, Codex, pi, omp, Antigravity, Claude Desktop) via `scripts/agents.sh`, which runs `weft apply`. It lists the global instructions (`agents/AGENTS.md`, installed as CLAUDE.md/AGENTS.md/GEMINI.md), skills, sub-agents (one Markdown file each; Codex gets TOML), MCP servers (`agents/mcp/<name>/server.json`, the MCP registry format) and hooks (`agents/hooks/*.json`, Claude's hooks.json shape). A component's `targets` list limits which agents get it, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors. weft records what it placed in `~/.weft/applied.json` and removes anything weft.yaml stops declaring; it only edits its own keys in shared files like `~/.claude.json` and `~/.codex/config.toml`. Preview with `weft apply --dry-run`.
 - `bin/*` → `~/bin/`
 
 **Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `dotfiles validate-schemas` after editing configs.
