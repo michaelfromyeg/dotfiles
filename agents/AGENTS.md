@@ -44,9 +44,9 @@
 ## Workflow
 
 - Name branches `michaelfromyeg--<descriptive-name>`, e.g. `michaelfromyeg--fix-login-redirect`. Don't put the ticket ID in the branch name.
-- When starting work, make sure it has a ticket: use the one I gave you, or find an existing one. If there isn't one, ask me, or create one if I've said to.
+- Personal projects, including my dotfiles, do not require tickets. For work projects, use the ticket I gave you or find an existing one. If there isn't one, ask me, or create one if I've said to.
 - Once you know the ticket, run `agent-tag <ticket ID> <short description>` (e.g. `agent-tag ENG-123 fix login redirect`) to label my terminal tab and pane with it; run it again after opening a PR so the labels pick up the PR number. It does nothing outside Rex.
-- Format PR titles as `<ticket ID>: <descriptive title>`, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
+- Use a descriptive PR title. When there is a ticket, prefix the title with its ID, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
 - PR descriptions should be concise with minimal Markdown formatting.
 - Make every PR and ticket you write traceable to the agent session(s) that produced it: end the PR description (and any ticket you create or comment on) with the command to resume your session, run from the directory you ran in, e.g. `cd ~/code/foo && claude --resume <id>`. If earlier sessions contributed (e.g. a previous PR body already lists one), keep those lines and add yours. Read the ID from the environment; never guess it:
