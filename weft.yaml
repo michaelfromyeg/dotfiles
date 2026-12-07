@@ -12,6 +12,7 @@ components:
   - instructions: agents/AGENTS.md
 
   - skill: skills/agent-browser
+  - skill: skills/agent-readiness
   - skill: skills/architecture
   - skill: skills/demo-media
   - skill: skills/testing
