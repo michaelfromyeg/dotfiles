@@ -98,116 +98,128 @@ usage_color() {
   fi
 }
 
-# Plan rate limits, one part per window (claude.ai subscriptions only; absent
-# with an API key). A full 5-hour window means further requests draw on extra
-# usage, which is billed, so it gets its own loud part.
-add_usage_parts() {
-  local label pct resets
-  while IFS=$'\t' read -r label pct resets; do
-    [[ -z $pct ]] && continue
-    pct=${pct%.*}
-    parts+=("$(usage_color "$pct")${label} ${pct}%${RESET}${FG_GRAY} (resets in $(time_until "$resets"))${RESET}")
-    if [[ $label == "5h limit" ]] && ((pct >= 100)); then
-      parts+=("${BOLD}${FG_RED}USING EXTRA USAGE${RESET}")
-    fi
-  done < <(echo "$input" | jq -r '
-    .rate_limits // {} |
-    (["5h limit", .five_hour], ["weekly", .seven_day]) |
-    select(.[1].used_percentage != null) |
-    [.[0], .[1].used_percentage, .[1].resets_at] | @tsv')
-}
+# Plan rate limits (claude.ai subscriptions only; absent with an API key).
+IFS="|" read -r h5_pct h5_resets wk_pct wk_resets < <(echo "$input" | jq -r '
+  .rate_limits // {} |
+  [.five_hour.used_percentage, .five_hour.resets_at, .seven_day.used_percentage, .seven_day.resets_at] |
+  map(. // "" | tostring | sub("\\..*"; "")) | join("|")')
 
-parts=()
-
-# --- Claude mode ---
 mode_text="CLAUDE"
 if [[ -n "$output_style" && "$output_style" != "null" && "$output_style" != "default" ]]; then
   mode_text="CLAUDE:${output_style}"
 fi
-parts+=("${FG_MAGENTA}${mode_text}${RESET}")
 
-# --- Model ---
-if [[ "$model_name" != "null" && -n "$model_name" ]]; then
-  parts+=("${FG_GRAY}${model_name}${RESET}")
-fi
-
-# --- Path ---
+dir_display=""
 if [[ -n "$current_dir" && "$current_dir" != "null" ]]; then
   dir_display=$current_dir
   [[ $current_dir == "$HOME" || $current_dir == "$HOME"/* ]] && dir_display="~${current_dir#"$HOME"}"
-  parts+=("${FG_BLUE}${dir_display}${RESET}")
 fi
 
-# --- Git ---
+branch=""
 if git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   branch=$(git -C "$current_dir" symbolic-ref --short HEAD 2>/dev/null ||
     git -C "$current_dir" describe --tags --exact-match 2>/dev/null ||
     git -C "$current_dir" rev-parse --short HEAD 2>/dev/null)
-
-  if [[ -n "$branch" ]]; then
-    full_branch=$branch
-    # Truncate to 25 chars
-    if [[ ${#branch} -gt 25 ]]; then
-      branch="${branch:0:25}..."
-    fi
-
-    # Ahead/behind
-    ahead=0
-    behind=0
-    if git -C "$current_dir" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
-      ahead=$(git -C "$current_dir" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 0)
-      behind=$(git -C "$current_dir" rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo 0)
-    fi
-
-    # Working/staging changes
-    has_working=0
-    has_staging=0
-    [[ -n "$(git -C "$current_dir" diff --stat 2>/dev/null | tail -1)" ]] && has_working=1
-    [[ -n "$(git -C "$current_dir" diff --cached --stat 2>/dev/null | tail -1)" ]] && has_staging=1
-
-    # Pick color based on state
-    git_color="$FG_GREEN"
-    if [[ $has_working -eq 1 || $has_staging -eq 1 ]]; then
-      git_color="$FG_ORANGE"
-    fi
-    if [[ $ahead -gt 0 || $behind -gt 0 ]]; then
-      git_color="$FG_PURPLE"
-    fi
-    if [[ $ahead -gt 0 && $behind -gt 0 ]]; then
-      git_color="$FG_RED"
-    fi
-
-    git_text="${BRANCH} ${branch}"
-
-    if [[ $ahead -gt 0 ]]; then
-      git_text="${git_text} ↑${ahead}"
-    fi
-    if [[ $behind -gt 0 ]]; then
-      git_text="${git_text} ↓${behind}"
-    fi
-    if [[ $has_working -eq 1 ]]; then
-      git_text="${git_text} ${DIRTY}"
-    fi
-    if [[ $has_staging -eq 1 ]]; then
-      git_text="${git_text} ${STAGED}"
-    fi
-
-    parts+=("${git_color}${git_text}${RESET}")
-
-    prs=$(pr_links "$current_dir" "$full_branch")
-    [[ -n "$prs" ]] && parts+=("$prs")
-  fi
 fi
 
-add_usage_parts
-
-# Join with separators
-output=""
-for i in "${!parts[@]}"; do
-  if [[ $i -gt 0 ]]; then
-    output+="$SEP"
+if [[ -n "$branch" ]]; then
+  ahead=0
+  behind=0
+  if git -C "$current_dir" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+    ahead=$(git -C "$current_dir" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 0)
+    behind=$(git -C "$current_dir" rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo 0)
   fi
-  output+="${parts[$i]}"
+
+  has_working=0
+  has_staging=0
+  [[ -n "$(git -C "$current_dir" diff --stat 2>/dev/null | tail -1)" ]] && has_working=1
+  [[ -n "$(git -C "$current_dir" diff --cached --stat 2>/dev/null | tail -1)" ]] && has_staging=1
+
+  git_color="$FG_GREEN"
+  ((has_working || has_staging)) && git_color="$FG_ORANGE"
+  ((ahead || behind)) && git_color="$FG_PURPLE"
+  ((ahead && behind)) && git_color="$FG_RED"
+
+  git_suffix=""
+  ((ahead > 0)) && git_suffix+=" ↑${ahead}"
+  ((behind > 0)) && git_suffix+=" ↓${behind}"
+  ((has_working)) && git_suffix+=" ${DIRTY}"
+  ((has_staging)) && git_suffix+=" ${STAGED}"
+
+  prs=$(pr_links "$current_dir" "$branch")
+fi
+
+# One usage window. Detail 0: "5h limit 100% (resets in 31m)",
+# 1: "5h 100% (31m)", 2: "5h 100%".
+usage_part() {
+  local long=$1 short=$2 pct=$3 resets=$4 detail=$5 label=$1 when=""
+  ((detail > 0)) && label=$short
+  case $detail in
+    0) when=" (resets in $(time_until "$resets"))" ;;
+    1) when=" ($(time_until "$resets"))" ;;
+  esac
+  printf '%s' "$(usage_color "$pct")${label} ${pct}%${RESET}${FG_GRAY}${when}${RESET}"
+}
+
+# The status line at a level of compaction: 0 shows everything, and each level
+# drops the least useful detail so the line fits narrower terminals.
+render() {
+  local level=$1 parts=() b=$branch max_branch=25 out="" i
+  ((level >= 3)) && max_branch=15
+
+  if ((level < 2)); then
+    parts+=("${FG_MAGENTA}${mode_text}${RESET}")
+    [[ -n "$model_name" && "$model_name" != "null" ]] && parts+=("${FG_GRAY}${model_name}${RESET}")
+  fi
+
+  if [[ -n $dir_display ]]; then
+    if ((level < 2)); then
+      parts+=("${FG_BLUE}${dir_display}${RESET}")
+    elif ((level < 4)); then
+      parts+=("${FG_BLUE}${dir_display##*/}${RESET}")
+    fi
+  fi
+
+  if [[ -n $b ]]; then
+    ((${#b} > max_branch)) && b="${b:0:max_branch}..."
+    parts+=("${git_color}${BRANCH} ${b}${git_suffix}${RESET}")
+    [[ -n $prs ]] && parts+=("$prs")
+  fi
+
+  local detail=$((level < 1 ? 0 : level < 3 ? 1 : 2))
+  [[ -n $h5_pct ]] && parts+=("$(usage_part "5h limit" 5h "$h5_pct" "$h5_resets" "$detail")")
+  if [[ -n $h5_pct ]] && ((h5_pct >= 100)); then
+    # A full 5-hour window means requests now draw on billed extra usage.
+    if ((level < 1)); then
+      parts+=("${BOLD}${FG_RED}USING EXTRA USAGE${RESET}")
+    else
+      parts+=("${BOLD}${FG_RED}EXTRA${RESET}")
+    fi
+  fi
+  if [[ -n $wk_pct ]] && ((level < 3 || wk_pct >= 70)); then
+    parts+=("$(usage_part weekly wk "$wk_pct" "$wk_resets" "$detail")")
+  fi
+
+  for i in "${!parts[@]}"; do
+    ((i > 0)) && out+="$SEP"
+    out+="${parts[$i]}"
+  done
+  printf '%s' "$out"
+}
+
+# Columns the text takes up, ignoring color codes and OSC 8 link wrappers.
+visible_width() {
+  local esc=$'\033' plain
+  plain=$(printf '%s' "$1" | sed -e "s/${esc}\[[0-9;]*m//g" -e "s/${esc}]8;;[^${esc}]*${esc}\\\\//g")
+  printf '%s' "${#plain}"
+}
+
+# Claude Code passes the terminal width in COLUMNS; keep a small margin for
+# its padding. Without it, show everything.
+max_width=$((${COLUMNS:-0} - 4))
+for level in 0 1 2 3 4; do
+  line=$(render "$level")
+  ((max_width <= 0 || $(visible_width "$line") <= max_width)) && break
 done
 
-printf "%s\n" "$output"
+printf '%s\n' "$line"
