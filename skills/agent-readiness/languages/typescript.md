@@ -8,6 +8,7 @@ Recommended stack: pnpm, oxlint (type-aware), oxfmt, `tsc` in strict mode (or ox
 - `pnpm-lock.yaml` committed; CI runs `pnpm install --frozen-lockfile`.
 - Supply chain (pnpm 10+): install scripts blocked by default, allowlist with `onlyBuiltDependencies`; `minimumReleaseAge` in `pnpm-workspace.yaml` for a release cooldown.
 - Migrating from npm/yarn: `pnpm import` converts the lockfile. Fix phantom dependencies (packages used but not declared) that pnpm's strict layout exposes; knip finds them too.
+- TypeScript 7 (the native compiler, `tsc` from the `typescript` package since 7.0) is the target. ESLint with typescript-eslint is the usual thing holding a repo on 5.x/6.x (its peer range stops below 7); oxlint with `oxlint-tsgolint` doesn't have that cap. Tools that still need the old JS compiler API can use `@typescript/typescript6` side by side. See [upgrades.md](../upgrades.md).
 - Monorepos: pnpm workspaces with `workspace:*` deps; turbo or nx for task caching and affected-only runs; `syncpack` to keep shared dependency versions consistent.
 
 ## Format: oxfmt

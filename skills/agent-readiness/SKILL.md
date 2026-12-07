@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: "Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, or bootstrap tooling in a new repo."
+description: "Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), dependencies and toolchains upgraded to latest (swapping tools that block upgrades), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, bootstrap tooling in a new repo, or upgrade a repo's dependencies to latest."
 ---
 
 # Agent readiness
@@ -39,7 +39,7 @@ The scan is read-only and only reports what exists: languages (excluding fixture
 
 ### 2. Load the references that apply
 
-- Every repo: [agents.md](agents.md), [ci.md](ci.md), [security.md](security.md), [hygiene.md](hygiene.md).
+- Every repo: [agents.md](agents.md), [ci.md](ci.md), [security.md](security.md), [hygiene.md](hygiene.md), [upgrades.md](upgrades.md).
 - Per language present: [typescript](languages/typescript.md), [python](languages/python.md), [go](languages/go.md), [rust](languages/rust.md), [jvm](languages/jvm.md) (Java/Kotlin), [swift](languages/swift.md), [elixir](languages/elixir.md), [shell](languages/shell.md), [ansible](languages/ansible.md) (and other config management).
 - Deployed services or apps: [services.md](services.md) (runtime: config, logging, migrations, API contracts) and [deploy.md](deploy.md) (containers, IaC, releases).
 
@@ -98,17 +98,19 @@ Fix in the order below, one area per PR (a stack when they depend on each other)
 2. Formatter. Land the mass reformat as its own commit and add its SHA to `.git-blame-ignore-revs`.
 3. Linter, then typecheck.
 4. Tests runnable locally and in CI.
-5. Dead code and unused dependencies.
-6. Import cycles and module boundaries.
-7. CI enforcement: required aggregator check, CI hygiene.
-8. Pre-commit hooks.
-9. AGENTS.md and docs (last, so they describe the real commands).
-10. Security and supply chain.
+5. Dead code and unused dependencies (fewer things to upgrade).
+6. Upgrade everything to latest ([upgrades.md](upgrades.md)): toolchains, then one patch/minor PR, then one PR per major. When a dependency blocks an upgrade, replace the blocker (often a migration from this list, e.g. ESLint -> oxlint unblocks TypeScript 7).
+7. Import cycles and module boundaries.
+8. CI enforcement: required aggregator check, CI hygiene.
+9. Pre-commit hooks.
+10. AGENTS.md and docs (last, so they describe the real commands).
+11. Security and supply chain.
 
 Rules while fixing:
 
 - Existing violations: fix them when the count is small or the autofix is mechanical. When there are too many, adopt with a baseline or ratchet (the tool's baseline file, an ignore list with a tracking comment, or per-path config) so new violations block now, and create or name a ticket for the remainder. Never leave the check non-blocking "until it's clean".
 - Don't disable a rule globally to get green without saying so in the PR. Per-line suppressions carry a reason.
+- Upgrades and migrations need the checks from steps 1-4 first: they are how you know an upgrade broke nothing. If tests are thin, add a smoke test of the main paths before a major upgrade.
 - Migrations (eslint -> oxlint, prettier -> oxfmt, mypy/pyright -> ty, black/isort/flake8 -> ruff, pip/poetry -> uv, npm/yarn -> pnpm) each get their own PR. Port the config, list rules that have no equivalent, and confirm the new tool still catches what the old one caught.
 - Dead code: verify before deleting. Check for dynamic use (reflection, string imports, framework entry points, public library API, scripts outside the import graph). Delete in its own commit so it's easy to revert.
 - Keep pre-commit hooks under a few seconds: staged files only, formatters and fast linters. Slow checks (full typecheck, tests, dead code) belong in CI.
@@ -147,7 +149,8 @@ Should (production-grade):
 - Dead code and unused dependency detection, blocking.
 - Import cycle and module boundary checks, blocking (N/A where the compiler already forbids cycles: Go packages, Rust crates, Gradle/SwiftPM modules).
 - Conventional layout for the ecosystem (see the language file).
-- Dependency update bot with a release-age cooldown; vulnerability audit in CI.
+- Dependencies and toolchains on latest stable (minus the cooldown); every hold-back documented with its blocker and a ticket ([upgrades.md](upgrades.md)).
+- Dependency update bot covering every ecosystem plus actions, images and toolchain pins, with a release-age cooldown; vulnerability audit in CI.
 - Fast pre-commit hooks (lefthook or prek).
 - CI hygiene: least-privilege `permissions`, concurrency cancel, timeouts, actions pinned to SHAs, actionlint and zizmor, a single aggregator required check, PR pipeline under ~10 minutes ([ci.md](ci.md)).
 - Coverage reported (a signal, not a target).
