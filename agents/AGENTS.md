@@ -70,6 +70,9 @@ complexity, which shows up as change amplification, cognitive load, and unknown 
 - Hide design decisions behind interfaces; expose as little as possible. The same knowledge
   living in two places (information leakage) is a red flag -- merge or extract it.
 - Define errors out of existence: design so the error can't arise, rather than surfacing exceptions for every caller to handle.
+- Make invalid states unrepresentable: model data so the type system rejects impossible combinations. Use discriminated unions over a bag of optional fields and booleans, branded/newtypes over bare strings and ints for IDs and units, and parse untrusted input into a validated type once at the boundary instead of re-checking it everywhere.
+- Assert invariants the types can't express, and fail loudly when one breaks, rather than limping on with bad state.
+- For repo-wide mechanical changes (renames, API migrations), use a syntax-aware codemod (`ast-grep`, or the ecosystem's: ts-morph/jscodeshift, LibCST, `gofmt -r`/`gopls rename`) instead of find-and-replace or hand edits.
 - Prefer fewer, more powerful methods over many narrow ones. Keep related logic together; don't split for length alone -- only when it yields an independently useful abstraction.
 - Comment the why, not the what: intent, invariants, edge cases. Don't restate the code.
 - Names should create a precise mental image. Avoid vague names (`data`, `handle`,
@@ -96,6 +99,7 @@ pay for itself in regression safety, refactoring confidence, or documentation va
 - Prefer state verification (assert on outputs and resulting state) for most tests. Reserve behavior verification (mocks asserting interactions) for integration boundaries where the interaction itself is the contract. Deep mocks and over-specification make tests brittle.
 - Coverage is a hint, not a goal. Aim for meaningful coverage of business-critical logic (~80-90%); chasing 100% means testing trivia.
 - Hard-to-test code is a design smell -> refactor toward smaller, independent components instead of piling on mocks.
+- Pick the test style that fits the code: integration tests through real boundaries for most behavior; property-based tests (Hypothesis, fast-check, proptest) for logic with a clear invariant, such as round-trips, parsers or sorting; golden/snapshot tests for large structured output; a differential test against the old implementation when rewriting something.
 - Keep tests in Arrange-Act-Assert order, assert last, prefer one assertion per test, and assert what should happen rather than what shouldn't.
 - Tests are living documentation: optimize for the human reader, and think twice before deleting a "redundant" test that captures intent.
 
