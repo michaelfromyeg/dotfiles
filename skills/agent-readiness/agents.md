@@ -50,6 +50,18 @@ When the same review comment comes up twice, turn it into a rule an agent hits b
 
 Prefer a failing check with a message that says what to do instead over a paragraph in AGENTS.md.
 
+When the built-in rule options can't express a pattern, ast-grep (`sg`) covers every language above with structural rules in YAML: `sgconfig.yml` plus `rules/*.yml`, each with a `message` and `fix`, run as `sg scan` in CI. Rules ship with tests (`sg test`).
+
+## Codemods
+
+Repo-wide mechanical changes (rename an API, migrate a call pattern, delete a deprecated helper and its callers) go through a syntax-aware codemod, not find-and-replace or an agent editing files one by one:
+
+- Any language: `ast-grep run -p '<pattern>' -r '<rewrite>' -l <lang>` (preview, then `-U` to apply), or a YAML rule with `fix` for repeat use.
+- TS/JS: ts-morph or jscodeshift for type-aware changes. Python: LibCST (`python -m libcst.tool codemod`). Go: `gofmt -r`, `gopls rename`, `eg`. Rust: `cargo fix`, rust-analyzer SSR. JVM: OpenRewrite.
+- Framework and language upgrades: the official codemod first ([upgrades.md](upgrades.md)).
+- After a migration, delete the old API and add a lint or ast-grep rule banning it, so agents can't copy the old pattern back in.
+- Commit the codemod script or rule with the change when it might be rerun (long-lived branches, a staged rollout).
+
 ## Generated code
 
 - Committed generated files are marked `linguist-generated=true` in `.gitattributes` and excluded from lint/format.

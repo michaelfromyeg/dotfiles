@@ -16,7 +16,7 @@ Recommended stack: shellcheck, shfmt, bats-core.
 
 ## Tests
 
-- bats-core for scripts with real logic (`test/*.bats`, `bats test/` in CI).
+- bats-core for scripts with real logic (`test/*.bats`, `bats test/` in CI). Golden output (diff the script's output against a committed file) suits scripts that generate config.
 - Scripts with no tests: at minimum a CI smoke run (`--help`, a dry run) so syntax and missing commands are caught.
 - When a script grows past a couple hundred lines of logic, suggest rewriting it in the repo's main language.
 

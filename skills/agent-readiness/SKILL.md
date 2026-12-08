@@ -1,6 +1,6 @@
 ---
 name: agent-readiness
-description: "Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), dependencies and toolchains upgraded to latest (swapping tools that block upgrades), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, bootstrap tooling in a new repo, or upgrade a repo's dependencies to latest."
+description: "Audit a repository's health and fix the gaps so agents (and people) can work in it safely: lint, format, typecheck and tests enforced in CI, dead code and unused dependency detection, import cycle and boundary checks, codemods, test depth (integration, golden, property-based, fuzz, mutation), runtime invariants, evals for agent instructions, conventional structure, modern tooling (oxlint/oxfmt, uv/ruff/ty, golangci-lint v2, clippy, ...), dependencies and toolchains upgraded to latest (swapping tools that block upgrades), supply-chain security, AGENTS.md, CI hygiene. Covers TypeScript/JS, Python, Go, Rust, Java/Kotlin, Swift, Elixir, shell and Ansible. Use when the user asks whether a repo is agent-ready, production-grade or healthy, wants a repo health audit, or wants to set up or tighten linting, CI checks, dead code or cycle detection, bootstrap tooling in a new repo, or upgrade a repo's dependencies to latest."
 ---
 
 # Agent readiness
@@ -39,7 +39,7 @@ The scan is read-only and only reports what exists: languages (excluding fixture
 
 ### 2. Load the references that apply
 
-- Every repo: [agents.md](agents.md), [ci.md](ci.md), [security.md](security.md), [hygiene.md](hygiene.md), [upgrades.md](upgrades.md).
+- Every repo: [agents.md](agents.md), [ci.md](ci.md), [security.md](security.md), [hygiene.md](hygiene.md), [upgrades.md](upgrades.md), [verification.md](verification.md) (test depth, runtime checks, simulation, formal methods, evals; each item only where its trigger fits).
 - Per language present: [typescript](languages/typescript.md), [python](languages/python.md), [go](languages/go.md), [rust](languages/rust.md), [jvm](languages/jvm.md) (Java/Kotlin), [swift](languages/swift.md), [elixir](languages/elixir.md), [shell](languages/shell.md), [ansible](languages/ansible.md) (and other config management).
 - Deployed services or apps: [services.md](services.md) (runtime: config, logging, migrations, API contracts) and [deploy.md](deploy.md) (containers, IaC, releases).
 
@@ -100,11 +100,12 @@ Fix in the order below, one area per PR (a stack when they depend on each other)
 4. Tests runnable locally and in CI.
 5. Dead code and unused dependencies (fewer things to upgrade).
 6. Upgrade everything to latest ([upgrades.md](upgrades.md)): toolchains, then one patch/minor PR, then one PR per major. When a dependency blocks an upgrade, replace the blocker (often a migration from this list, e.g. ESLint -> oxlint unblocks TypeScript 7).
-7. Import cycles and module boundaries.
+7. Import cycles and module boundaries. Use a codemod for mechanical fixes ([agents.md](agents.md)).
 8. CI enforcement: required aggregator check, CI hygiene.
 9. Pre-commit hooks.
 10. AGENTS.md and docs (last, so they describe the real commands).
 11. Security and supply chain.
+12. Verification depth ([verification.md](verification.md)): only the items whose trigger fits, each its own PR. Recommend the rest.
 
 Rules while fixing:
 
@@ -156,11 +157,18 @@ Should (production-grade):
 - Coverage reported (a signal, not a target).
 - Generated code reproducible, marked, and drift-checked in CI.
 - CODEOWNERS, `.editorconfig`, `.gitattributes`, PR template, LICENSE for public repos ([hygiene.md](hygiene.md)).
-- Repo-specific conventions encoded as lint rules, not only prose.
+- Repo-specific conventions encoded as lint rules, not only prose; ast-grep rules for patterns the linter can't express ([agents.md](agents.md)).
+- Tests mostly through real boundaries (integration over mocked units), with golden tests for large structured output and property-based tests where there's an invariant ([verification.md](verification.md)).
+- Fuzzing for code that parses untrusted input.
+- Invariants asserted at runtime and failing loudly (services and libraries with core state).
+- Evals for the repo's agent instructions (skills, prompts, a substantial AGENTS.md) or LLM features.
 
 Nice:
 
 - Devcontainer or one-command bootstrap on a fresh machine.
 - Release automation and changelog; conventional commits. Publishing runs only on commits that passed the checks.
 - Spell checking (typos), config schema validation.
-- Flaky test detection, mutation testing on critical code (the test-quality skill, if installed), OpenSSF Scorecard, merge queue, ADRs.
+- Flaky test detection, OpenSSF Scorecard, merge queue, ADRs.
+- Mutation testing on critical code (the test-quality skill, if installed); model-based and differential tests where they fit.
+- Record and replay of production inputs; canary or progressive rollout for services.
+- Deterministic simulation testing and formal methods (TLA+, SMT, proofs), only for distributed, concurrent or high-stakes logic. Report with the trigger; never add during a fix pass.

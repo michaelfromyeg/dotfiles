@@ -35,6 +35,7 @@ Recommended stack: pnpm, oxlint (type-aware), oxfmt, `tsc` in strict mode (or ox
 - vitest (`vitest run` in CI, `--coverage` with v8). Jest is fine if established; don't migrate for its own sake.
 - Playwright for e2e (see [services.md](../services.md)).
 - Test files beside the code (`foo.test.ts`) or in `tests/`; one convention per repo.
+- Beyond examples ([verification.md](../verification.md)): fast-check (with `@fast-check/vitest`) for properties and model-based tests, vitest `toMatchSnapshot`/`toMatchFileSnapshot` for golden output, Stryker for mutation testing. Codemods: ts-morph or jscodeshift.
 
 ## Dead code and unused dependencies: knip
 

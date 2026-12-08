@@ -38,6 +38,7 @@ Repos of self-contained `uv run script.py` files declare dependencies inline (`#
 - pytest with `pytest-xdist` (`-n auto`), `pytest-randomly` (random order, catches order dependence), `pytest-cov`.
 - `[tool.pytest.ini_options]`: `addopts = "--strict-markers --strict-config"`, `filterwarnings = ["error"]` (with targeted ignores), `testpaths = ["tests"]`, `xfail_strict = true`.
 - Integration tests marked (`@pytest.mark.integration`) or in a separate directory, with their own recipe.
+- Beyond examples ([verification.md](../verification.md)): Hypothesis for properties, stateful (`RuleBasedStateMachine`) and fuzz-style tests (Atheris for coverage-guided fuzzing of parsers), syrupy or inline-snapshot for golden output, mutmut for mutation testing. Codemods: LibCST.
 
 ## Dead code and unused dependencies
 

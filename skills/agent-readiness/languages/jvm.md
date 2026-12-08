@@ -29,6 +29,7 @@ Recommended stack: Gradle (Kotlin DSL, wrapper, version catalog, toolchains), Sp
 - JUnit Jupiter, AssertJ or kotest assertions; Testcontainers for integration tests with real databases.
 - Coverage: Kover (Kotlin) or JaCoCo (Java), reported in CI.
 - Integration tests in a separate source set or Gradle test suite (`testing { suites { ... } }`).
+- Beyond examples ([verification.md](../verification.md)): jqwik or kotest property testing, Jazzer for fuzzing, PIT for mutation testing, ArchUnit/Konsist for architecture rules. Codemods: OpenRewrite.
 
 ## Dead code and unused dependencies
 
