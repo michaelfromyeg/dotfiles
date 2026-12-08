@@ -26,6 +26,7 @@ The compiler is the type checker; `go build ./...` and `go vet ./...` (also run 
 - `go test -race -shuffle=on ./...`; `-coverprofile=cover.out` for coverage.
 - Integration tests behind a build tag (`//go:build integration`) or `testing.Short()` guards, with their own recipe.
 - Table-driven tests are idiomatic; keep each case readable.
+- Beyond examples ([verification.md](../verification.md)): native fuzzing (`func FuzzX`, `go test -fuzz`, corpus in `testdata/fuzz/`), rapid for properties, golden files under `testdata/` with an `-update` flag, gremlins for mutation testing. Codemods: `gofmt -r`, `gopls rename`, `eg`.
 
 ## Dead code
 

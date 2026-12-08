@@ -26,6 +26,7 @@ Recommended stack: SwiftPM, swift-format (bundled with the toolchain), SwiftLint
 
 - Swift Testing (`import Testing`, `@Test`, `#expect`) for new tests; XCTest still runs alongside and is required for UI tests.
 - `swift test --parallel`, or `xcodebuild test -scheme <scheme> -destination '<simulator>'` for apps, with `-resultBundlePath` for reports and coverage.
+- Beyond examples ([verification.md](../verification.md)): parameterized `@Test(arguments:)` with generated inputs, swift-snapshot-testing for golden output, muter for mutation testing.
 
 ## Dead code
 

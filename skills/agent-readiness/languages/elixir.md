@@ -26,6 +26,7 @@ Recommended stack: mix format, `mix compile --warnings-as-errors` (includes the 
 
 - `mix test --warnings-as-errors`; coverage via `mix test --cover` or excoveralls.
 - Async tests by default (`use ExUnit.Case, async: true`); Ecto sandbox for DB tests.
+- Beyond examples ([verification.md](../verification.md)): StreamData (`ExUnitProperties`) for properties. Codemods: ast-grep, or Sourceror for AST rewrites.
 
 ## Dead code
 

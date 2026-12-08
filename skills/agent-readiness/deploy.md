@@ -32,3 +32,4 @@ Load when the repo has a Dockerfile, IaC, Kubernetes manifests, or publishes bui
 - Deploys happen from CI on merge (or a tagged release), with a documented and tested rollback.
 - Environments use GitHub environment protection (required reviewers, branch restrictions) for production. Settings change: ask.
 - Preview deploys per PR for web apps when the platform supports it; e2e smoke tests run against them.
+- Canary or progressive rollout for services with real traffic: ship to a small slice first, compare error rate and latency against the baseline, and roll back automatically on regression (Argo Rollouts, Flagger, the platform's built-in traffic splitting, or a feature flag percentage rollout). Smoke checks after every deploy at minimum.
