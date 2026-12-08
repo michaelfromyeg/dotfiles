@@ -46,6 +46,8 @@ brew "fzf"
 brew "lazygit"
 brew "ripgrep"
 brew "fd"
+# syntax-aware search, lint rules and codemods (`sg`)
+brew "ast-grep"
 brew "git-delta"
 brew "tree"
 brew "tmux"

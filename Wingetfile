@@ -40,6 +40,7 @@ QPDF.QPDF
 Kitware.CMake
 BurntSushi.ripgrep.MSVC
 sharkdp.fd
+ast-grep.ast-grep
 sharkdp.bat
 junegunn.fzf
 jqlang.jq
