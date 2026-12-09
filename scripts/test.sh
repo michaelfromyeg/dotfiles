@@ -60,10 +60,10 @@ fi
 check_synced config/mise/config.toml "$config_home/mise/config.toml"
 
 # Agents run commands in non-interactive zsh (zsh -c / -lc) but write bash;
-# .agentrc, via .zshenv, makes zsh split words and pass unmatched globs through
-# when it detects one.
+# .agentrc, via .zshenv, makes zsh split words, pass unmatched globs through
+# and index arrays from 0 when it detects one.
 if command -v zsh >/dev/null 2>&1; then
-  bash_like='[[ -o sh_word_split && ! -o nomatch ]]'
+  bash_like='[[ -o sh_word_split && ! -o nomatch && -o ksh_arrays ]]'
   for agent_var in CLAUDECODE=1 CODEX_THREAD_ID=test AI_AGENT=test; do
     if ! env -u DOTFILES_AGENT_SHELL "$agent_var" zsh -c "$bash_like" </dev/null >/dev/null 2>&1; then
       fail "zsh doesn't act like bash for agents ($agent_var; check .agentrc and .zshenv; rerun: dotfiles env)"
@@ -79,6 +79,9 @@ if command -v zsh >/dev/null 2>&1; then
     fail "zsh scripts act like bash for agents; they need zsh semantics (check .agentrc)"
   fi
   rm -f "$zsh_script"
+  if CLAUDECODE=1 zsh -i -c '[[ -o ksh_arrays ]]' </dev/null >/dev/null 2>&1; then
+    fail "interactive zsh has ksh_arrays for agents; startup plugins need 1-based arrays (check .agentrc)"
+  fi
 fi
 
 if [[ "$(uname -s)" == "Darwin" ]]; then

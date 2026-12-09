@@ -28,15 +28,15 @@ bin_dir=$(cd "$(dirname "$0")" && pwd)
 # it bash-like when it recognizes the agent. Non-interactive, like the shells
 # agents run commands in.
 zsh_acts_like_bash() {
-  zsh -c '[[ -o sh_word_split && ! -o nomatch ]]' </dev/null >/dev/null 2>&1
+  zsh -c '[[ -o sh_word_split && ! -o nomatch && -o ksh_arrays ]]' </dev/null >/dev/null 2>&1
 }
 
 case "$(basename "${SHELL:-}")" in
   zsh)
     if zsh_acts_like_bash; then
-      echo "- Shell: commands run in zsh, set up to act like bash for agents: unquoted \$vars split into words and unmatched globs pass through (sh_word_split, no_nomatch), and ls/cat/tree are the standard tools. Still quote variables. For bash-only syntax, run bash -c."
+      echo "- Shell: commands run in zsh, set up to act like bash for agents: unquoted \$vars split into words, unmatched globs pass through and arrays index from 0 (sh_word_split, no_nomatch, ksh_arrays), and ls/cat/tree are the standard tools. Still quote variables. For bash-only syntax, run bash -c."
     else
-      echo "- Shell: commands run in zsh with zsh semantics, not bash's: an unquoted \$var is one word even with spaces (use arrays for argument lists), and a glob or unquoted URL with ? that matches no file is an error. Quote URLs and patterns; for bash scripts, run bash -c."
+      echo "- Shell: commands run in zsh with zsh semantics, not bash's: an unquoted \$var is one word even with spaces (use arrays for argument lists), arrays index from 1 (\${arr[1]} is the first element), and a glob or unquoted URL with ? that matches no file is an error. Quote URLs and patterns; for bash scripts, run bash -c."
     fi
     ;;
   bash)
