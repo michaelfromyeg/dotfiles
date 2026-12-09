@@ -12,16 +12,18 @@ if [ -n "${AI_AGENT:-}${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${G
   export DOTFILES_AGENT_SHELL=1
 fi
 
-# zsh differs from bash in three ways that silently break agent commands: an
-# unquoted $var isn't split into words, a glob that matches nothing is an error
-# instead of passing through (which also breaks unquoted URLs with ?), and
-# arrays index from 1, so ${arr[0]} is empty and every index is off by one.
+# Claude Code runs commands in bash (CLAUDE_CODE_SHELL in claude/settings.json);
+# this is for agents that use $SHELL. zsh differs from bash in ways that
+# silently break agent commands: an unquoted $var isn't split into words, a
+# glob that matches nothing is an error instead of passing through (which also
+# breaks unquoted URLs with ?), arrays index from 1, so ${arr[0]} is empty and
+# every index is off by one, and =~ fills $match instead of BASH_REMATCH.
 # Only for command shells: a zsh script ($ZSH_SCRIPT set) is written for zsh
 # and breaks under these options. antidote, for one, regenerates the plugin
 # bundle in a `zsh antidote.zsh` child and would emit `source` and each path on
 # separate lines, leaving every later shell unable to load plugins.
 if [ -n "${ZSH_VERSION:-}" ] && [ -n "${DOTFILES_AGENT_SHELL:-}" ] && [ -z "${ZSH_SCRIPT:-}" ]; then
-  setopt sh_word_split no_nomatch
+  setopt sh_word_split no_nomatch bash_rematch
   # ksh_arrays only for non-interactive shells (agent commands run in `zsh -c`):
   # interactive startup (sdkman, antidote, compinit) assumes 1-based arrays and
   # breaks under it.

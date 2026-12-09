@@ -21,6 +21,7 @@ linux_gui = OS.linux? && (
 )
 
 # Core command line tools
+brew "bash"              # bash 5 for agent shells (CLAUDE_CODE_SHELL); macOS ships 3.2
 brew "gcc"
 brew "git"
 brew "gh"
