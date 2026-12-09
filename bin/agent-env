@@ -31,12 +31,22 @@ zsh_acts_like_bash() {
   zsh -c '[[ -o sh_word_split && ! -o nomatch && -o ksh_arrays ]]' </dev/null >/dev/null 2>&1
 }
 
-# Claude Code runs commands in CLAUDE_CODE_SHELL when it names a real shell
-# (claude/settings.json points it at Homebrew's bash), else in $SHELL.
-agent_shell=${SHELL:-}
-if [[ -x ${CLAUDE_CODE_SHELL:-} ]]; then
-  agent_shell=$CLAUDE_CODE_SHELL
-fi
+# Agents don't all use $SHELL (scripts/env.sh). Best is the shell that ran this
+# command; a hook, or a shell that exec'd us, leaves the agent as our parent,
+# so fall back to the agent's shell setting.
+agent_shell=$(ps -o comm= -p "$PPID" 2>/dev/null)
+agent_shell=${agent_shell#-}
+case "$(basename "$agent_shell")" in
+  bash | zsh) ;;
+  *)
+    agent_shell=${SHELL:-}
+    if [[ -n ${CLAUDECODE:-} && -x ${CLAUDE_CODE_SHELL:-} ]]; then
+      agent_shell=$CLAUDE_CODE_SHELL
+    elif [[ -n ${PI_CODING_AGENT:-} ]]; then
+      agent_shell=$(jq -r '.shellPath // "/bin/bash"' "$HOME/.pi/agent/settings.json" 2>/dev/null || echo /bin/bash)
+    fi
+    ;;
+esac
 
 case "$(basename "$agent_shell")" in
   zsh)

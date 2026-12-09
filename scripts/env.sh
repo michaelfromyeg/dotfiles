@@ -213,6 +213,36 @@ elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
   log "Warning: $codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
 
+# Agents write bash, so run their commands in Homebrew's bash 5 (macOS ships
+# 3.2): pi otherwise uses /bin/bash and omp $SHELL. Claude Code's is
+# CLAUDE_CODE_SHELL in claude/settings.json. Codex always uses the login shell
+# and Antigravity has no setting, so .agentrc makes zsh act like bash for them.
+# pi and omp write to these files too, so set only shellPath.
+agent_bash=/opt/homebrew/bin/bash
+if [[ -x $agent_bash ]]; then
+  pi_settings="$HOME/.pi/agent/settings.json"
+  if [[ $(jq -r '.shellPath // empty' "$pi_settings" 2>/dev/null) != "$agent_bash" ]]; then
+    backup "$pi_settings" || exit 1
+    log "Setting shellPath in $pi_settings"
+    if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+      mkdir -p "$(dirname "$pi_settings")"
+      pi_current=$(cat "$pi_settings" 2>/dev/null || echo '{}')
+      jq --arg shell "$agent_bash" '.shellPath = $shell' <<<"$pi_current" >"$pi_settings"
+    fi
+  fi
+
+  omp_config="$HOME/.omp/agent/config.yml"
+  if ! grep -q '^shellPath:' "$omp_config" 2>/dev/null; then
+    log "Setting shellPath in $omp_config"
+    if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+      mkdir -p "$(dirname "$omp_config")"
+      printf 'shellPath: %s\n' "$agent_bash" >>"$omp_config"
+    fi
+  elif ! grep -qx "shellPath: $agent_bash" "$omp_config"; then
+    log "Warning: $omp_config sets a different shellPath; set it to $agent_bash by hand"
+  fi
+fi
+
 # Instructions, skills, sub-agents, MCP servers and hooks for every coding
 # agent, from weft.yaml (agents/ and skills/). weft handles its own dry run.
 bash "$script_dir/scripts/agents.sh"

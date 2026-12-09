@@ -6,7 +6,7 @@
 # Sourced by .zshenv, which every zsh reads (including the non-interactive
 # `zsh -c` / `zsh -lc` shells agents use), and by .shellrc for bash.
 
-# AI_AGENT is the shared marker (Claude Code, pi, omp); the others cover agents
+# AI_AGENT is the shared marker (Claude Code, pi); the others cover agents
 # that don't set it.
 if [ -n "${AI_AGENT:-}${CLAUDECODE:-}${CODEX_THREAD_ID:-}${PI_CODING_AGENT:-}${GEMINI_CLI:-}" ]; then
   export DOTFILES_AGENT_SHELL=1
