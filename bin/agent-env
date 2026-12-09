@@ -31,7 +31,14 @@ zsh_acts_like_bash() {
   zsh -c '[[ -o sh_word_split && ! -o nomatch && -o ksh_arrays ]]' </dev/null >/dev/null 2>&1
 }
 
-case "$(basename "${SHELL:-}")" in
+# Claude Code runs commands in CLAUDE_CODE_SHELL when it names a real shell
+# (claude/settings.json points it at Homebrew's bash), else in $SHELL.
+agent_shell=${SHELL:-}
+if [[ -x ${CLAUDE_CODE_SHELL:-} ]]; then
+  agent_shell=$CLAUDE_CODE_SHELL
+fi
+
+case "$(basename "$agent_shell")" in
   zsh)
     if zsh_acts_like_bash; then
       echo "- Shell: commands run in zsh, set up to act like bash for agents: unquoted \$vars split into words, unmatched globs pass through and arrays index from 0 (sh_word_split, no_nomatch, ksh_arrays), and ls/cat/tree are the standard tools. Still quote variables. For bash-only syntax, run bash -c."
@@ -43,7 +50,7 @@ case "$(basename "${SHELL:-}")" in
     echo "- Shell: commands run in bash."
     ;;
   *)
-    echo "- Shell: commands run in ${SHELL:-an unknown shell}."
+    echo "- Shell: commands run in ${agent_shell:-an unknown shell}."
     ;;
 esac
 
