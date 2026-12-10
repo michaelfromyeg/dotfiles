@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 
-# Applies weft.yaml (global instructions, skills, sub-agents, MCP servers and
-# hooks) to every coding agent's own user-level files with `weft apply`:
-# Claude Code, Codex, pi, omp, Antigravity and Claude Desktop. Anything weft
+# Applies weft.yaml (global instructions, skills, sub-agents, MCP servers,
+# hooks and settings) to every coding agent's own user-level files with
+# `weft apply`: Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity and
+# Claude Desktop. Anything weft
 # placed that weft.yaml no longer declares is removed; see docs/apply.md in
 # github.com/michaelfromyeg/weft. env.sh runs this after syncing configs (so
 # mise's config is in place); a full run.sh pass also runs it on its own.

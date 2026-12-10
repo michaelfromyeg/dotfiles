@@ -7,7 +7,7 @@ version: "1.0.0"
 owner:
   name: michaelfromyeg
   namespace: co.michaeldemar
-description: Global instructions, skills, sub-agents, MCP servers and hooks for every coding agent.
+description: Global instructions, skills, sub-agents, MCP servers, hooks and settings for every coding agent.
 components:
   - instructions: agents/AGENTS.md
 
@@ -28,3 +28,5 @@ components:
     targets: [pi, omp, antigravity]
 
   - hook: agents/hooks/agent-env.json
+
+  - settings: agents/settings.yaml

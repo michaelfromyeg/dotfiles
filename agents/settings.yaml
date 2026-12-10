@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/settings-yaml.schema.json
+# Permission mode and effort for every coding agent, written by `weft apply`
+# into each one's own settings. weft skips (and prints) whatever a harness
+# can't express exactly, e.g. pi has no approval system. Claude Code's effort
+# is per model, in claude/settings.json (modelSettings).
+permissions:
+  mode: auto
+effort: medium
+passthrough:
+  # passthrough replaces whole top-level keys, so only list keys dotfiles owns
+  # outright (not e.g. [tui], where Codex keeps its own state).
+  codex:
+    # The profile wins over the sandbox_mode `mode: auto` writes: the
+    # workspace, plus ~/code as a writable root so work across repos doesn't
+    # prompt.
+    default_permissions: dotfiles-code
+    permissions:
+      dotfiles-code:
+        extends: ":workspace"
+        workspace_roots:
+          "~/code": true

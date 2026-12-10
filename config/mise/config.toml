@@ -14,7 +14,7 @@ elixir = "latest"
 ruby = "latest"
 # Runtime for oh-my-pi (`omp`), installed globally by scripts/languages.sh
 bun = "latest"
-# weft applies weft.yaml (skills, sub-agents, MCP servers, hooks) to every
+# weft applies weft.yaml (skills, sub-agents, MCP servers, hooks, settings) to every
 # coding agent's user config (scripts/agents.sh). Pinned: apply also removes
 # what weft.yaml no longer declares, so take new versions deliberately.
 # 2.x is a Rust binary from GitHub releases (npm stops at 1.6.0).
