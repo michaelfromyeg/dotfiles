@@ -213,6 +213,21 @@ elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
   log "Warning: $codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
 
+# Start Codex's composer in vim mode, matching Claude Code's editorMode. The key
+# belongs in [tui], which Codex shares with its own state, so insert it under
+# the existing header (a second [tui] table is invalid TOML).
+if ! grep -q '^vim_mode_default *=' "$codex_config" 2>/dev/null; then
+  log "Turning on vim mode in $codex_config"
+  if [[ $dry != "1" ]] && [[ $dry != "2" ]]; then
+    if grep -q '^\[tui\]$' "$codex_config" 2>/dev/null; then
+      awk '{ print } /^\[tui\]$/ { print "vim_mode_default = true" }' "$codex_config" >"$codex_config.tmp" &&
+        mv "$codex_config.tmp" "$codex_config"
+    else
+      printf '\n[tui]\nvim_mode_default = true\n' >>"$codex_config"
+    fi
+  fi
+fi
+
 # Agents write bash, so run their commands in Homebrew's bash 5 (macOS ships
 # 3.2): pi otherwise uses /bin/bash and omp $SHELL. Claude Code's is
 # CLAUDE_CODE_SHELL in claude/settings.json. Codex always uses the login shell

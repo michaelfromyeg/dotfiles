@@ -24,6 +24,7 @@
     }
   },
   "alwaysThinkingEnabled": true,
+  "editorMode": "vim",
   "fastMode": false,
   "skipDangerousModePermissionPrompt": true,
   "modelSettings": {
