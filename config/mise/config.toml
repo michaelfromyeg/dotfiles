@@ -17,9 +17,8 @@ bun = "latest"
 # weft applies weft.yaml (skills, sub-agents, MCP servers, hooks) to every
 # coding agent's user config (scripts/agents.sh). Pinned: apply also removes
 # what weft.yaml no longer declares, so take new versions deliberately.
-# allow_low_downloads: mise refuses npm packages under 1000 weekly downloads;
-# this one is ours.
-"npm:@michaelfromyeg/weft-cli" = { version = "1.6.0", allow_low_downloads = true }
+# 2.x is a Rust binary from GitHub releases (npm stops at 1.6.0).
+"github:michaelfromyeg/weft" = "2.1.0"
 
 [settings]
 # Honor per-repo .nvmrc / .node-version files
