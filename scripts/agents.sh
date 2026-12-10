@@ -19,7 +19,7 @@ repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 # weft comes from mise (config/mise/config.toml), at the version pinned there.
 # Going through `mise exec` installs it on a fresh machine, where env.sh runs
 # before languages.sh; a dry run only uses it if it's already installed.
-weft_tool="npm:@michaelfromyeg/weft-cli"
+weft_tool="github:michaelfromyeg/weft"
 if command -v mise >/dev/null 2>&1 && { [[ $dry == "0" ]] || mise where "$weft_tool" >/dev/null 2>&1; }; then
   weft=(mise exec "$weft_tool" -- weft)
 elif ! command -v mise >/dev/null 2>&1 && command -v weft >/dev/null 2>&1; then

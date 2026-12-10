@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/@michaelfromyeg/weft-schema@1/dist/schemas/hooks-json.schema.json",
+  "$schema": "https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/hooks-json.schema.json",
   "description": "Starts each session with an Environment block (bin/agent-env): the machine, how its shell behaves, and where the user is.",
   "hooks": {
     "SessionStart": [
