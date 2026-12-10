@@ -195,10 +195,10 @@ if command -v rex >/dev/null 2>&1; then
   fi
 fi
 
-# Codex also writes to this file, so sync only the settings we manage.
+# Codex's approvals, sandbox profile and effort come from weft
+# (agents/settings.yaml); only the keymap is set here.
 codex_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
 backup "$codex_config" || exit 1
-run_cmd python3 "$script_dir/scripts/sync-codex-approvals.py" "$codex_config" || exit 1
 
 # ctrl+shift+z is undo in Codex's composer, matching Rex (config/rex/init.lua).
 # Codex reserves ctrl+z for suspend. Its own defaults (alt+z, cmd+z, F7) are
@@ -243,7 +243,7 @@ if [[ -x $agent_bash ]]; then
   fi
 fi
 
-# Instructions, skills, sub-agents, MCP servers and hooks for every coding
+# Instructions, skills, sub-agents, MCP servers, hooks and settings for every coding
 # agent, from weft.yaml (agents/ and skills/). weft handles its own dry run.
 bash "$script_dir/scripts/agents.sh"
 

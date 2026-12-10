@@ -49,7 +49,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `homebrew` | Install Homebrew itself |
 | `neovim` | Build Neovim from source |
 | `claude-plugins` | Install Claude Code plugins declared in `claude/settings.json` |
-| `agents` | Apply `weft.yaml` (instructions, skills, sub-agents, MCP servers, hooks) to Claude Code, Codex, pi, omp, Antigravity and Claude Desktop with [weft](https://github.com/michaelfromyeg/weft) |
+| `agents` | Apply `weft.yaml` (instructions, skills, sub-agents, MCP servers, hooks, settings) to Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity and Claude Desktop with [weft](https://github.com/michaelfromyeg/weft) |
 | `test` | Sanity check |
 | `tmux-dev` | Start a dev tmux session in the current directory (claude + scratchpad); `tdev` alias |
 | `stats` | Git contribution stats |
@@ -82,7 +82,7 @@ dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
 config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 config/git/hooks/  # global git hooks (core.hooksPath)
 hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
-weft.yaml       # what every coding agent gets: lists the instructions, skills, sub-agents, MCP servers and hooks below
+weft.yaml       # what every coding agent gets: lists the instructions, skills, sub-agents, MCP servers, hooks and settings below
 agents/         # shared by all coding agents: AGENTS.md, subagents/, mcp/<name>/server.json, hooks/
 claude/         # Claude Code-only config (settings, statusline, keybindings, Desktop)
 skills/         # agent skills (SKILL.md folders)

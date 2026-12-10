@@ -23,10 +23,11 @@
     }
   },
   "alwaysThinkingEnabled": true,
-  "effortLevel": "high",
   "fastMode": false,
   "skipDangerousModePermissionPrompt": true,
-  "permissions": {
-    "defaultMode": "auto"
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
   }
 }
