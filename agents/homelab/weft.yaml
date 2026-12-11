@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/weft-yaml.schema.json
+# MCP servers on my homelab, applied next to weft.yaml by scripts/agents.sh.
+# This repo is public, so their URLs hold ${NAME} placeholders (tailnet name,
+# tokens). agents.sh fills them from ~/.config/dotfiles/mcp.env (KEY=value
+# lines; never committed), drops any server it can't fill, and applies the
+# filled-in copy. Without that file the plugin is skipped.
+name: homelab
+version: "1.0.0"
+owner:
+  name: michaelfromyeg
+  namespace: co.michaeldemar
+description: MCP servers for the services on my homelab.
+components:
+  # Add-only front door for Karakeep (bookmarks). The token rides in the path
+  # because Codex can't send custom headers; the inbox keeps access logs off.
+  - mcp: mcp/karakeep-inbox
+  # Sure (personal finance). Signs in with OAuth, so it needs no token.
+  - mcp: mcp/sure

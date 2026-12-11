@@ -47,8 +47,66 @@ if [[ $dry == "0" ]] && jq -e --arg cmd "$old_hook" 'any(.hooks.SessionStart[]?.
   fi
 fi
 
-args=(apply "$repo_root")
+dry_args=()
 if [[ $dry != "0" ]]; then
-  args+=(--dry-run)
+  dry_args+=(--dry-run)
 fi
-"${weft[@]}" "${args[@]}"
+"${weft[@]}" apply "$repo_root" "${dry_args[@]}" || exit $?
+
+# The homelab plugin (agents/homelab) holds ${NAME} placeholders, since this repo
+# is public. Fill them from mcp.env (KEY=value lines, parsed rather than
+# sourced) into a private copy, leave out servers with a value missing, and
+# apply that copy. Keeps the filled-in URLs out of the log.
+homelab_src="$repo_root/agents/homelab"
+secrets_file="$XDG_CONFIG_HOME/dotfiles/mcp.env"
+homelab_out="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/homelab"
+if [[ $dry != "0" ]]; then
+  homelab_out=$(mktemp -d)
+  trap 'rm -rf "$homelab_out"' EXIT
+fi
+if ! command -v jq >/dev/null 2>&1; then
+  log "jq not found; skipping the homelab MCP servers"
+  exit 0
+fi
+if [[ ! -f $secrets_file ]]; then
+  log "No $secrets_file; skipping the homelab MCP servers"
+  exit 0
+fi
+vars='{}'
+while IFS= read -r line || [[ -n $line ]]; do
+  line=${line%$'\r'}
+  [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
+  value=${line#*=}
+  value=${value#\"}
+  value=${value%\"}
+  vars=$(jq --arg k "${line%%=*}" --arg v "$value" '.[$k] = $v' <<<"$vars")
+done <"$secrets_file"
+
+placeholder='\$\{(?<name>[A-Za-z_][A-Za-z0-9_]*)\}'
+rm -rf "$homelab_out"
+mkdir -p "$homelab_out"
+chmod 700 "$homelab_out"
+tr -d '\r' <"$homelab_src/weft.yaml" >"$homelab_out/weft.yaml"
+kept=0
+for server in "$homelab_src"/mcp/*/server.json; do
+  name=$(basename "$(dirname "$server")")
+  missing=$(jq -r --argjson vars "$vars" --arg re "$placeholder" \
+    '[.. | strings | match($re; "g").captures[0].string | select(($vars[.] // "") == "")] | unique | join(", ")' "$server")
+  if [[ -n $missing ]]; then
+    log "Skipping homelab MCP server $name: set $missing in $secrets_file"
+    sed -i.bak "\#^  - mcp: mcp/$name\$#d" "$homelab_out/weft.yaml"
+    rm -f "$homelab_out/weft.yaml.bak"
+    continue
+  fi
+  mkdir -p "$homelab_out/mcp/$name"
+  jq --argjson vars "$vars" --arg re "$placeholder" \
+    'walk(if type == "string" then gsub($re; $vars[.name]) else . end)' "$server" >"$homelab_out/mcp/$name/server.json"
+  kept=$((kept + 1))
+done
+chmod -R go-rwx "$homelab_out"
+if [[ $kept -eq 0 ]]; then
+  log "No homelab MCP server has all its values; nothing to apply"
+  exit 0
+fi
+"${weft[@]}" apply "$homelab_out" "${dry_args[@]}" | sed -E 's#/t/[^/[:space:]"]+/mcp#/t/<token>/mcp#g'
+exit "${PIPESTATUS[0]}"

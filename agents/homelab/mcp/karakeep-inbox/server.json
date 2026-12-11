@@ -1,0 +1,7 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "co.michaeldemar/karakeep-inbox",
+  "description": "Save bookmarks to Karakeep through the homelab's add-only inbox.",
+  "version": "1.0.0",
+  "remotes": [{ "type": "streamable-http", "url": "https://inbox.${HOMELAB_TAILNET}/t/${KARAKEEP_INBOX_TOKEN}/mcp" }]
+}
