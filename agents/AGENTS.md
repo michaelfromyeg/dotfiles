@@ -50,6 +50,7 @@
 - Use a descriptive PR title. When there is a ticket, prefix the title with its ID, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
 - PR descriptions should be concise with minimal Markdown formatting.
+- When editing a PR description, save stdout directly with `gh pr view <pr> --json body --jq .body > "$body_file"`. Stop if the read fails. Edit that file and pass it to `gh pr edit <pr> --body-file "$body_file"`. Never copy the terminal transcript or merge stderr into the file with `2>&1`. GitHub CLI prints agent hints such as `gh event listen` on stderr.
 - Make every PR and ticket you write traceable to the agent session(s) that produced it: end the PR description (and any ticket you create or comment on) with the command to resume your session, run from the directory you ran in, e.g. `cd ~/code/foo && claude --resume <id>`. If earlier sessions contributed (e.g. a previous PR body already lists one), keep those lines and add yours. Read the ID from the environment; never guess it:
   - Claude Code: `claude --resume "$CLAUDE_CODE_SESSION_ID"`
   - Codex: `codex resume "$CODEX_THREAD_ID"`
