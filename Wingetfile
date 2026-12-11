@@ -60,6 +60,7 @@ Rustlang.Rustup
 Microsoft.VisualStudio.2022.BuildTools # MSVC linker for Rust
 Docker.DockerDesktop
 Tailscale.Tailscale
+Bitwarden.Bitwarden           # desktop client for the homelab's Vaultwarden
 # Rex (terminal multiplexer, superlogical.com) ships from its own winget
 # source, which ui.ps1 adds. Config lives in config/rex.
 Superlogical.RexServer --source rex --installer-type msi
@@ -107,7 +108,6 @@ Notepad++.Notepad++
 flux.flux
 
 # Cloud storage
-Dropbox.Dropbox
 Google.GoogleDrive
 Nextcloud.NextcloudDesktop
 

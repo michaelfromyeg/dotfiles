@@ -134,7 +134,7 @@ $startupBuiltin = @(
   '\\Program Files\\WSL\\'        # WSL service
   # Browser/app updaters run briefly and exit; turning them off stops security
   # updates. (LGHUB's "updater" stays resident, so it isn't listed.)
-  'GoogleUpdater|EdgeUpdate|DropboxUpdater'
+  'GoogleUpdater|EdgeUpdate'
 )
 
 function Test-StartupAllowed($name, $command)
