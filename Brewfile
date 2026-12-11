@@ -172,9 +172,9 @@ if OS.mac?
   cask "logi-options+"
   cask "1password"
   cask "1password-cli"
+  cask "bitwarden"   # desktop client for the homelab's Vaultwarden
 
   # Cloud Storage
-  cask "dropbox"
   cask "google-drive"
   cask "nextcloud"
 
