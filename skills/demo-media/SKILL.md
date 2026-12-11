@@ -109,8 +109,8 @@ Reference each file in the body by its local path, where it should appear;
 at the end. Give images alt text after `#` (videos can't have any):
 
 ```bash
-cat > "$out/body.md" <<'EOF'
-Fixes the redirect loop after login.
+gh pr view --json body -q .body > "$out/body.md" || exit 1
+cat >> "$out/body.md" <<'EOF'
 
 ![Login page after the fix](./after.png)
 EOF
@@ -120,8 +120,8 @@ gh pr edit --body-file "$out/body.md" \
 ```
 
 Paths in a `--body-file` resolve relative to that file's directory, so keep
-the body next to the media. Editing replaces the whole description: start from
-`gh pr view --json body -q .body` when there's existing text to keep.
+the body next to the media. Editing replaces the whole description, so append
+to the saved body. Keep stderr separate so GitHub CLI hints stay out of it.
 
 After attaching, open the PR (`gh pr view --web`, or read it with
 agent-browser) and check the media renders.
