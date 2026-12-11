@@ -106,6 +106,7 @@ brew "cmake"
 brew "luarocks"
 # Rendering stuff
 brew "imagemagick"
+brew "exiftool"              # read/fix photo metadata
 brew "ghostscript"
 brew "tectonic"
 brew "oh-my-posh"
