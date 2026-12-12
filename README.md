@@ -126,7 +126,7 @@ stop resolving. In `about:config`, set `network.trr.excluded-domains` to
 ## Notes
 
 - Window managers: Rectangle on macOS, FancyZones (PowerToys) on Windows.
-- Startup is kept minimal on purpose: only input tools, Tailscale, Mullvad,
+- Startup is kept minimal on purpose: only input tools, Tailscale,
   Cold Turkey, Nextcloud (and f.lux on Windows) run at login. Everything else
   starts when opened. To keep an app starting at login, add it to the
   allowlist (`# startup:` in the Brewfile, `startup` in the Wingetfile).

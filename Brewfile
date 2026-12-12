@@ -183,7 +183,6 @@ if OS.mac?
   cask "calibre"
   cask "the-unarchiver"
   # dupeguru and qbittorrent casks were disabled by Homebrew (fail Gatekeeper); install manually if needed
-  cask "mullvad-vpn"
 
   # Additional Mac-specific tools
   cask "alfred"
@@ -210,6 +209,5 @@ end
 # startup: monitorcontrol
 # startup: logi ?options|com\.logi\.
 # startup: tailscale
-# startup: mullvad
 # startup: cold ?turkey
 # startup: nextcloud
