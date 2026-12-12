@@ -3,10 +3,10 @@
 Things I should do. At some point.
 
 - ~~`macos.sh` defaults script~~ (`dotfiles macos`: Dock, Finder, key repeat, screenshots)
-- tmux plugin manager + session persistence (tpm, tmux-resurrect)
+- ~~tmux plugin manager + session persistence~~ (tpm, tmux-resurrect, tmux-continuum in `.tmux.conf`)
 - ~~A winget manifest for `ui.ps1` (the Brewfile equivalent on Windows)~~ (`Wingetfile`)
 - Consider symlink-based deployment (or managed blocks) to end repo-vs-$HOME drift
-- Prune old `~/.dotfiles-backup/` entries automatically (e.g. keep last 10)
+- ~~Prune old `~/.dotfiles-backup/` entries automatically~~ (`prune_old_backups` in scripts/lib.sh keeps 5)
 - ~~Make the initial setup nicer~~ (bootstrap.sh)
 - ~~`tmux` setup~~
 - ~~`vscode` settings and extensions~~ (VS Code sync + `.vscode/` for this repo)
