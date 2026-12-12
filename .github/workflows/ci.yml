@@ -53,6 +53,15 @@ jobs:
           bash run.sh --dry | tee /tmp/dry.log
           grep -q 'env.sh' /tmp/dry.log
 
+      - name: platform checks match the runner
+        run: |
+          source scripts/lib.sh
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            is_macos && ! is_linux && ! is_wsl && ! is_windows
+          else
+            is_linux && ! is_macos && ! is_wsl && ! is_windows
+          fi
+
       - name: harness runs a script
         # test.sh logs as [test]: proves the script itself ran, not just the harness
         run: bash run.sh test --drier | grep -q '^\[test\]'

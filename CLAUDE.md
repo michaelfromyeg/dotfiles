@@ -97,6 +97,7 @@ schemas/               # JSON Schemas for this repo's own config formats (e.g. c
 source "$(dirname "$0")/lib.sh"
 log "Starting..."          # prefixed with [script-name], notes DRY_RUN
 run_cmd some command       # logs, then runs unless $dry is 1 or 2
+is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname directly
 # $dry == "0" -> normal, "1" -> harness dry run, "2" -> script-level dry run
 # lib.sh is deliberately NOT executable: run.sh runs every executable *.sh in scripts/
 ```
