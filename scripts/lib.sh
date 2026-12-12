@@ -88,3 +88,54 @@ prune_old_backups() {
       run_cmd rm -rf "$old"
     done
 }
+
+# --- Drift detection ---------------------------------------------------------
+#
+# env.sh copies files into $HOME, so an edit made there (by hand, or by an
+# app's settings UI) is lost on the next sync. To catch that, each sync records
+# a checksum of every file it deployed; the next sync compares before it
+# overwrites. Usage: note_deploy before each overwrite, finish_deploy once at
+# the end.
+
+deploy_manifest="${DOTFILES_DEPLOY_MANIFEST:-${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/deployed.tsv}"
+deployed_paths=()
+drifted_paths=()
+
+# cksum is POSIX; sha256sum isn't on a stock Mac. A CRC is plenty to notice an edit.
+file_checksum() { cksum <"$1"; }
+
+# note_deploy DEST SRC: call just before overwriting DEST with SRC. Remembers
+# DEST as drifted if it changed since the last sync recorded it and isn't
+# already what the repo has (an edit ported to the repo is not drift).
+note_deploy() {
+  local dest=$1 src=$2 recorded
+  deployed_paths+=("$dest")
+  [[ -f $dest && -f $deploy_manifest ]] || return 0
+  recorded=$(awk -F'\t' -v path="$dest" '$1 == path { print $2; exit }' "$deploy_manifest")
+  [[ -n $recorded ]] || return 0
+  [[ $(file_checksum "$dest") == "$recorded" ]] && return 0
+  cmp -s "$dest" "$src" && return 0
+  drifted_paths+=("$dest")
+}
+
+# finish_deploy: warn about the drifted files, then record what's deployed now.
+# Call it after everything that touches the deployed files (the private layer
+# appends to some), so those changes aren't mistaken for edits next time.
+finish_deploy() {
+  local path
+  if [[ ${#drifted_paths[@]} -gt 0 ]]; then
+    log "Warning: these were edited in place since the last sync; the repo's copy replaces them:"
+    for path in "${drifted_paths[@]}"; do
+      log "  $path"
+    done
+    log "Port any edit worth keeping into the repo."
+  fi
+  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+    return 0
+  fi
+  mkdir -p "$(dirname "$deploy_manifest")"
+  for path in ${deployed_paths[@]+"${deployed_paths[@]}"}; do
+    [[ -f $path ]] && printf '%s\t%s\n' "$path" "$(file_checksum "$path")"
+  done >"$deploy_manifest.tmp"
+  mv "$deploy_manifest.tmp" "$deploy_manifest"
+}

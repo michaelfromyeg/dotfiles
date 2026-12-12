@@ -42,7 +42,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 
 | Script | What it does |
 |---|---|
-| `env` | Sync configs to `$HOME` (backs up anything it overwrites to `~/.dotfiles-backup/`) |
+| `env` | Sync configs to `$HOME` (backs up anything it overwrites to `~/.dotfiles-backup/`, and warns about files edited in place since the last sync) |
 | `ui` | Install CLI tools and apps via `brew bundle` (see `Brewfile`), then turn off startup items not on its `# startup:` allowlist. Safe on a headless Linux server |
 | `languages` | Install language toolchains (rust, go, etc.) |
 | `update` | Update apt/brew packages |
