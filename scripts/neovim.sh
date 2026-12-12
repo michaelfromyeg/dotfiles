@@ -13,9 +13,9 @@ fi
 
 mkdir -p ~/apps
 
-if [[ "$OSTYPE" == "darwin"* ]]; then
+if is_macos; then
   brew install cmake gettext
-elif [[ "$OSTYPE" == "linux"* ]]; then
+elif is_linux; then
   sudo apt install cmake gettext lua5.3 liblua5.3-dev
 else
   log "Unsupported operating system"

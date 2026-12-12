@@ -122,10 +122,11 @@ startup_linux() {
 
 trim_startup() {
   log "Trimming startup items to the Brewfile allowlist..."
-  case "$(uname -s)" in
-    Darwin) startup_macos ;;
-    Linux) startup_linux ;;
-  esac
+  if is_macos; then
+    startup_macos
+  elif is_linux; then
+    startup_linux
+  fi
 }
 
 # --- Packages ----------------------------------------------------------------
@@ -141,7 +142,7 @@ fi
 # Cask installers and uninstallers that touch /Applications or run a .pkg
 # call sudo partway through, where it can't prompt without a terminal. Ask
 # once up front and keep the ticket fresh for the rest of the run.
-if [[ $(uname -s) == "Darwin" ]]; then
+if is_macos; then
   if [[ -t 0 ]] && sudo -v; then
     while sudo -n true 2>/dev/null && kill -0 "$$" 2>/dev/null; do sleep 50; done &
   else
@@ -191,7 +192,7 @@ done
 # Casks are macOS-only, so install GUI apps natively on desktop Linux. WSL
 # skips this (the Windows clients in the Wingetfile cover it), and so do
 # headless servers such as the homelab VMs (see is_linux_desktop in lib.sh).
-if [[ $(uname -s) == "Linux" ]] && ! grep -qi microsoft /proc/version 2>/dev/null && command -v apt-get &>/dev/null; then
+if is_linux && ! is_wsl && command -v apt-get &>/dev/null; then
   if is_linux_desktop; then
     log "Installing Linux desktop apps..."
     run_cmd sudo apt-get install -y nextcloud-desktop

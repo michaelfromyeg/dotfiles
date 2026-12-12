@@ -12,7 +12,7 @@ fi
 
 # Homebrew on Linux needs these first; a minimal Debian/Ubuntu server lacks
 # most of them. https://docs.brew.sh/Homebrew-on-Linux#requirements
-if [[ $(uname -s) == "Linux" ]] && command -v apt-get &>/dev/null; then
+if is_linux && command -v apt-get &>/dev/null; then
   if command -v sudo &>/dev/null; then
     log "Installing Homebrew's Linux requirements..."
     run_cmd sudo apt-get update -qq

@@ -124,7 +124,7 @@ EOF
   systemctl --user enable --now dotfiles-update.timer
 }
 
-if [[ "$(uname -s)" == "Darwin" ]]; then
+if is_macos; then
   schedule_launchd
 elif command -v systemctl &>/dev/null && systemctl --user show-environment &>/dev/null; then
   schedule_systemd
