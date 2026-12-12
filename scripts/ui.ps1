@@ -236,6 +236,26 @@ Get-CimInstance Win32_Service | Where-Object {
   if (-not $DryRun) { Set-Service -Name $_.Name -StartupType Manual }
 }
 
+# Tailscale stays connected: the homelab Pi-hole's social media schedule only
+# applies while DNS goes through the tailnet. Disconnecting still works, but
+# asks for a reason (logged in the admin console). Needs Tailscale 1.84+.
+# https://tailscale.com/kb/1315/mdm-keys
+$tailscalePolicyKey = 'HKLM:\SOFTWARE\Policies\Tailscale'
+$tailscalePolicies = @('AlwaysOn.Enabled', 'AlwaysOn.OverrideWithReason')
+$tailscalePolicyItem = Get-Item $tailscalePolicyKey -ErrorAction SilentlyContinue
+$tailscalePoliciesMissing = @($tailscalePolicies | Where-Object { -not $tailscalePolicyItem -or $tailscalePolicyItem.GetValue($_) -ne 1 })
+if ($tailscalePoliciesMissing)
+{
+  Write-Step "Setting Tailscale policy: $($tailscalePoliciesMissing -join ', ')" "Yellow"
+  if (-not $DryRun)
+  {
+    if (-not $tailscalePolicyItem) { New-Item $tailscalePolicyKey -Force | Out-Null }
+    foreach ($name in $tailscalePoliciesMissing) { Set-ItemProperty $tailscalePolicyKey -Name $name -Value 1 -Type DWord }
+    # Hand-made registry values aren't picked up until the client is told.
+    if (Get-Command tailscale -ErrorAction SilentlyContinue) { tailscale syspolicy reload | Out-Null }
+  }
+}
+
 if ($failures)
 {
   Write-Step "Failed: $($failures -join ', ')" "Red"
