@@ -26,6 +26,7 @@ dotfiles homebrew      # Install Homebrew itself
 dotfiles ui            # Install CLI tools + apps via `brew bundle` (Brewfile)
 dotfiles languages     # Install programming languages
 dotfiles neovim        # Build Neovim from source
+dotfiles macos         # macOS system preferences (`defaults write`); no-op elsewhere
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
 dotfiles agents         # weft apply: weft.yaml -> every coding agent's user config
 dotfiles validate-schemas # Check every JSON/YAML/TOML config against its declared schema (CI runs it too)
