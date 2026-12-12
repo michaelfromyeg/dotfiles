@@ -73,6 +73,10 @@ jobs:
           [[ $(defaults read com.apple.screencapture location) == "$HOME/Pictures/Screenshots" ]]
           bash run.sh macos | grep -q 'Already up to date'
 
+      # On both runners: macOS has bash 3.2 and BSD cksum/awk
+      - name: drift detection tests
+        run: bash tests/drift.sh
+
       - name: harness runs a script
         # test.sh logs as [test]: proves the script itself ran, not just the harness
         run: bash run.sh test --drier | grep -q '^\[test\]'
