@@ -8,8 +8,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
-
 install_tailscale() {
   if is_wsl; then
     # WSL shares the Windows host's network (MagicDNS names resolve too), so
@@ -21,18 +19,14 @@ install_tailscale() {
     log "Tailscale already installed"
     return
   fi
-  case "$(uname -s)" in
-    Darwin)
-      # Also in the Brewfile, so `brew bundle cleanup` doesn't flag it.
-      run_cmd brew install --cask tailscale-app
-      ;;
-    Linux)
-      run_cmd sh -c 'curl -fsSL https://tailscale.com/install.sh | sh'
-      ;;
-    *)
-      log "Unsupported platform $(uname -s); install Tailscale by hand"
-      ;;
-  esac
+  if is_macos; then
+    # Also in the Brewfile, so `brew bundle cleanup` doesn't flag it.
+    run_cmd brew install --cask tailscale-app
+  elif is_linux; then
+    run_cmd sh -c 'curl -fsSL https://tailscale.com/install.sh | sh'
+  else
+    log "Unsupported platform $(uname -s); install Tailscale by hand"
+  fi
 }
 
 remind_tailscale_up() {
@@ -42,16 +36,13 @@ remind_tailscale_up() {
     log "Tailscale is connected"
     return
   fi
-  case "$(uname -s)" in
-    Darwin) log "Next: open Tailscale.app and sign in" ;;
-    Linux)
-      if is_wsl; then
-        log "Next: sign in to Tailscale on Windows"
-      else
-        log "Next: sudo tailscale up"
-      fi
-      ;;
-  esac
+  if is_macos; then
+    log "Next: open Tailscale.app and sign in"
+  elif is_wsl; then
+    log "Next: sign in to Tailscale on Windows"
+  elif is_linux; then
+    log "Next: sudo tailscale up"
+  fi
 }
 
 ensure_ssh_key() {

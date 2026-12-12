@@ -11,5 +11,5 @@ Things I should do. At some point.
 - ~~`tmux` setup~~
 - ~~`vscode` settings and extensions~~ (VS Code sync + `.vscode/` for this repo)
 - ~~`terminal` and `ghostty` configs~~
-- Centralize the OS check (`is_macos`/`is_wsl` in scripts/lib.sh; still ad hoc in run.sh, env.sh, ui.ps1)
+- ~~Centralize the OS check~~ (`is_macos`/`is_linux`/`is_wsl`/`is_windows` in scripts/lib.sh)
 - ~~`git worktree`~~

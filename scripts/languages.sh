@@ -20,7 +20,7 @@ export PATH="$HOME/go/bin:$PATH"
 log "Starting installation of programming languages and tools"
 
 # PowerShell (macOS only)
-if [[ $(uname) == "Darwin" ]]; then
+if is_macos; then
   # The stable powershell cask was removed from Homebrew, so use preview, which
   # installs its binary as pwsh-preview.
   brew install --cask powershell@preview || true
@@ -60,7 +60,7 @@ else
 fi
 
 # Erlang compiles from source where no prebuilt exists (Linux); install its build deps.
-if [[ "$(uname -s)" == "Linux" ]] && ! dpkg -s libncurses-dev &>/dev/null; then
+if is_linux && ! dpkg -s libncurses-dev &>/dev/null; then
   log "Installing Erlang build dependencies..."
   sudo apt-get update -qq
   sudo apt-get install -y build-essential autoconf m4 libncurses-dev libssl-dev \
@@ -127,7 +127,7 @@ fi
 
 # Lua (for neovim plugins)
 log "Installing Lua and LuaRocks..."
-if [[ "$(uname -s)" == "Darwin" ]]; then
+if is_macos; then
   brew install lua luarocks || true
 else
   # Check if already installed

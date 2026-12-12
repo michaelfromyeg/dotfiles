@@ -4,6 +4,8 @@
 #   # shellcheck source=lib.sh
 #   source "$(dirname "$0")/lib.sh"
 #
+# run.sh sources it too, for the platform checks.
+#
 # Deliberately not executable: run.sh runs every executable *.sh in here.
 #
 # run.sh exports $dry ("0" normal, "1" harness dry run, "2" script-level dry
@@ -36,15 +38,33 @@ run_cmd() {
   "$@"
 }
 
+# Platform checks: scripts ask these instead of reading uname themselves.
+# Files deployed to $HOME (.shellrc, bin/*) and bootstrap.sh run without this
+# file, so they keep their own.
+is_macos() { [[ $(uname -s) == "Darwin" ]]; }
+
+# True on WSL too; pair with `! is_wsl` for a native Linux install.
+is_linux() { [[ $(uname -s) == "Linux" ]]; }
+
+is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
+
+# A POSIX shell on native Windows (Git Bash, MSYS, Cygwin), not WSL.
+is_windows() {
+  case "$(uname -s)" in
+    CYGWIN* | MINGW* | MSYS* | Windows*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 # Linux with a desktop (incl. WSLg), not a headless server or container: a
 # desktop environment installs a session file, or it's WSL. Same test as
 # `linux_gui` in the Brewfile; works over SSH, unlike $DISPLAY. Not
 # `systemctl get-default`: servers default to graphical.target too.
 is_linux_desktop() {
-  [[ $(uname -s) == "Linux" ]] || return 1
+  is_linux || return 1
   compgen -G "/usr/share/xsessions/*.desktop" >/dev/null ||
     compgen -G "/usr/share/wayland-sessions/*.desktop" >/dev/null ||
-    grep -qi microsoft /proc/version 2>/dev/null
+    is_wsl
 }
 
 # Report whether a command is installed, logging what was found.

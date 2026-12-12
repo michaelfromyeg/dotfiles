@@ -44,6 +44,10 @@ done
 export script_dir="$script_dir"
 export dry="$dry"
 
+# For is_windows. Sourced before log() is defined below, which replaces lib.sh's.
+# shellcheck source=scripts/lib.sh
+source "$script_dir/scripts/lib.sh"
+
 # Colors
 BOLD='\033[1m'
 DIM='\033[2m'
@@ -90,18 +94,6 @@ execute() {
 header
 
 cd "$script_dir"/scripts || exit
-
-# Detect if running on Windows
-is_windows() {
-  case "$(uname -s)" in
-    CYGWIN* | MINGW* | MSYS* | Windows*)
-      return 0
-      ;;
-    *)
-      return 1
-      ;;
-  esac
-}
 
 # Find appropriate scripts based on platform. -perm -u+x instead of GNU-only
 # -executable: BSD find (a fresh Mac, before findutils is installed) doesn't
