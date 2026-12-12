@@ -57,6 +57,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `getignore` | Download a gitignore template |
 | `repo` | Show repo files as a tree |
 | `toggle-dock` | Restart the macOS Dock |
+| `macos` | Apply macOS system preferences (Dock, Finder, key repeat, screenshots); no-op elsewhere |
 | `font` | Install a Nerd Font via oh-my-posh |
 | `homelab` | Install Tailscale if missing, offer to create `~/.ssh/id_ed25519`, print the remaining manual steps |
 
