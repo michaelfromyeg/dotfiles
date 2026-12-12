@@ -39,6 +39,9 @@ copy_dirs() {
   for dir in $dirs; do
     log "Copying the directory $from/$dir to $to"
 
+    while IFS= read -r file; do
+      note_deploy "$to/$dir/$file" "$from/$dir/$file"
+    done < <(cd "$dir" && find . -type f | sed 's|^\./||')
     backup "$to/$dir"
     run_cmd rm -rf "$to/$dir"
     run_cmd cp -r "$from/$dir" "$to"
@@ -60,10 +63,10 @@ copy_file() {
 
   log "Copying the file $from to $to"
 
+  note_deploy "$to/$name" "$from"
   backup "$to/$name"
   run_cmd rm -f "$to/$name"
   run_cmd cp "$from" "$to/$name"
-
 }
 
 # Copy config directories (nvim, bat, lazygit, ohmyposh, etc.)
@@ -271,9 +274,8 @@ if is_wsl; then
   wt_settings="/mnt/c/Users/$win_user/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json"
   if [[ -d "$(dirname "$wt_settings")" ]]; then
     log "Syncing Windows Terminal settings..."
-    copy_file "$script_dir/dotfiles/windows-terminal.json" "$(dirname "$wt_settings")"
     # Windows Terminal expects settings.json, not windows-terminal.json
-    run_cmd mv "$(dirname "$wt_settings")/windows-terminal.json" "$wt_settings"
+    copy_file "$script_dir/dotfiles/windows-terminal.json" "$(dirname "$wt_settings")" settings.json
   else
     log "Windows Terminal settings directory not found, skipping"
   fi
@@ -356,6 +358,8 @@ done
 if [[ $unsynced -gt 0 ]]; then
   echo -e "${WARN_YELLOW}[env] Add a copy_file call to env.sh for each, or remove them.${WARN_NC}"
 fi
+
+finish_deploy
 
 if [ -d "$BACKUP_DIR" ]; then
   log "Overwritten files backed up to $BACKUP_DIR"
