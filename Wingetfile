@@ -111,8 +111,7 @@ flux.flux
 Google.GoogleDrive
 Nextcloud.NextcloudDesktop
 
-# VPN and downloads
-MullvadVPN.MullvadVPN
+# Downloads
 qBittorrent.qBittorrent
 
 # Gaming
@@ -133,7 +132,6 @@ startup Tailscale
 startup PowerToys|CommandPalette
 startup f\.lux
 startup Nextcloud
-startup Mullvad
 startup Cold Turkey                     # blocker must run to block
 startup LogiOptionsPlus                 # mouse/keyboard button mappings
 startup Claude                          # Claude desktop's background service
