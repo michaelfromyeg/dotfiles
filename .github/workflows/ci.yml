@@ -62,6 +62,17 @@ jobs:
             is_linux && ! is_macos && ! is_wsl && ! is_windows
           fi
 
+      # The only place macos.sh runs for real outside my own Macs.
+      - name: macos defaults apply and are idempotent
+        if: runner.os == 'macOS'
+        run: |
+          bash run.sh macos
+          [[ $(defaults read com.apple.dock show-recents) == 0 ]]
+          [[ $(defaults read NSGlobalDomain KeyRepeat) == 2 ]]
+          [[ $(defaults read com.apple.finder FXPreferredViewStyle) == Nlsv ]]
+          [[ $(defaults read com.apple.screencapture location) == "$HOME/Pictures/Screenshots" ]]
+          bash run.sh macos | grep -q 'Already up to date'
+
       - name: harness runs a script
         # test.sh logs as [test]: proves the script itself ran, not just the harness
         run: bash run.sh test --drier | grep -q '^\[test\]'

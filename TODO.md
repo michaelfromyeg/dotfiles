@@ -2,7 +2,7 @@
 
 Things I should do. At some point.
 
-- `macos.sh` defaults script (`defaults write` for Dock, Finder, key repeat, screenshots)
+- ~~`macos.sh` defaults script~~ (`dotfiles macos`: Dock, Finder, key repeat, screenshots)
 - tmux plugin manager + session persistence (tpm, tmux-resurrect)
 - ~~A winget manifest for `ui.ps1` (the Brewfile equivalent on Windows)~~ (`Wingetfile`)
 - Consider symlink-based deployment (or managed blocks) to end repo-vs-$HOME drift
