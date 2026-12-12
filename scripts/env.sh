@@ -72,7 +72,7 @@ run_cmd mkdir -p "$config_home"
 copy_dirs "$script_dir"/config "$config_home"
 
 # Remove ghostty config on non-macOS (it's macOS-only)
-if [[ "$(uname -s)" != "Darwin" ]]; then
+if ! is_macos; then
   run_cmd rm -rf "$config_home/ghostty"
 fi
 
@@ -266,7 +266,7 @@ bash "$script_dir/scripts/agents.sh"
 run_cmd bash "$script_dir/scripts/daily-update.sh"
 
 # Windows Terminal settings (WSL only — push config to Windows filesystem)
-if grep -qi microsoft /proc/version 2>/dev/null; then
+if is_wsl; then
   win_user=$(cmd.exe /C "echo %USERNAME%" 2>/dev/null | tr -d '\r')
   wt_settings="/mnt/c/Users/$win_user/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json"
   if [[ -d "$(dirname "$wt_settings")" ]]; then

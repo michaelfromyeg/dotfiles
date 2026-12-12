@@ -84,7 +84,7 @@ if command -v zsh >/dev/null 2>&1; then
   fi
 fi
 
-if [[ "$(uname -s)" == "Darwin" ]]; then
+if is_macos; then
   check_synced config/ghostty/config "$config_home/ghostty/config"
 
   if ! brew bundle check --file="$repo_root/Brewfile" &>/dev/null; then
