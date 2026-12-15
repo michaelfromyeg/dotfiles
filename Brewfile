@@ -9,6 +9,7 @@
 tap "michaelfromorg/tiled", trusted: true
 tap "schpet/tap", trusted: true
 tap "pulumi/tap", trusted: true
+tap "azure/kubelogin", trusted: true
 
 # Safe on a headless Linux server too (e.g. Debian over SSH): casks are
 # macOS-only, and GUI-only formulae sit behind linux_gui. Desktop means a
@@ -89,6 +90,7 @@ brew "vhs"           # scripted terminal recordings
 brew "schpet/tap/linear"
 # Work tooling
 brew "awscli"
+brew "azure/kubelogin/kubelogin" # Entra ID auth for AKS kubectl contexts (core kubelogin is int128's OIDC plugin)
 brew "pulumi/tap/pulumi"
 brew "pulumi/tap/esc"        # Pulumi ESC secrets
 brew "just"                  # command runner
@@ -139,6 +141,7 @@ if OS.mac?
   cask "antigravity-cli"
   cask "devin-desktop"
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
+  cask "azure-cli"       # az, for AKS credentials (work)
   # Homelab access (see scripts/homelab.sh)
   cask "tailscale-app"
 
