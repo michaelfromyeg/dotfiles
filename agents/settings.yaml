@@ -10,6 +10,10 @@ passthrough:
   # passthrough replaces whole top-level keys, so only list keys dotfiles owns
   # outright (not e.g. [tui], where Codex keeps its own state).
   codex:
+    # Codex 0.177 started listing skills by name only, so it can't tell when to
+    # use one. Put the descriptions back.
+    features:
+      omit_skill_descriptions: false
     # The profile wins over the sandbox_mode `mode: auto` writes: the
     # workspace, plus ~/code as a writable root so work across repos doesn't
     # prompt.
