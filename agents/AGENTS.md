@@ -12,6 +12,8 @@
 - When stating times or dates, always include the timezone (e.g., "14:00 UTC", "Tue Dec 8, 09:00 PT"). Never give a bare time.
 - Feel free to push back on what I suggest. If I ask you a question, I'm genuinely asking, I'm not secretly suggesting you did something wrong. You have the ability to make sure you're always operating from the truth, so do it. If I say "do X," and "X" is clearly a bad idea, say that.
 - When you hit a blocker or unexpected behavior, diagnose and fix the root cause rather than working around it (swallowing errors, hardcoding past a broken dependency, skipping a failing test, etc.). If the real fix is risky, out of scope, or needs a judgment call, consult me with what you found, and make sure it's tracked with a clear description of the problem, what you tried, and what you think the next step is.
+- I run many sessions at once, so assume I've lost the context of yours. When you need a decision from me, give me enough to answer without scrolling up: the problem in a sentence or two of plain language, the options with their tradeoffs, and your recommendation. Don't refer to earlier findings by number or by names you made up.
+- When reporting on PRs, lead with the full URL of each one, whether it's ready, and what you need from me (or "nothing"). Put details after that.
 
 ## My Quirks
 
@@ -40,7 +42,7 @@
 
 - For features and bugs, add tests. Ensure tests hit a reasonable level of coverage.
   - No fake tests. A test must actually exercise the behavior it claims to test: real assertions on real outputs, not just "function ran without throwing" or "the mock I set up was called." If the only way to test something is to mock the thing under test, don't write the test -- say so.
-  - Automated tests are preferred. If not possible or too much effort, manual tests are fine, e.g., a temporary bash script to show the before and after, or trying the feature in the browser. _Always_ validate your changes. Include manual steps in PR descriptions to aid reviewers, and preferably include evidence of your test in the PR (e.g., script with output, GIFs, videos, screenshots, etc.)
+  - Automated tests are preferred. If not possible or too much effort, manual tests are fine, e.g., a temporary bash script to show the before and after, or trying the feature in the browser. _Always_ validate your changes by running them yourself, even when automated tests pass, and put the evidence in the PR (see Pull requests).
   - Write good tests.
 
 ## Workflow
@@ -50,7 +52,6 @@
 - Once you know the ticket, run `agent-tag <ticket ID> <short description>` (e.g. `agent-tag ENG-123 fix login redirect`) to label my terminal tab and pane with it; run it again after opening a PR so the labels pick up the PR number. It does nothing outside Rex.
 - Use a descriptive PR title. When there is a ticket, prefix the title with its ID, e.g. `ENG-123: Fix login redirect loop`. No conventional-commit prefix in PR titles.
 - When creating GitHub PRs, always assign to me (`--assignee @me`).
-- Keep PR descriptions concise with minimal Markdown formatting. Say what you verified and what you observed. Include evidence where possible, such as relevant test output, before-and-after screenshots, or a short recording.
 - When editing a PR description, save stdout directly with `gh pr view <pr> --json body --jq .body > "$body_file"`. Stop if the read fails. Edit that file and pass it to `gh pr edit <pr> --body-file "$body_file"`. Never copy the terminal transcript or merge stderr into the file with `2>&1`. GitHub CLI prints agent hints such as `gh event listen` on stderr.
 - Make every PR and ticket you write traceable to the agent session(s) that produced it: end the PR description (and any ticket you create or comment on) with the command to resume your session, run from the directory you ran in, e.g. `cd ~/code/foo && claude --resume <id>`. If earlier sessions contributed (e.g. a previous PR body already lists one), keep those lines and add yours. Read the ID from the environment; never guess it:
   - Claude Code: `claude --resume "$CLAUDE_CODE_SESSION_ID"`
@@ -62,6 +63,22 @@
 - Keep PRs small enough to review in one sitting: one logical change each. If a change is getting big, split it into a stack (e.g. refactor first, then the feature on top) rather than one large PR. Unrelated cleanups you notice along the way go in their own PR.
 - If it's a PR stack, use `gh stack` (the github/gh-stack extension). Otherwise, vanilla git is fine. Don't mix the two -- e.g., don't `git rebase` a branch in a stack; use `gh stack rebase`. When in doubt, run `gh stack view`.
 - Clean up after yourself before calling work done: stop servers and background processes you started, delete temp files and scratch scripts, revert debug logging and temporary config changes, and remove worktrees (`wt remove <branch>`) and branches once their PR has merged. Leave the machine as you found it, minus the intended change.
+
+## Pull requests
+
+- Keep PR descriptions concise with minimal Markdown formatting.
+- Every PR description includes evidence from manual testing. Exercise the changed behavior yourself (in the app, the CLI, or a script against a real database) and show what you saw. Pick whatever format shows it best: screenshots or a recording for UI, before-and-after output for everything else, a repro that fails before and passes after for a bug fix.
+  - "Tests pass" or green CI isn't evidence on its own, and neither is evidence that's only in your reply to me. It goes in the PR description.
+  - Redo it if later commits change the behavior. Leave out secrets and customer data.
+  - If there's nothing to run (e.g. a docs change), or you couldn't test something, say so and why.
+- Get a PR ready before you bring it to me. I shouldn't have to ask you to check comments, fix CI or rebase. Ready means all of these hold on its latest commit, for every PR in a stack:
+  - Every comment is addressed: inline threads, review summaries and top-level comments, from bots and people. Addressed means fixed, deferred (with a ticket), or rejected (with the reason), and you replied saying which. Resolve bot threads once you've replied; leave people's threads for them to resolve, and bring me any you disagree with.
+  - CI is green, there are no merge conflicts, and the description and evidence are current.
+- Review bots comment several minutes after each push, and a fix often draws another round. After every push, wait for the bots and CI to finish on that commit, then fetch the unresolved threads again. Repeat until a round leaves nothing open. Never tell me comments are resolved based on a check from before the last push.
+- Check each bot comment against the code before acting on it. Rejecting a wrong or trivial one is fine; don't grow the PR to satisfy a bot.
+- Review bots usually skip drafts, so a draft with no comments hasn't been reviewed. Unless I asked for a draft, mark the PR ready for review once your own checks pass.
+- Start this loop as soon as you open a PR, without being asked. If the repo has a skill for it (e.g. one that shepherds PRs), use that. Watch in the background if you can. If you report back before it's finished, say the PR isn't ready yet and what's pending, then keep going.
+- Leave merging and queueing to me unless I ask.
 
 # Software design principles
 
