@@ -26,5 +26,7 @@ components:
     targets: [pi, omp, antigravity]
 
   - hook: agents/hooks/agent-env.json
+  - hook: agents/hooks/worktree-approval.json
+    targets: [claude]
 
   - settings: agents/settings.yaml
