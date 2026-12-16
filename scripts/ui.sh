@@ -178,7 +178,7 @@ brew bundle cleanup --force --file="$repo_root/Brewfile" || failed+=("brew bundl
 
 # gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
 # with a hint instead of failing a fresh machine.
-for extension in github/gh-stack dlvhdr/gh-dash; do
+for extension in github/gh-stack dlvhdr/gh-dash michaelfromyeg/gh-pr-feedback; do
   if gh extension list 2>/dev/null | grep -q "$extension"; then
     log "$extension already installed"
   elif gh auth status &>/dev/null; then
