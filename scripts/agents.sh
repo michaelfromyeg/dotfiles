@@ -53,6 +53,14 @@ if [[ $dry != "0" ]]; then
 fi
 "${weft[@]}" apply "$repo_root" "${dry_args[@]}" || exit $?
 
+# Skills that can't be public live in a second repo with its own weft.yaml.
+private_root="${DOTFILES_PRIVATE:-$HOME/code/dotfiles-private}"
+if [[ -f $private_root/weft.yaml ]]; then
+  "${weft[@]}" apply "$private_root" "${dry_args[@]}" || exit $?
+else
+  log "No $private_root; skipping private skills"
+fi
+
 # The homelab plugin (agents/homelab) holds ${NAME} placeholders, since this repo
 # is public. Fill them from mcp.env (KEY=value lines, parsed rather than
 # sourced) into a private copy, leave out servers with a value missing, and
