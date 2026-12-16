@@ -50,6 +50,7 @@ dandavison.delta
 ajeetdsouza.zoxide
 Gyan.FFmpeg
 Ookla.Speedtest.CLI
+Google.PlatformTools          # adb, for `dotfiles android`
 
 # Development
 Microsoft.VisualStudioCode

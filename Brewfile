@@ -140,6 +140,7 @@ if OS.mac?
   cask "codex"
   cask "antigravity-cli"
   cask "devin-desktop"
+  cask "android-platform-tools" # adb, for `dotfiles android`
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
   cask "azure-cli"       # az, for AKS credentials (work)
   # Homelab access (see scripts/homelab.sh)
