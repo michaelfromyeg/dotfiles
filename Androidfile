@@ -1,0 +1,119 @@
+# Android manifest (Pixel, Galaxy Tab): the Brewfile equivalent. With a device
+# plugged in and USB debugging allowed, preview and then apply with:
+#   dotfiles android --drier
+#   dotfiles android
+# On a new device, run it again once the apps are installed: replacements and
+# some settings wait for the app they need.
+#
+# app <package>            every device should have it. Only the Play Store can
+#                          install these, so the script offers to open each page
+# remove <package>         uninstall it
+# replace <old> <new>      like `app <new>`, and uninstall <old> once it's there
+# setting <ns> <key> <val> a value for `adb shell settings put`
+# shell <command>          run on the device every time, so keep it idempotent
+#
+# Lines under [phone] or [tablet] apply only to that kind of device; lines
+# above the first section apply to all. ` #` starts a comment.
+#
+# This repo is public. Apps that say more about me than my desktop does belong
+# in ~/code/dotfiles-private/Androidfile, which the script reads too.
+#
+# Removed apps keep their data. Bring a preinstalled one back with:
+#   adb shell cmd package install-existing --user 0 <package>
+# Deleting a `remove` line doesn't restore the app. Apps listed nowhere are
+# reported, never uninstalled.
+#
+# Kept roughly in parity with the Brewfile and Wingetfile. iOS has no
+# equivalent without wiping and supervising the phone, so use the `app` list
+# as its checklist.
+
+# Browsers and communication
+app org.mozilla.firefox
+app com.android.chrome
+app com.Slack
+app com.discord
+app com.beeper.android
+
+# Productivity and AI
+app notion.id
+app com.anthropic.claude
+app com.openai.chatgpt
+
+# Media
+app com.spotify.music
+app au.com.shiftyjelly.pocketcasts
+app org.videolan.vlc
+
+# Storage, passwords, network
+app com.google.android.apps.docs        # Google Drive
+app com.nextcloud.client
+app app.alextran.immich                 # homelab photos
+app com.x8bit.bitwarden
+app com.tailscale.ipn                   # also the VPN
+
+# Google's apps over Samsung's, so the tablet matches the Pixel. Samsung's
+# Camera, Notes (S Pen) and Galaxy Store (updates those two) have no equivalent.
+replace com.sec.android.app.clockpackage com.google.android.deskclock
+replace com.sec.android.gallery3d com.google.android.apps.photos
+replace com.sec.android.app.myfiles com.google.android.apps.nbu.files
+replace com.samsung.android.app.contacts com.google.android.contacts
+replace com.samsung.android.calendar com.google.android.calendar
+
+# Not used any more, or never wanted
+remove keepass2android.keepass2android  # Bitwarden
+remove net.mullvad.mullvadvpn           # Tailscale
+remove com.microsoft.skydrive           # OneDrive
+remove com.netflix.mediaclient
+remove com.netflix.partner.activation
+
+# Samsung: Bixby (Google is the assistant)
+remove com.samsung.android.bixby.agent
+remove com.samsung.android.bixby.wakeup
+remove com.samsung.android.bixbyvision.framework
+remove com.samsung.android.app.settings.bixby
+remove com.samsung.android.visionintelligence
+
+# Samsung: AR and emoji extras
+remove com.samsung.android.ardrawing
+remove com.samsung.android.aremoji
+remove com.samsung.android.aremojieditor
+remove com.samsung.android.arzone
+remove com.samsung.android.app.camera.sticker.facearavatar.preload
+remove com.sec.android.mimage.avatarstickers
+remove com.samsung.android.stickercenter
+
+# Samsung: promos, suggestions, stubs and helpers
+remove com.samsung.android.app.spage              # Samsung Free
+remove com.samsung.android.dynamiclock            # rotating lock screen images
+remove com.samsung.android.rubin.app              # Customization Service
+remove com.samsung.android.smartsuggestions
+remove com.samsung.android.app.omcagent           # recommended app installs
+remove com.samsung.android.mapsagent
+remove com.samsung.android.game.gamehome
+remove com.samsung.android.game.gametools         # in-game toolbar
+remove com.hiya.star                              # caller ID
+remove com.samsung.android.app.watchmanagerstub   # Galaxy Wearable
+remove com.samsung.android.kidsinstaller
+remove com.samsung.android.smartswitchassistant
+remove com.sec.android.easyMover                  # Smart Switch
+remove com.sec.android.easyMover.Agent
+
+# Samsung: telemetry
+remove com.samsung.android.knox.analytics.uploader
+remove com.sec.android.diagmonagent
+
+# Animations at double speed
+setting global window_animation_scale 0.5
+setting global transition_animation_scale 0.5
+setting global animator_duration_scale 0.5
+
+# Bitwarden fills passwords
+setting secure autofill_service com.x8bit.bitwarden/com.x8bit.bitwarden.Autofill.AutofillService
+
+# Dark mode and gesture navigation. One UI ignores the settings keys for both.
+shell cmd uimode night yes
+shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
+
+[tablet]
+remove com.google.android.apps.tachyon            # Google Meet
+remove com.samsung.android.messaging              # no SIM
