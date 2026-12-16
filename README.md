@@ -69,6 +69,7 @@ the harness:
 |---|---|
 | `ui.ps1` | Install the `Wingetfile` apps via winget, list undeclared ones, turn off startup entries not on its `startup` allowlist, and set Tailscale's always-on policy (admin; `-Cleanup` uninstalls undeclared apps, `-DryRun` previews) |
 | `update.ps1` | Windows Update + `winget upgrade --all` (admin) |
+| `debloat.ps1` | Run a pinned, checksum-verified [Win11Debloat](https://github.com/Raphire/Win11Debloat): its default tweaks (telemetry, ads, Copilot/Recall, widgets) and default Store-app removal, listed in the script (admin; `-DryRun` previews) |
 | `font.ps1` | Install a Nerd Font via oh-my-posh |
 | `display.ps1` | Force an external monitor's resolution when its EDID doesn't come through (`-W 2560 -H 1440`; `-Edid` writes a Dell P2720D override, admin) |
 

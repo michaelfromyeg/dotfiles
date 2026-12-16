@@ -50,6 +50,7 @@ scripts/ui.ps1 -DryRun    # preview: missing apps, undeclared apps, startup entr
 scripts/ui.ps1            # install from Wingetfile + trim startup
 scripts/ui.ps1 -Cleanup   # ...and uninstall winget packages not in the Wingetfile
 scripts/update.ps1        # Windows Update + winget upgrade --all
+scripts/debloat.ps1       # Win11Debloat (pinned release): default tweaks + Store-app removal; -DryRun previews
 ```
 
 ### Linting (what CI runs)
