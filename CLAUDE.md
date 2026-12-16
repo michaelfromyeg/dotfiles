@@ -27,6 +27,7 @@ dotfiles ui            # Install CLI tools + apps via `brew bundle` (Brewfile)
 dotfiles languages     # Install programming languages
 dotfiles neovim        # Build Neovim from source
 dotfiles macos         # macOS system preferences (`defaults write`); no-op elsewhere
+dotfiles browsers      # Firefox + Chrome policies, browsers/extensions in both, Betterfox (Windows: scripts/browsers.ps1)
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
 dotfiles agents         # weft apply: weft.yaml -> every coding agent's user config
 dotfiles validate-schemas # Check every JSON/YAML/TOML config against its declared schema (CI runs it too)
@@ -51,6 +52,7 @@ scripts/ui.ps1            # install from Wingetfile + trim startup
 scripts/ui.ps1 -Cleanup   # ...and uninstall winget packages not in the Wingetfile
 scripts/update.ps1        # Windows Update + winget upgrade --all
 scripts/debloat.ps1       # Win11Debloat (pinned release): default tweaks + Store-app removal; -DryRun previews
+scripts/browsers.ps1      # browser policies + extensions from browsers/; -DryRun previews (no admin)
 ```
 
 ### Linting (what CI runs)
@@ -75,6 +77,7 @@ agents/                # Shared by every coding agent: AGENTS.md, subagents/*.md
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
 skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
+browsers/              # Firefox + Chrome policies (firefox.json, chrome.json) and one extension list for both (extensions)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 schemas/               # JSON Schemas for this repo's own config formats (e.g. claude/desktop-mcp-servers.json)
 ```

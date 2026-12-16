@@ -1,0 +1,47 @@
+# Browser extensions, the same in Firefox and Chrome. scripts/browsers.sh
+# (macOS, Linux) and scripts/browsers.ps1 (Windows) install every one through
+# the browsers' own policies, as "normal_installed": you can disable one, but
+# not remove it, while it's listed here. They also report installed extensions
+# that aren't listed. Deleting a line stops managing the extension; it stays
+# installed until you remove it by hand.
+#
+# Format: <name> <firefox id> <AMO slug> <chrome id>, `-` where a browser has
+# no version. The Firefox id is the add-on's GUID (about:support, Add-ons);
+# the AMO slug is the last part of its addons.mozilla.org URL. The Chrome id
+# is the 32 letters at the end of its Chrome Web Store URL.
+# `ignore <id>` silences the "not listed" report for an extension something
+# else installs. ` #` starts a comment.
+
+# Blocking and privacy. Chrome only runs Manifest V3, hence uBlock Origin Lite.
+ublock-origin             uBlock0@raymondhill.net                  ublock-origin                  ddkjiahejlhfcafbddmgiahcphecmpfh
+privacy-badger            jid1-MnnxcxisBPnSXQ@jetpack              privacy-badger17               pkehgijcmpdhfbdbbnkijodmdjhbjlgp
+duckduckgo                jid1-ZAdIEUB7XOzOJw@jetpack              duckduckgo-for-firefox         bkdgflcldnnnapblkhphbgpggdiikppg
+facebook-container        @contain-facebook                        facebook-container             -
+multi-account-containers  @testpilot-containers                    multi-account-containers       -
+
+# Passwords
+bitwarden                 {446900e4-71c2-419f-a6a7-df9c091e268b}   bitwarden-password-manager     nngceckbapebfimnlniiiahkandclblb
+
+# Focus
+news-feed-eradicator      @news-feed-eradicator                    news-feed-eradicator           fjcldmjmjhkklehbacihaiopjklihlgg
+socialfocus               {26b4f076-089c-4c69-8497-44b7e5c9faef}   socialfocus                    abocjojdmemdpiffeadpdnicnlhcndcg
+knockoff                  knockoff@knockoff.shopping               knockoff-amazon-brand-filter   pjgickchbiikhdfpmecaabkphmofpdce
+
+# Read later (homelab)
+karakeep                  addon@karakeep.app                       karakeep                       kgcjekpmcjjogibpjebkhaanilehneje
+wallabagger               {7a7b1d36-d7a4-481b-92c6-9f5427cb9eb1}   wallabagger                    gbmgphmejlcoihgedabhgjdkcahacjlj
+
+# Development and AI
+react-devtools            @react-devtools                          react-devtools                 fmkadmapgofadopljbjfkapdkoienihi
+claude                    -                                        -                              fcoeoabgfenejglbffodgkkbkcdhcgfn  # Claude in Chrome; no Firefox version
+
+# Look: a different extension per browser for the same job
+new-tab                   custom-new-tab-page@mint.as              custom-new-tab-page            kjcicdfeimjbphbhfhhemfkfhogikick  # Chrome: Notion New Tab
+gruvbox-theme             {08d5243b-4236-4a27-984b-1ded22ce01c3}   gruvboxgruvboxgruvboxgruvboxgr fjofdcgahcnlkdjapcbeonbnmjdnfcki
+
+# Installed by something else
+ignore coldturkey@getcoldturkey.com         # Cold Turkey's app installs and requires these
+ignore pganeibhckoanndahmnfggfoeofncnii
+ignore ghbmnnjooekpmoecnnnilnnbdlolhkhi     # Google Docs Offline, ships with Chrome
+ignore nmmhkkegccagdldgiimedpiccmgmieda     # Chrome Web Store Payments, ships with Chrome
+ignore fbdcngekkiobahdbpcbhldicenjnpepj     # notion-new-tab dev build, loaded unpacked from ~/code

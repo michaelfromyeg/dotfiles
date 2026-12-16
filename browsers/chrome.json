@@ -1,0 +1,10 @@
+{
+  "MetricsReportingEnabled": false,
+  "DnsOverHttpsMode": "off",
+  "BackgroundModeEnabled": false,
+  "PromotionalTabsEnabled": false,
+  "PrivacySandboxPromptEnabled": false,
+  "PrivacySandboxAdTopicsEnabled": false,
+  "PrivacySandboxSiteEnabledAdsEnabled": false,
+  "PrivacySandboxAdMeasurementEnabled": false
+}

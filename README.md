@@ -59,6 +59,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 | `repo` | Show repo files as a tree |
 | `toggle-dock` | Restart the macOS Dock |
 | `macos` | Apply macOS system preferences (Dock, Finder, key repeat, screenshots, privacy); no-op elsewhere |
+| `browsers` | Firefox and Chrome policies (no telemetry, sponsored content or encrypted DNS, which would get around the Pi-hole), the extensions in `browsers/extensions` in both, and [Betterfox](https://github.com/yokoffing/Betterfox) in every Firefox profile; lists extensions not in the list. macOS: opens a configuration profile to approve. Linux desktops: `/etc` policy files (sudo) |
 | `font` | Install a Nerd Font via oh-my-posh |
 | `homelab` | Install Tailscale if missing, offer to create `~/.ssh/id_ed25519`, print the remaining manual steps |
 
@@ -69,6 +70,7 @@ the harness:
 |---|---|
 | `ui.ps1` | Install the `Wingetfile` apps via winget, list undeclared ones, turn off startup entries not on its `startup` allowlist, and set Tailscale's always-on policy (admin; `-Cleanup` uninstalls undeclared apps, `-DryRun` previews) |
 | `update.ps1` | Windows Update + `winget upgrade --all` (admin) |
+| `browsers.ps1` | Windows `browsers`: the same policies, extensions and Betterfox (admin; `-DryRun` previews) |
 | `debloat.ps1` | Run a pinned, checksum-verified [Win11Debloat](https://github.com/Raphire/Win11Debloat): its default tweaks (telemetry, ads, Copilot/Recall, widgets) and default Store-app removal, listed in the script (admin; `-DryRun` previews) |
 | `font.ps1` | Install a Nerd Font via oh-my-posh |
 | `display.ps1` | Force an external monitor's resolution when its EDID doesn't come through (`-W 2560 -H 1440`; `-Edid` writes a Dell P2720D override, admin) |
@@ -81,6 +83,7 @@ bootstrap.sh    # fresh-machine setup, curl-able
 Brewfile        # Homebrew packages + casks (brew bundle)
 Wingetfile      # Windows apps (winget), installed by scripts/ui.ps1
 Androidfile     # Android apps and bloatware, applied by scripts/android.sh
+browsers/       # Firefox + Chrome policies and one extension list for both, applied by scripts/browsers.{sh,ps1}
 scripts/        # setup scripts; lib.sh holds shared log/run_cmd helpers
 dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
 config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
