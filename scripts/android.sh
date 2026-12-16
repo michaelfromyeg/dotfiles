@@ -99,6 +99,8 @@ apply_manifest() {
   )
 
   while read -r namespace key value; do
+    # <package>/<class> names a component: wait until its app is installed.
+    [[ $value == */* ]] && ! grep -qxF "${value%%/*}" <<<"$all" && continue
     [[ $(adb_shell "$serial" settings get "$namespace" "$key") == "$value" ]] && continue
     run_cmd adb_shell "$serial" settings put "$namespace" "$key" "$value" || failed=1
   done < <(entries "$kind" setting)

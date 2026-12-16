@@ -92,6 +92,17 @@ android >/dev/null
 expect "applies settings and commands" "$(cat "$work/changes")" \
   "$(printf 'settings put global speed 0.5\ncmd uimode night yes')"
 
+new_device nosdcard com.kept
+echo "setting secure autofill_service com.vault/com.vault.Autofill" >"$work/repo/Androidfile"
+android >/dev/null
+expect "a setting waits for the app it names" "$(cat "$work/changes")" ""
+
+new_device nosdcard com.vault
+echo "setting secure autofill_service com.vault/com.vault.Autofill" >"$work/repo/Androidfile"
+android >/dev/null
+expect "a setting applies once its app is there" "$(cat "$work/changes")" \
+  "settings put secure autofill_service com.vault/com.vault.Autofill"
+
 if ((failures)); then
   exit 1
 fi
