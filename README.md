@@ -91,7 +91,11 @@ mods/           # Claude Code mods, installed from this repo's marketplace (.cla
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
 ```
 
-Private config can layer on top of this repo: a private repo symlinks its
+Personal config that can't be public (agent skills about work) lives in
+`dotfiles-private`, cloned to `~/code/dotfiles-private`. Scripts that use it
+skip it when it isn't there.
+
+Private config can also layer on top of this repo: a private repo symlinks its
 installer to `~/.config/dotfiles/private-install.sh`, and `env.sh` runs it last
 when it's there, so one `dotfiles env` covers both. This repo stands alone
 without it.
