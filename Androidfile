@@ -136,7 +136,44 @@ remove com.samsung.SMT                            # Google's text to speech
 remove com.diotek.sec.lookup.dictionary
 remove com.sec.android.app.chromecustomizations
 
+# Samsung: edge panels, DeX, Secure Folder
+remove com.samsung.android.app.cocktailbarservice # edge panels
+remove com.samsung.android.app.appsedge
+remove com.samsung.android.app.clipboardedge
+remove com.samsung.android.app.taskedge
+remove com.sec.android.desktopmode.uiservice     # DeX
+remove com.sec.android.dexsystemui
+remove com.sec.android.app.desktoplauncher
+remove com.samsung.knox.securefolder
+
+# Samsung: sharing, cloud and cross-device services
+remove com.samsung.android.app.sharelive          # Samsung's Quick Share
+remove com.samsung.android.aware.service
+remove com.samsung.android.allshare.service.fileshare
+remove com.samsung.android.allshare.service.mediashare
+remove com.samsung.android.smartmirroring         # Smart View
+remove com.samsung.android.audiomirroring
+remove com.samsung.android.scloud                 # Samsung Cloud
+remove com.samsung.android.mdx.quickboard
+remove com.samsung.android.mcfds
+remove com.samsung.android.mcfserver
+
+# Samsung: small utilities and Gallery leftovers
+remove com.samsung.android.app.galaxyfinder       # Finder search
+remove com.samsung.android.app.readingglass       # Magnifier
+remove com.samsung.android.forest                 # Digital Wellbeing
+remove com.samsung.android.app.earphonetypec
+remove com.sec.android.app.quicktool
+remove com.samsung.android.net.wifi.wifiguider
+remove com.samsung.gpuwatchapp
+remove com.samsung.cmh
+remove com.samsung.ipservice
+
 # Samsung: telemetry
+remove com.samsung.android.networkdiagnostic
+remove com.samsung.android.dsms
+remove com.samsung.android.bbc.bbcagent
+remove com.sec.imslogger
 remove com.samsung.android.dqagent
 remove com.samsung.android.knox.analytics.uploader
 remove com.sec.android.diagmonagent
