@@ -44,7 +44,7 @@ dotfiles <script> -- <args>  # pass args through to the script
 |---|---|
 | `env` | Sync configs to `$HOME` (backs up anything it overwrites to `~/.dotfiles-backup/`, and warns about files edited in place since the last sync) |
 | `ui` | Install CLI tools and apps via `brew bundle` (see `Brewfile`), then turn off startup items not on its `# startup:` allowlist. Safe on a headless Linux server |
-| `android` | Uninstall the `Androidfile`'s `remove` packages from connected Android devices (USB debugging on), apply its `setting` values, and report how their apps differ from its `app` list |
+| `android` | Uninstall the `Androidfile`'s `remove` packages from connected Android devices (USB debugging on), apply its `setting` values, and report how their apps differ from its `app` list. Checks removals against [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)'s list: never removes a package it rates Unsafe, and suggests the ones it recommends removing |
 | `languages` | Install language toolchains (rust, go, etc.) |
 | `update` | Update apt/brew packages |
 | `homebrew` | Install Homebrew itself |

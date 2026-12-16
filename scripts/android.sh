@@ -2,14 +2,60 @@
 
 # Applies the Androidfile to every connected Android device: uninstalls and
 # replaces apps, applies settings, offers to open the Play Store for missing
-# apps, and lists installed apps it doesn't mention. Does nothing when no
-# device is connected. The Androidfile's header documents the format.
+# apps, and lists installed apps it doesn't mention. Checks it all against
+# UAD-ng's package list. Does nothing when no device is connected. The
+# Androidfile's header documents the format.
 
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
 manifests=("$repo_root/Androidfile")
 [[ -f $private_root/Androidfile ]] && manifests+=("$private_root/Androidfile")
+
+# Universal Android Debloater's package list (uad_lists.json), pinned to a
+# release and checked. To upgrade: pick a tag from its releases and put the
+# sha256 of resources/assets/uad_lists.json at that tag here.
+uad_version="v1.3.1"
+uad_sha256="a1815bdcadb9a08431138af491d2bcec83eebd89ff4df67318c681ca8ff44eb8"
+uad_repo="Universal-Debloater-Alliance/universal-android-debloater-next-generation"
+
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  else
+    shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
+# Print the path of a TSV of the list: package, rating (Recommended, Advanced,
+# Expert, Unsafe), first line of its description. $UAD_LISTS overrides the
+# downloaded JSON (the tests use it). Fails, so checks are skipped, without jq
+# or a network.
+uad_table() {
+  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/uad"
+  local json=${UAD_LISTS:-$cache/uad_lists-$uad_version.json}
+  command -v jq >/dev/null 2>&1 || return 1
+  if [[ ! -f $json ]]; then
+    mkdir -p "$cache"
+    curl -fsSL "https://raw.githubusercontent.com/$uad_repo/$uad_version/resources/assets/uad_lists.json" -o "$json.tmp" || return 1
+    if [[ $(sha256 "$json.tmp") != "$uad_sha256" ]]; then
+      rm -f "$json.tmp"
+      log "UAD-ng list checksum mismatch; skipping its checks"
+      return 1
+    fi
+    mv "$json.tmp" "$json"
+  fi
+  if [[ ! -f $json.tsv || $json -nt $json.tsv ]]; then
+    jq -r 'to_entries[] | [.key, .value.removal, (.value.description | split("\n")[0])] | @tsv' "$json" >"$json.tsv" || return 1
+  fi
+  echo "$json.tsv"
+}
+
+# rating PACKAGE: UAD-ng's rating, or nothing if it isn't listed.
+rating() {
+  [[ -n $uad ]] || return 0
+  awk -F'\t' -v p="$1" '$1 == p { print $2; exit }' "$uad"
+}
 
 # WSL can't see USB devices, so it has to use the Windows adb. winget's PATH
 # entry only reaches shells started after the install, hence the glob.
@@ -87,6 +133,11 @@ apply_manifest() {
 
   while IFS= read -r package; do
     grep -qxF "$package" <<<"$all" || continue
+    if [[ $(rating "$package") == "Unsafe" ]]; then
+      log "Not removing $package: UAD-ng rates it Unsafe (it can stop the device booting)"
+      failed=1
+      continue
+    fi
     # -k keeps the app's data, in case it has to come back.
     run_cmd adb_shell "$serial" pm uninstall -k --user 0 "$package" || failed=1
   done < <(
@@ -116,6 +167,29 @@ apply_manifest() {
   while IFS= read -r package; do
     missing+=("$package")
   done < <(comm -23 <(echo "$wanted") <(echo "$all"))
+
+  # UAD-ng's suggestions: installed, rated Recommended, and in no Androidfile.
+  if [[ -n $uad ]]; then
+    local mentioned suggestions
+    mentioned=$({
+      echo "$wanted"
+      entries "$kind" remove
+      entries "$kind" replace | awk '{ print $1 }'
+      entries "$kind" keep
+    } | sort -u)
+    # Three inputs, told apart by counting files (each has at least one line).
+    suggestions=$(awk -F'\t' '
+      FNR == 1 { file++ }
+      file == 1 { installed[$0] = 1; next }
+      file == 2 { mentioned[$0] = 1; next }
+      $2 == "Recommended" && ($1 in installed) && !($1 in mentioned) { printf "  %-55s %s\n", $1, $3 }
+    ' <(echo "$all") <(echo "$mentioned") "$uad" | sort)
+    if [[ -n $suggestions ]]; then
+      log "UAD-ng recommends removing these (add each to remove or keep in an Androidfile):"
+      echo "$suggestions"
+    fi
+  fi
+
   offer_apps "$serial" ${missing[@]+"${missing[@]}"}
   return "$failed"
 }
@@ -139,6 +213,12 @@ while IFS= read -r serial; do
   serials+=("$serial")
 done < <(awk '$2 == "device" { print $1 }' <<<"$devices")
 [[ ${#serials[@]} -gt 0 ]] || log "No Android device ready"
+
+uad=""
+if [[ ${#serials[@]} -gt 0 ]] && ! uad=$(uad_table); then
+  uad=""
+  log "Couldn't load UAD-ng's package list (needs jq and a network); skipping its checks"
+fi
 
 status=0
 for serial in ${serials[@]+"${serials[@]}"}; do

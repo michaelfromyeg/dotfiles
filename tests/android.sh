@@ -34,11 +34,19 @@ case "$*" in
 esac
 ADB
   chmod +x "$work/adb"
+  # A tiny stand-in for UAD-ng's list, so no test downloads the real one.
+  cat >"$work/uad.json" <<'UAD'
+{
+  "com.bloat": { "list": "Oem", "description": "Promo app\nmore detail", "removal": "Recommended" },
+  "com.kept": { "list": "Oem", "description": "Wanted app", "removal": "Recommended" },
+  "com.core": { "list": "Aosp", "description": "System core", "removal": "Unsafe" }
+}
+UAD
 }
 
 # Run the script as `dotfiles android` would; $dry defaults to a real run.
 android() {
-  ADB="$work/adb" DOTFILES_PRIVATE="$work/private" script_dir="$work/repo" \
+  ADB="$work/adb" DOTFILES_PRIVATE="$work/private" script_dir="$work/repo" UAD_LISTS="$work/uad.json" \
     dry="${1:-0}" bash "$root/scripts/android.sh" </dev/null
 }
 
@@ -102,6 +110,23 @@ echo "setting secure autofill_service com.vault/com.vault.Autofill" >"$work/repo
 android >/dev/null
 expect "a setting applies once its app is there" "$(cat "$work/changes")" \
   "settings put secure autofill_service com.vault/com.vault.Autofill"
+
+new_device nosdcard com.core com.junk
+printf 'remove com.core\nremove com.junk\n' >"$work/repo/Androidfile"
+android >/dev/null
+expect "never removes what UAD-ng rates Unsafe" "$(cat "$work/packages")" "com.core"
+
+new_device nosdcard com.bloat com.kept com.other
+echo "keep com.kept" >"$work/repo/Androidfile"
+output=$(android)
+expect "suggests UAD-ng's Recommended removals" "$(grep -c '^  com\.bloat  *Promo app$' <<<"$output")" "1"
+expect "keep silences a suggestion" "$(grep -c '^  com\.kept  ' <<<"$output")" "0"
+expect "suggests nothing UAD-ng doesn't rate Recommended" "$(grep -c '^  com\.other  ' <<<"$output")" "0"
+
+new_device nosdcard com.bloat
+echo "remove com.bloat" >"$work/repo/Androidfile"
+android 2 | grep -q 'UAD-ng recommends'
+expect "doesn't suggest what an Androidfile already removes" "$?" "1"
 
 if ((failures)); then
   exit 1

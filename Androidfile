@@ -11,6 +11,14 @@
 # replace <old> <new>      like `app <new>`, and uninstall <old> once it's there
 # setting <ns> <key> <val> a value for `adb shell settings put`
 # shell <command>          run on the device every time, so keep it idempotent
+# keep <package>           a preinstalled app I want: silences UAD-ng's
+#                          suggestion to remove it (below)
+#
+# The script checks removals against Universal Android Debloater's package
+# list (UAD-ng, github.com/Universal-Debloater-Alliance): it never removes a
+# package rated Unsafe (those can stop the device booting), and it lists the
+# installed packages UAD-ng recommends removing that no Androidfile mentions,
+# with what each one is. Add each to `remove` or `keep`.
 #
 # Lines under [phone] or [tablet] apply only to that kind of device; lines
 # above the first section apply to all. ` #` starts a comment.
