@@ -89,18 +89,6 @@ prune_old_backups() {
     done
 }
 
-# merge_direnv_config REPO LIVE: print REPO's direnv.toml plus LIVE's
-# `exact = [...]` line. Rowspace's worktree setup maintains that list in the
-# live file, right under [whitelist], so put it back in the same place.
-merge_direnv_config() {
-  local exact=""
-  [[ -f $2 ]] && exact=$(grep -m 1 '^exact = ' "$2")
-  exact=$exact awk '
-    { print }
-    $0 == "[whitelist]" && ENVIRON["exact"] != "" { print ENVIRON["exact"] }
-  ' "$1"
-}
-
 # Approve rowspace's Worktrunk hooks, so `wt switch` and `wt remove` don't stop
 # to ask (agents can't answer). wt has no setting for this, and asks again when
 # a hook's command changes, so both env.sh and the daily update.sh run it.

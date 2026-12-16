@@ -68,13 +68,12 @@ CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubu
 ```
 run.sh                 # Main entry point harness
 scripts/               # Modular setup scripts (.sh for POSIX, .ps1 for Windows)
-config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh)
+config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .tmux.conf)
 weft.yaml              # Lists what every coding agent gets (applied by scripts/agents.sh via weft)
 agents/                # Shared by every coding agent: AGENTS.md, subagents/*.md, mcp/<name>/server.json, hooks/*.json
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
 skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
-direnv/                # direnv.toml -> ~/.config/direnv (merged: Rowspace's scripts add trusted worktrees to it)
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 schemas/               # JSON Schemas for this repo's own config formats (e.g. claude/desktop-mcp-servers.json)

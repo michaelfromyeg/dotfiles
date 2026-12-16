@@ -83,7 +83,7 @@ Wingetfile      # Windows apps (winget), installed by scripts/ui.ps1
 Androidfile     # Android apps and bloatware, applied by scripts/android.sh
 scripts/        # setup scripts; lib.sh holds shared log/run_cmd helpers
 dotfiles/       # home-directory configs (.shellrc, .zshrc, .gitconfig, ...)
-config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh)
+config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 config/git/hooks/  # global git hooks (core.hooksPath)
 hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
 weft.yaml       # what every coding agent gets: lists the instructions, skills, sub-agents, MCP servers, hooks and settings below
@@ -91,7 +91,6 @@ agents/         # shared by all coding agents: AGENTS.md, subagents/, mcp/<name>
 claude/         # Claude Code-only config (settings, statusline, keybindings, Desktop)
 skills/         # agent skills (SKILL.md folders)
 mods/           # Claude Code mods, installed from this repo's marketplace (.claude-plugin/)
-direnv/         # direnv.toml (merged by env.sh: keeps worktrees trusted on this machine)
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
 ```
 

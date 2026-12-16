@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
-# Tests for the drift detection in scripts/lib.sh (note_deploy/finish_deploy)
-# and the direnv.toml merge that keeps it quiet (merge_direnv_config).
+# Tests for the drift detection in scripts/lib.sh (note_deploy/finish_deploy).
 # Each test plays out a few `dotfiles env` runs against a throwaway directory.
 # Usage: bash tests/drift.sh
 
@@ -120,42 +119,6 @@ test_dry_run_warns_without_recording() {
   output=$(sync "$work/repo/.vimrc" "$work/home/.vimrc")
 
   expect_warning "run after a dry run" "$output"
-}
-
-merge_direnv() {
-  bash -c 'source "$1"; merge_direnv_config "$2" "$3"' merge "$lib" "$@"
-}
-
-expect_equal() {
-  if [[ $2 != "$3" ]]; then
-    echo "FAIL: $1: expected: $2, got: $3"
-    failures=$((failures + 1))
-  fi
-}
-
-test_direnv_merge_keeps_worktrees_trusted_on_this_machine() {
-  new_workdir
-  printf '[global]\nhide_env_diff = true\n\n[whitelist]\nprefix = ["~/code/app"]\n' >"$work/repo/direnv.toml"
-  printf '[whitelist]\nexact = ["/code/other/.envrc"]\n' >"$work/home/direnv.toml"
-
-  output=$(merge_direnv "$work/repo/direnv.toml" "$work/home/direnv.toml")
-
-  expect_equal "direnv merge" '[global]
-hide_env_diff = true
-
-[whitelist]
-exact = ["/code/other/.envrc"]
-prefix = ["~/code/app"]' "$output"
-}
-
-test_direnv_merge_without_a_live_file_is_the_repo_file() {
-  new_workdir
-  printf '[whitelist]\nprefix = ["~/code/app"]\n' >"$work/repo/direnv.toml"
-
-  output=$(merge_direnv "$work/repo/direnv.toml" "$work/home/direnv.toml")
-
-  expect_equal "direnv merge on a fresh machine" '[whitelist]
-prefix = ["~/code/app"]' "$output"
 }
 
 for test in $(declare -F | awk '$3 ~ /^test_/ { print $3 }'); do

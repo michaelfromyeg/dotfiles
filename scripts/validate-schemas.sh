@@ -38,7 +38,7 @@ exemption_reason() {
     zed/*.json) echo "JSONC; Zed generates its schemas at runtime" ;;
     claude/desktop-preferences.json) echo "merged into Claude Desktop's preferences as is (a \$schema key would be too); no published schema" ;;
     config/karabiner/karabiner.json) echo "Karabiner publishes no schema" ;;
-    direnv/direnv.toml) echo "direnv publishes no schema" ;;
+    config/direnv/direnv.toml) echo "direnv publishes no schema" ;;
     mods/*/hooks/hooks.json) echo "no published schema for plugin hook files" ;;
     *) return 1 ;;
   esac
