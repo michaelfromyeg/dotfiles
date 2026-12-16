@@ -29,8 +29,8 @@ setopt HIST_REDUCE_BLANKS # Remove blank lines
 # Homebrew where available; otherwise a manual install under ~/.local/share or
 # /usr/local.
 _antidote_dir=""
-if type brew &>/dev/null; then
-  _antidote_dir="$(brew --prefix)/opt/antidote/share/antidote"
+if [[ -n "$HOMEBREW_PREFIX" ]]; then # set by brew shellenv in .shellrc
+  _antidote_dir="$HOMEBREW_PREFIX/opt/antidote/share/antidote"
 elif [[ -d "$HOME/.local/share/antidote" ]]; then
   _antidote_dir="$HOME/.local/share/antidote"
 elif [[ -d /usr/local/share/antidote ]]; then
@@ -50,6 +50,9 @@ if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh-24) ]]; then
   compinit -C
 else
   compinit
+  # compinit leaves an unchanged dump's mtime alone, so every later shell would
+  # take this slow path too.
+  touch "${ZDOTDIR:-$HOME}/.zcompdump"
 fi
 
 # TILed completion -- cached and regenerated when the installed binary changes.

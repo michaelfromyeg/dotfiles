@@ -118,26 +118,25 @@ if [[ -n $current_dir ]]; then
   [[ $current_dir == "$HOME" || $current_dir == "$HOME"/* ]] && dir_display="~${current_dir#"$HOME"}"
 fi
 
-branch=""
-if [[ -n $current_dir ]] && git -C "$current_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  branch=$(git -C "$current_dir" symbolic-ref --short HEAD 2>/dev/null ||
-    git -C "$current_dir" describe --tags --exact-match 2>/dev/null ||
+# One git call for everything; this runs on every render. Untracked files don't
+# count as dirty.
+branch="" ahead=0 behind=0 has_working=0 has_staging=0
+while read -r kind a b c; do
+  case "$kind $a" in
+    "# branch.head") branch=$b ;;
+    "# branch.ab") ahead=${b#+} behind=${c#-} ;;
+    [12u]" "*) # a is two letters: staged, then unstaged; a dot means unchanged
+      [[ $a != .* ]] && has_staging=1
+      [[ $a != *. ]] && has_working=1
+      ;;
+  esac
+done < <([[ -n $current_dir ]] && git --no-optional-locks -C "$current_dir" status --porcelain=v2 --branch --untracked-files=no --no-renames 2>/dev/null)
+if [[ $branch == "(detached)" ]]; then
+  branch=$(git -C "$current_dir" describe --tags --exact-match 2>/dev/null ||
     git -C "$current_dir" rev-parse --short HEAD 2>/dev/null)
 fi
 
 if [[ -n $branch ]]; then
-  ahead=0
-  behind=0
-  if git -C "$current_dir" rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
-    ahead=$(git -C "$current_dir" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 0)
-    behind=$(git -C "$current_dir" rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo 0)
-  fi
-
-  has_working=0
-  has_staging=0
-  [[ -n "$(git -C "$current_dir" diff --stat 2>/dev/null | tail -1)" ]] && has_working=1
-  [[ -n "$(git -C "$current_dir" diff --cached --stat 2>/dev/null | tail -1)" ]] && has_staging=1
-
   git_color="$FG_GREEN"
   ((has_working || has_staging)) && git_color="$FG_ORANGE"
   ((ahead || behind)) && git_color="$FG_PURPLE"

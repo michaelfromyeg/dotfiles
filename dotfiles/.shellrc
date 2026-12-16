@@ -362,8 +362,8 @@ if command -v notify-send >/dev/null 2>&1; then
 fi
 
 # OS-specific configurations
-case "$(uname -s)" in
-Darwin*)
+case "$OSTYPE" in
+darwin*)
   # macOS-specific settings (Apple Silicon, then Intel)
   if [ -x /opt/homebrew/bin/brew ]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -372,7 +372,7 @@ Darwin*)
   fi
   [ -d "$HOME/Library/Android/sdk" ] && export ANDROID_HOME="$HOME/Library/Android/sdk"
   ;;
-Linux*)
+linux*)
   # Linux-specific settings (Linuxbrew, if installed)
   if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
     eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -381,7 +381,7 @@ Linux*)
 esac
 
 # WSL-specific utilities (Linux guard skips the /proc read on macOS)
-if [ "$(uname -s)" = "Linux" ] && grep -qi microsoft /proc/version 2>/dev/null; then
+if [[ "$OSTYPE" == linux* ]] && grep -qi microsoft /proc/version 2>/dev/null; then
   # wslview replacement (wslu was discontinued)
   wslview() {
     if [ -z "$1" ]; then
@@ -409,7 +409,10 @@ fi
 export NVM_DIR="$HOME/.nvm"
 nvm() {
   unset -f nvm
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+  local nvm_sh="$NVM_DIR/nvm.sh"
+  [ -s "$nvm_sh" ] || nvm_sh="${HOMEBREW_PREFIX:-}/opt/nvm/nvm.sh" # the Brewfile's
+  mkdir -p "$NVM_DIR"
+  [ -s "$nvm_sh" ] && \. "$nvm_sh"
   nvm "$@"
 }
 
@@ -418,7 +421,21 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # sdkman (java, kotlin, gradle)
 export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
+for _sdk in GRADLE_HOME=gradle JAVA_HOME=java KOTLIN_HOME=kotlin; do
+  _sdk_home="$SDKMAN_DIR/candidates/${_sdk#*=}/current"
+  if [ -d "$_sdk_home" ]; then
+    export "${_sdk%%=*}=$_sdk_home"
+    export PATH="$_sdk_home/bin:$PATH"
+  fi
+done
+unset _sdk _sdk_home
+# Lazy: sdkman's init costs ~20ms and runs compinit before antidote has loaded
+# the completion plugins.
+sdk() {
+  unset -f sdk
+  [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ] && \. "$SDKMAN_DIR/bin/sdkman-init.sh"
+  sdk "$@"
+}
 
 # Go itself comes from mise; this is where `go install` puts binaries.
 export PATH="$HOME/go/bin:$PATH"
