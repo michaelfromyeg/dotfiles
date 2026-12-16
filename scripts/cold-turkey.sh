@@ -15,7 +15,7 @@ pattern="Cold Turkey"
 
 log "Quitting Cold Turkey Blocker..."
 
-if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+if is_dry; then
   log "would run: pkill -f '$pattern'"
   exit 0
 fi

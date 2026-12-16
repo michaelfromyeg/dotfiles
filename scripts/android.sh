@@ -8,7 +8,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 manifests=("$repo_root/Androidfile")
 [[ -f $private_root/Androidfile ]] && manifests+=("$private_root/Androidfile")
 

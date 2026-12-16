@@ -19,7 +19,7 @@ elif command -v apt &>/dev/null; then
 fi
 
 if command -v brew &>/dev/null; then
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     log "would run: brew update && brew upgrade"
   else
     HOMEBREW_NO_AUTO_UPDATE=1 brew update && yes | brew upgrade

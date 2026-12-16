@@ -49,7 +49,7 @@ ensure_ssh_key() {
   local key="$HOME/.ssh/id_ed25519"
   local answer="n"
   if [[ ! -f $key ]]; then
-    if [[ -t 0 ]] && [[ $dry == "0" ]]; then
+    if [[ -t 0 ]] && ! is_dry; then
       read -r -p "[$tag] $key doesn't exist. Generate it? [y/N] " answer
     fi
     if [[ $answer != [yY]* ]]; then

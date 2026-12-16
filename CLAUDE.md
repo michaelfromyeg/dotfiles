@@ -91,14 +91,15 @@ schemas/               # JSON Schemas for this repo's own config formats (e.g. c
       └─ aliases and functions
 ```
 
-**Script Pattern:** Scripts source shared helpers from `scripts/lib.sh` and expect `$dry` / `$script_dir` exported from `run.sh` (lib.sh defaults `dry` to "0" for direct invocation):
+**Script Pattern:** Scripts source shared helpers from `scripts/lib.sh`, which also sets `$repo_root`, and run in the directory you called `dotfiles` from. `run.sh` exports `$dry` (lib.sh defaults it to "0" for direct invocation):
 
 ```bash
 #!/usr/bin/env bash
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 log "Starting..."          # prefixed with [script-name], notes DRY_RUN
-run_cmd some command       # logs, then runs unless $dry is 1 or 2
+run_cmd some command       # logs, then runs unless it's a dry run
+is_dry                     # true for --dry and --drier; ask this, not $dry
 is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname directly
 # $dry == "0" -> normal, "1" -> harness dry run, "2" -> script-level dry run
 # lib.sh is deliberately NOT executable: run.sh runs every executable *.sh in scripts/

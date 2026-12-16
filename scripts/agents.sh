@@ -15,13 +15,11 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
-
 # weft comes from mise (config/mise/config.toml), at the version pinned there.
 # Going through `mise exec` installs it on a fresh machine, where env.sh runs
 # before languages.sh; a dry run only uses it if it's already installed.
 weft_tool="github:michaelfromyeg/weft"
-if command -v mise >/dev/null 2>&1 && { [[ $dry == "0" ]] || mise where "$weft_tool" >/dev/null 2>&1; }; then
+if command -v mise >/dev/null 2>&1 && { ! is_dry || mise where "$weft_tool" >/dev/null 2>&1; }; then
   weft=(mise exec "$weft_tool" -- weft)
 elif ! command -v mise >/dev/null 2>&1 && command -v weft >/dev/null 2>&1; then
   weft=(weft)
@@ -36,7 +34,7 @@ fi
 # machine has run this.
 codex_hooks="$HOME/.codex/hooks.json"
 old_hook="$HOME/bin/agent-env"
-if [[ $dry == "0" ]] && jq -e --arg cmd "$old_hook" 'any(.hooks.SessionStart[]?.hooks[]?; .command == $cmd)' "$codex_hooks" >/dev/null 2>&1; then
+if ! is_dry && jq -e --arg cmd "$old_hook" 'any(.hooks.SessionStart[]?.hooks[]?; .command == $cmd)' "$codex_hooks" >/dev/null 2>&1; then
   log "Removing the old agent-env hook from $codex_hooks"
   tmp="$codex_hooks.tmp.$$"
   if jq --arg cmd "$old_hook" '.hooks.SessionStart |= map(select(all(.hooks[]; .command != $cmd)))' "$codex_hooks" >"$tmp"; then
@@ -48,7 +46,7 @@ if [[ $dry == "0" ]] && jq -e --arg cmd "$old_hook" 'any(.hooks.SessionStart[]?.
 fi
 
 dry_args=()
-if [[ $dry != "0" ]]; then
+if is_dry; then
   dry_args+=(--dry-run)
 fi
 "${weft[@]}" apply "$repo_root" "${dry_args[@]}" || exit $?
@@ -67,7 +65,7 @@ fi
 homelab_src="$repo_root/agents/homelab"
 secrets_file="$XDG_CONFIG_HOME/dotfiles/mcp.env"
 homelab_out="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/homelab"
-if [[ $dry != "0" ]]; then
+if is_dry; then
   homelab_out=$(mktemp -d)
   trap 'rm -rf "$homelab_out"' EXIT
 fi

@@ -15,7 +15,7 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-settings="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}/claude/settings.json"
+settings="$repo_root/claude/settings.json"
 plugins_dir="$HOME/.claude/plugins"
 known="$plugins_dir/known_marketplaces.json"
 installed="$plugins_dir/installed_plugins.json"

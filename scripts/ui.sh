@@ -8,8 +8,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
-
 # Right after `dotfiles homebrew`, Linuxbrew isn't on PATH until a new shell.
 if ! command -v brew &>/dev/null && [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -156,7 +154,7 @@ install_gh_extensions() {
 
 # --- Packages ----------------------------------------------------------------
 
-if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+if is_dry; then
   log "would run: brew bundle --file=$repo_root/Brewfile"
   log "would remove packages not in Brewfile:"
   brew bundle cleanup --file="$repo_root/Brewfile" || true

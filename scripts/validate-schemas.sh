@@ -16,7 +16,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$repo_root" || exit 1
 
 if ! command -v check-jsonschema >/dev/null 2>&1; then

@@ -23,7 +23,7 @@ if is_linux && command -v apt-get &>/dev/null; then
 fi
 
 log "Installing Homebrew..."
-if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+if is_dry; then
   exit 0
 fi
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"

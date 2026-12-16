@@ -14,7 +14,7 @@ WORK_DIR="$PWD"
 if tmux has-session -t "=$SESSION" 2>/dev/null; then
   log "Session '$SESSION' exists, reattaching..."
 
-  if [[ "$dry" == "1" ]] || [[ "$dry" == "2" ]]; then
+  if is_dry; then
     exit 0
   fi
 
@@ -28,7 +28,7 @@ fi
 
 log "Creating session '$SESSION' in $WORK_DIR"
 
-if [[ "$dry" == "1" ]] || [[ "$dry" == "2" ]]; then
+if is_dry; then
   exit 0
 fi
 

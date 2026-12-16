@@ -7,7 +7,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 failures=0
 
 fail() {
@@ -34,7 +33,6 @@ fi
 
 # env.sh copies these; a difference means the repo changed since the last sync
 # (or the deployed copy was edited by hand).
-config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 check_synced() {
   local src=$1 dest=$2
   if ! cmp -s "$repo_root/$src" "$dest"; then
@@ -57,7 +55,7 @@ claude_settings="$HOME/.claude/settings.json"
 if ! jq -e --slurpfile repo "$repo_root/claude/settings.json" '. == (. * $repo[0])' "$claude_settings" >/dev/null 2>&1; then
   fail "$claude_settings is missing settings from claude/settings.json (rerun: dotfiles env)"
 fi
-check_synced config/mise/config.toml "$config_home/mise/config.toml"
+check_synced config/mise/config.toml "$XDG_CONFIG_HOME/mise/config.toml"
 
 # Agents run commands in non-interactive zsh (zsh -c / -lc) but write bash;
 # .agentrc, via .zshenv, makes zsh split words, pass unmatched globs through
@@ -85,7 +83,7 @@ if command -v zsh >/dev/null 2>&1; then
 fi
 
 if is_macos; then
-  check_synced config/ghostty/config "$config_home/ghostty/config"
+  check_synced config/ghostty/config "$XDG_CONFIG_HOME/ghostty/config"
 
   if ! brew bundle check --no-upgrade --file="$repo_root/Brewfile" &>/dev/null; then
     fail "Brewfile not satisfied (rerun: dotfiles ui)"

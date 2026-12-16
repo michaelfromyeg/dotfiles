@@ -38,6 +38,19 @@ def read_env(path: Path) -> dict[str, str]:
     return env
 
 
+def windows_user() -> str | None:
+    """Return the Windows username when running in WSL, else None."""
+    if "microsoft" not in platform.uname().release.lower():
+        return None
+    try:
+        output = subprocess.check_output(
+            ["cmd.exe", "/C", "echo %USERNAME%"], stderr=subprocess.DEVNULL
+        )
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    return output.decode().strip()
+
+
 def get_claude_desktop_config_path() -> Path | None:
     if platform.system() == "Darwin":
         return (
@@ -48,46 +61,20 @@ def get_claude_desktop_config_path() -> Path | None:
             / "claude_desktop_config.json"
         )
 
-    # WSL → Windows
-    if "microsoft" in platform.uname().release.lower():
-        try:
-            win_user = (
-                subprocess.check_output(
-                    ["cmd.exe", "/C", "echo %USERNAME%"],
-                    stderr=subprocess.DEVNULL,
-                )
-                .decode()
-                .strip()
-            )
-        except (subprocess.CalledProcessError, OSError):
-            return None
-        return Path(
-            f"/mnt/c/Users/{win_user}/AppData/Roaming/Claude/claude_desktop_config.json"
-        )
-
-    return None
+    win_user = windows_user()
+    if win_user is None:
+        return None
+    return Path(
+        f"/mnt/c/Users/{win_user}/AppData/Roaming/Claude/claude_desktop_config.json"
+    )
 
 
 def get_beeminder_utils_path() -> str:
     """Return the native OS path to beeminder-utils (Windows path on WSL)."""
-    if platform.system() == "Darwin":
+    win_user = windows_user()
+    if win_user is None:
         return str(BEEMINDER_UTILS)
-
-    if "microsoft" in platform.uname().release.lower():
-        try:
-            win_user = (
-                subprocess.check_output(
-                    ["cmd.exe", "/C", "echo %USERNAME%"],
-                    stderr=subprocess.DEVNULL,
-                )
-                .decode()
-                .strip()
-            )
-        except (subprocess.CalledProcessError, OSError):
-            return str(BEEMINDER_UTILS)
-        return f"C:\\Users\\{win_user}\\code\\beeminder-utils"
-
-    return str(BEEMINDER_UTILS)
+    return f"C:\\Users\\{win_user}\\code\\beeminder-utils"
 
 
 def resolve_mcp_servers() -> tuple[dict, str] | None:

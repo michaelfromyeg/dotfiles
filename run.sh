@@ -6,15 +6,8 @@
 #   --drier: script-level dry run (scripts run but log instead of executing)
 #   --:      everything after is passed through to the scripts
 
-# This ensures that if this is run via symlink, we still get the correct path
-if [[ -L "$0" ]]; then
-  script_path=$(readlink -f "$0")
-else
-  script_path="$0"
-fi
-
-# The directory of this script
-script_dir=$(cd "$(dirname "$script_path")" && pwd)
+# The directory of this script, also when run through the ~/bin/dotfiles symlink
+script_dir=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
 filter=""
 dry="0"
@@ -30,10 +23,7 @@ while [[ $# -gt 0 ]]; do
   elif [[ $1 == "--" ]]; then
     # Everything after this we pass through as arguments to the scripts
     shift
-    while [[ $# -gt 0 ]]; do
-      args+=("$1")
-      shift
-    done
+    args=("$@")
     break
   else
     filter="$1"
@@ -44,7 +34,7 @@ done
 export script_dir="$script_dir"
 export dry="$dry"
 
-# For is_windows. Sourced before log() is defined below, which replaces lib.sh's.
+# For is_windows and is_dry.
 # shellcheck source=scripts/lib.sh
 source "$script_dir/scripts/lib.sh"
 
@@ -63,18 +53,10 @@ header() {
   else
     echo -e "${BOLD}${CYAN}dotfiles${NC} ${DIM}> all${NC}"
   fi
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     echo -e "  ${YELLOW}(dry run)${NC}"
   fi
   echo ""
-}
-
-log() {
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
-    echo -e "${DIM}[dotfiles]${NC} ${YELLOW}[DRY_RUN]${NC} $*"
-  else
-    echo -e "${DIM}[dotfiles]${NC} $*"
-  fi
 }
 
 execute() {
@@ -84,24 +66,18 @@ execute() {
     return
   fi
 
-  if [[ ${#args[@]} -gt 0 ]]; then
-    "$@" "${args[@]}"
-  else
-    "$@"
-  fi
+  "$@" ${args[@]+"${args[@]}"} # bash 3.2 rejects an empty array under set -u
 }
 
 header
-
-cd "$script_dir"/scripts || exit
 
 # Find appropriate scripts based on platform. -perm -u+x instead of GNU-only
 # -executable: BSD find (a fresh Mac, before findutils is installed) doesn't
 # support -executable and would silently discover nothing.
 if is_windows; then
-  scripts=$(find . -maxdepth 1 -mindepth 1 -name "*.ps1" -type f | sort)
+  scripts=$(cd "$script_dir/scripts" && find . -maxdepth 1 -mindepth 1 -name "*.ps1" -type f | sort)
 else
-  scripts=$(find . -maxdepth 1 -mindepth 1 -name "*.sh" -type f -perm -u+x | sort)
+  scripts=$(cd "$script_dir/scripts" && find . -maxdepth 1 -mindepth 1 -name "*.sh" -type f -perm -u+x | sort)
 fi
 
 # A filter that exactly matches a script name (sans extension) runs only that
@@ -122,10 +98,11 @@ for script in $scripts; do
     continue
   fi
 
-  # Execute PowerShell scripts differently on Windows
-  if is_windows && [[ "$script" == *.ps1 ]]; then
-    execute powershell.exe -ExecutionPolicy Bypass -File "$script"
+  # Scripts run in the caller's directory: some (stats, repo) act on it.
+  path="$script_dir/scripts/${script#./}"
+  if is_windows; then
+    execute powershell.exe -ExecutionPolicy Bypass -File "$path"
   else
-    execute "$script"
+    execute "$path"
   fi
 done

@@ -9,7 +9,7 @@ set -e
 source "$(dirname "$0")/lib.sh"
 
 # The installers below run unconditionally, so honor dry-run up front.
-if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+if is_dry; then
   log "would install/update language toolchains (rust, go, node, etc.)"
   exit 0
 fi
@@ -69,7 +69,6 @@ if is_linux && ! dpkg -s libncurses-dev &>/dev/null; then
     2>/dev/null || log "Some optional Erlang build dependencies may not be available"
 fi
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 MISE_GLOBAL_CONFIG_FILE="$repo_root/config/mise/config.toml" mise install
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 

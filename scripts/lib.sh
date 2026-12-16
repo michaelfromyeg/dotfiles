@@ -13,6 +13,12 @@
 
 dry="${dry:-0}"
 
+is_dry() { [[ $dry != "0" ]]; }
+
+# The root of this repo, also when a script is run directly.
+# shellcheck disable=SC2034 # used by the scripts that source this
+repo_root="${script_dir:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
 # .shellrc sets this, but launchd/systemd (dotfiles daily-update) don't load it.
 # Tools that read it, like Homebrew's tap trust store, would otherwise use a
 # different file depending on how a script was started.
@@ -22,7 +28,7 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 tag="$(basename "$0" .sh)"
 
 log() {
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     echo "[$tag] [DRY_RUN] $*"
   else
     echo "[$tag] $*"
@@ -32,7 +38,7 @@ log() {
 # Log a command, then run it unless this is a dry run.
 run_cmd() {
   log "$*"
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     return 0
   fi
   "$@"
@@ -144,7 +150,7 @@ finish_deploy() {
     done
     log "Port any edit worth keeping into the repo."
   fi
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     return 0
   fi
   mkdir -p "$(dirname "$deploy_manifest")"

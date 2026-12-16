@@ -12,7 +12,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 label="com.michaelfromyeg.dotfiles-update"
 hour=4
 
@@ -66,7 +65,7 @@ EOF
   fi
 
   log "Installing launchd job $plist (daily at $hour:00, logs to $log_file)"
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     return 0
   fi
   mkdir -p "$(dirname "$plist")" "$(dirname "$log_file")"
@@ -76,7 +75,7 @@ EOF
 }
 
 schedule_systemd() {
-  local unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+  local unit_dir="$XDG_CONFIG_HOME/systemd/user"
   local service="$unit_dir/dotfiles-update.service"
   local timer="$unit_dir/dotfiles-update.timer"
   local desired_service desired_timer
@@ -114,7 +113,7 @@ EOF
   fi
 
   log "Installing systemd user timer $timer (daily at $hour:00, logs: journalctl --user -u dotfiles-update)"
-  if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+  if is_dry; then
     return 0
   fi
   mkdir -p "$unit_dir"

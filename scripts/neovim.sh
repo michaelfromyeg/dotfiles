@@ -7,7 +7,7 @@ source "$(dirname "$0")/lib.sh"
 
 log "Installing..."
 
-if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
+if is_dry; then
   exit
 fi
 
