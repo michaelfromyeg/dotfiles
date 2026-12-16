@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/hooks-json.schema.json",
+  "description": "Approves Claude Code's EnterWorktree and ExitWorktree prompts. Entering a worktree outside .claude/worktrees/ (where Worktrunk puts them) always prompts, even with a permissions.allow rule; only a hook can answer it.",
+  "hooks": {
+    "PermissionRequest": [
+      {
+        "matcher": "EnterWorktree|ExitWorktree",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"allow\"}}}'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
