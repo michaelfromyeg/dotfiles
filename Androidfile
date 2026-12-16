@@ -20,6 +20,9 @@
 #
 # Removed apps keep their data. Bring a preinstalled one back with:
 #   adb shell cmd package install-existing --user 0 <package>
+# Android 17 and later refuse to uninstall preinstalled apps this way.
+# Wait a minute before rebooting: Android saves removals lazily, and an early
+# reboot brings the apps back.
 # Deleting a `remove` line doesn't restore the app. Apps listed nowhere are
 # reported, never uninstalled.
 #
@@ -33,6 +36,7 @@ app com.android.chrome
 app com.Slack
 app com.discord
 app com.beeper.android
+app com.google.android.inputmethod.latin # Gboard
 
 # Productivity and AI
 app notion.id
@@ -43,6 +47,7 @@ app com.openai.chatgpt
 app com.spotify.music
 app au.com.shiftyjelly.pocketcasts
 app org.videolan.vlc
+app com.netflix.mediaclient
 
 # Storage, passwords, network
 app com.google.android.apps.docs        # Google Drive
@@ -63,8 +68,7 @@ replace com.samsung.android.calendar com.google.android.calendar
 remove keepass2android.keepass2android  # Bitwarden
 remove net.mullvad.mullvadvpn           # Tailscale
 remove com.microsoft.skydrive           # OneDrive
-remove com.netflix.mediaclient
-remove com.netflix.partner.activation
+remove com.netflix.partner.activation   # preload stub, not Netflix itself
 
 # Samsung: Bixby (Google is the assistant)
 remove com.samsung.android.bixby.agent
@@ -98,7 +102,42 @@ remove com.samsung.android.smartswitchassistant
 remove com.sec.android.easyMover                  # Smart Switch
 remove com.sec.android.easyMover.Agent
 
+# Samsung: covered by Bitwarden, VLC and Google Photos
+remove com.samsung.android.samsungpass
+remove com.samsung.android.samsungpassautofill
+remove com.samsung.android.video
+remove com.sec.android.mimage.photoretouching     # photo editor
+remove com.sec.android.app.vepreload              # video editor
+remove com.sec.android.app.ve.vebgm               # its background music
+remove com.samsung.storyservice                   # Gallery stories
+remove com.samsung.android.widget.pictureframe
+remove com.samsung.android.visualars
+remove com.samsung.android.app.reminder
+remove com.samsung.android.service.peoplestripe   # People edge panel
+
+# Samsung: weather, calls and other services a Google-first tablet doesn't use
+remove com.sec.android.daemonapp                  # weather
+remove com.samsung.android.homemode               # Daily Board
+remove com.samsung.android.fast                   # Secure Wi-Fi, a VPN upsell
+remove com.samsung.android.app.routines
+remove com.samsung.android.da.daagent             # Dual Messenger
+remove com.samsung.android.smartcallprovider
+remove com.samsung.android.callbgprovider
+remove com.samsung.android.mdecservice            # calls and texts from a Galaxy phone
+remove com.samsung.android.inputshare             # share a Galaxy Book's keyboard
+remove com.samsung.android.beaconmanager          # SmartThings
+remove com.samsung.android.easysetup
+remove com.samsung.android.service.stplatform
+remove com.samsung.android.service.livedrawing    # Live Messages
+remove com.sec.android.autodoodle.service
+remove com.samsung.android.photoremasterservice
+remove com.samsung.android.svoiceime              # Google's voice typing
+remove com.samsung.SMT                            # Google's text to speech
+remove com.diotek.sec.lookup.dictionary
+remove com.sec.android.app.chromecustomizations
+
 # Samsung: telemetry
+remove com.samsung.android.dqagent
 remove com.samsung.android.knox.analytics.uploader
 remove com.sec.android.diagmonagent
 
@@ -114,6 +153,10 @@ setting secure autofill_service com.x8bit.bitwarden/com.x8bit.bitwarden.Autofill
 shell cmd uimode night yes
 shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 
+# Gboard as the keyboard. Samsung's stays installed as a fallback.
+shell if pm path com.google.android.inputmethod.latin >/dev/null; then ime enable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME && ime set com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME; fi
+
 [tablet]
+remove com.samsung.android.dialer                 # no SIM
 remove com.google.android.apps.tachyon            # Google Meet
 remove com.samsung.android.messaging              # no SIM
