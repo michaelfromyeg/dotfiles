@@ -29,3 +29,5 @@ fi
 if command -v gh &>/dev/null && gh extension list 2>/dev/null | grep -q .; then
   run_cmd gh extension upgrade --all
 fi
+
+approve_worktrunk_hooks

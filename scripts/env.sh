@@ -180,6 +180,16 @@ run_cmd mkdir -p "$config_home/zed"
 copy_file "$script_dir/zed/settings.json" "$config_home/zed"
 copy_file "$script_dir/zed/keymap.json" "$config_home/zed"
 
+# direnv: keep the worktrees Rowspace's scripts have trusted on this machine.
+run_cmd mkdir -p "$config_home/direnv"
+direnv_merged=$(mktemp)
+merge_direnv_config "$script_dir/direnv/direnv.toml" "$config_home/direnv/direnv.toml" >"$direnv_merged"
+copy_file "$direnv_merged" "$config_home/direnv" direnv.toml
+run_cmd chmod 644 "$config_home/direnv/direnv.toml" # mktemp files are 600
+rm -f "$direnv_merged"
+
+approve_worktrunk_hooks
+
 # Install the Claude Code plugins declared in settings.json (no-op if the
 # claude CLI isn't present yet).
 run_cmd bash "$script_dir/scripts/claude-plugins.sh"

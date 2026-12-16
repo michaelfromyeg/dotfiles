@@ -1,0 +1,7 @@
+[global]
+hide_env_diff = true
+
+[whitelist]
+# A plain string prefix: also trusts worktrees, which sit beside the clone as
+# ~/code/rowspace.<branch>.
+prefix = ["~/code/rowspace"]
