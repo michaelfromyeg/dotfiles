@@ -89,6 +89,11 @@ prune_old_backups() {
     done
 }
 
+# Optional second repo for config that can't be public. Scripts skip it when
+# it isn't there.
+# shellcheck disable=SC2034 # used by the scripts that source this
+private_root="${DOTFILES_PRIVATE:-$HOME/code/dotfiles-private}"
+
 # Approve rowspace's Worktrunk hooks, so `wt switch` and `wt remove` don't stop
 # to ask (agents can't answer). wt has no setting for this, and asks again when
 # a hook's command changes, so both env.sh and the daily update.sh run it.

@@ -54,7 +54,6 @@ fi
 "${weft[@]}" apply "$repo_root" "${dry_args[@]}" || exit $?
 
 # An optional second repo can add its own weft.yaml.
-private_root="${DOTFILES_PRIVATE:-$HOME/code/dotfiles-private}"
 if [[ -f $private_root/weft.yaml ]]; then
   "${weft[@]}" apply "$private_root" "${dry_args[@]}" || exit $?
 else

@@ -9,7 +9,6 @@
 source "$(dirname "$0")/lib.sh"
 
 repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
-private_root="${DOTFILES_PRIVATE:-$HOME/code/dotfiles-private}"
 manifests=("$repo_root/Androidfile")
 [[ -f $private_root/Androidfile ]] && manifests+=("$private_root/Androidfile")
 

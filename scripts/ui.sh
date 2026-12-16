@@ -129,12 +129,38 @@ trim_startup() {
   fi
 }
 
+# --- gh extensions -----------------------------------------------------------
+
+# gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
+# with a hint instead of failing a fresh machine.
+install_gh_extensions() {
+  local extensions=(github/gh-stack dlvhdr/gh-dash) extension
+  # ~/code/rowspace marks my work machine; its extensions are in private repos.
+  if [[ -d $HOME/code/rowspace && -f $private_root/work-gh-extensions ]]; then
+    while IFS= read -r extension; do
+      extensions+=("$extension")
+    done < <(grep -v '^#' "$private_root/work-gh-extensions")
+  fi
+
+  for extension in "${extensions[@]}"; do
+    if gh extension list 2>/dev/null | grep -q "$extension"; then
+      log "$extension already installed"
+    elif gh auth status &>/dev/null; then
+      log "Installing $extension..."
+      run_cmd gh extension install "$extension"
+    else
+      log "Skipping $extension: run 'gh auth login', then rerun this script"
+    fi
+  done
+}
+
 # --- Packages ----------------------------------------------------------------
 
 if [[ $dry == "1" ]] || [[ $dry == "2" ]]; then
   log "would run: brew bundle --file=$repo_root/Brewfile"
   log "would remove packages not in Brewfile:"
   brew bundle cleanup --file="$repo_root/Brewfile" || true
+  install_gh_extensions
   trim_startup
   exit 0
 fi
@@ -176,18 +202,7 @@ log "Removing packages not in Brewfile..."
 brew bundle cleanup --file="$repo_root/Brewfile" || true
 brew bundle cleanup --force --file="$repo_root/Brewfile" || failed+=("brew bundle cleanup")
 
-# gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
-# with a hint instead of failing a fresh machine.
-for extension in github/gh-stack dlvhdr/gh-dash michaelfromyeg/gh-pr-feedback; do
-  if gh extension list 2>/dev/null | grep -q "$extension"; then
-    log "$extension already installed"
-  elif gh auth status &>/dev/null; then
-    log "Installing $extension..."
-    run_cmd gh extension install "$extension"
-  else
-    log "Skipping $extension: run 'gh auth login', then rerun this script"
-  fi
-done
+install_gh_extensions
 
 # Casks are macOS-only, so install GUI apps natively on desktop Linux. WSL
 # skips this (the Windows clients in the Wingetfile cover it), and so do
