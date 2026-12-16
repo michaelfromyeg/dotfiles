@@ -193,6 +193,12 @@ if OS.mac?
   cask "thaw" # menu bar manager (maintained fork of Ice); Bartender needs a paid license
   cask "monitorcontrol"
   cask "app-cleaner"
+  # Objective-See security tools (objective-see.org): LuLu is an outbound
+  # firewall, BlockBlock flags anything that installs itself to run at login,
+  # KnockKnock lists everything that already does (run it to audit this list)
+  cask "lulu"
+  cask "blockblock"
+  cask "knockknock"
 end
 
 # Startup allowlist: the only apps that run at login. `dotfiles ui` reads these
@@ -215,3 +221,5 @@ end
 # startup: tailscale
 # startup: cold ?turkey
 # startup: nextcloud
+# (LuLu and BlockBlock only protect while running)
+# startup: lulu|blockblock|com\.objective-see

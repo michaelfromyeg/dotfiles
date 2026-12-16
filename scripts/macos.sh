@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-# macOS system preferences (`defaults write`) for the Dock, Finder, keyboard
-# and screenshots. Only writes what differs, and only restarts the apps whose
-# settings changed, so rerunning it is free.
+# macOS system preferences (`defaults write`) for the Dock, Finder, keyboard,
+# screenshots and privacy. Only writes what differs, and only restarts the
+# apps whose settings changed, so rerunning it is free.
 
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
@@ -72,6 +72,17 @@ screenshots="$HOME/Pictures/Screenshots"
 set_default SystemUIServer com.apple.screencapture location string "$screenshots"
 set_default SystemUIServer com.apple.screencapture type string png
 set_default SystemUIServer com.apple.screencapture disable-shadow bool true
+
+# --- Privacy -----------------------------------------------------------------
+
+# No personalized ads from Apple, no Siri recordings shared with Apple (2 is
+# "opted out"), and no Look Up/Spotlight suggestions sent to Apple. Sharing
+# analytics with Apple and developers is a root-owned setting: turn it off in
+# System Settings > Privacy & Security > Analytics & Improvements. The
+# homelab's Pi-hole (via Tailscale DNS) blocks trackers for every app.
+set_default "" com.apple.AdLib allowApplePersonalizedAdvertising bool false
+set_default "" com.apple.assistant.support "Siri Data Sharing Opt-In Status" int 2
+set_default "" com.apple.lookup.shared LookupSuggestionsDisabled bool true
 
 # -----------------------------------------------------------------------------
 
