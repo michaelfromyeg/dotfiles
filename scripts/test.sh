@@ -87,7 +87,7 @@ fi
 if is_macos; then
   check_synced config/ghostty/config "$config_home/ghostty/config"
 
-  if ! brew bundle check --file="$repo_root/Brewfile" &>/dev/null; then
+  if ! brew bundle check --no-upgrade --file="$repo_root/Brewfile" &>/dev/null; then
     fail "Brewfile not satisfied (rerun: dotfiles ui)"
   fi
 
