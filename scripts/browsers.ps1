@@ -4,7 +4,7 @@
 #   - firefox.json and chrome.json: policies (no telemetry, sponsored content
 #     or encrypted DNS; that last one would get around the homelab's Pi-hole)
 #   - extensions: one list for both browsers, installed via policy
-#   - Betterfox's user.js (pinned below) in every Firefox profile
+#   - Betterfox's user.js (pinned in betterfox) in every Firefox profile
 # Then lists installed extensions that aren't in the list.
 #   browsers.ps1           apply (admin: policies are machine-wide)
 #   browsers.ps1 -DryRun   only report; no admin needed
@@ -15,12 +15,6 @@
 param(
   [switch]$DryRun
 )
-
-# Betterfox (github.com/yokoffing/Betterfox): a user.js of performance and
-# privacy prefs. Tags follow Firefox releases. To upgrade, pick a tag and put
-# the sha256 of its user.js here and in browsers.sh.
-$betterfoxVersion = '154.0'
-$betterfoxSha256 = '38a971c7b15225987baf26dd98b884bfb114531b4f6a8f2e0e281fb0352d5240'
 
 $browsers = Join-Path $PSScriptRoot "..\browsers"
 
@@ -39,11 +33,19 @@ function Write-Utf8File($path, $text)
   [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
 }
 
+# A file's lines without comments or blank lines.
+function Get-Uncommented($name)
+{
+  Get-Content (Join-Path $browsers $name) -Encoding UTF8 | ForEach-Object { ($_ -replace '(^|\s)#.*$', '').Trim() } | Where-Object { $_ }
+}
+
+$betterfoxVersion, $betterfoxSha256 = @(Get-Uncommented "betterfox")[0] -split '\s+'
+
 # --- The extension list ------------------------------------------------------
 
 $extensions = @()
 $ignored = @()
-Get-Content (Join-Path $browsers "extensions") -Encoding UTF8 | ForEach-Object { ($_ -replace '(^|\s)#.*$', '').Trim() } | Where-Object { $_ } | ForEach-Object {
+Get-Uncommented "extensions" | ForEach-Object {
   $f = $_ -split '\s+'
   if ($f[0] -eq 'ignore') { $ignored += $f[1]; return }
   if ($f.Count -ne 4) { Write-Error "browsers/extensions: expected 4 columns: $_"; exit 1 }
@@ -53,6 +55,7 @@ Get-Content (Join-Path $browsers "extensions") -Encoding UTF8 | ForEach-Object {
 # --- Firefox -----------------------------------------------------------------
 
 $firefoxDir = Join-Path $env:ProgramFiles "Mozilla Firefox"
+$firefoxProfiles = @(Get-ChildItem (Join-Path $env:APPDATA "Mozilla\Firefox\Profiles") -Directory -ErrorAction SilentlyContinue)
 if (Test-Path (Join-Path $firefoxDir "firefox.exe"))
 {
   $policies = Get-Content (Join-Path $browsers "firefox.json") -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -79,8 +82,7 @@ if (Test-Path (Join-Path $firefoxDir "firefox.exe"))
   }
 
   # Betterfox, into every profile that has been used (has prefs.js).
-  $profiles = @(Get-ChildItem (Join-Path $env:APPDATA "Mozilla\Firefox\Profiles") -Directory -ErrorAction SilentlyContinue |
-      Where-Object { Test-Path (Join-Path $_.FullName "prefs.js") })
+  $profiles = @($firefoxProfiles | Where-Object { Test-Path (Join-Path $_.FullName "prefs.js") })
   $stale = @($profiles | Where-Object {
       $userJs = Join-Path $_.FullName "user.js"
       -not (Test-Path $userJs) -or (Get-FileHash -Algorithm SHA256 $userJs).Hash -ne $betterfoxSha256
@@ -137,8 +139,7 @@ foreach ($name in $desired.Keys)
 {
   $value = $desired[$name]
   # Registry types: booleans and integers are DWORDs; dictionaries are JSON strings.
-  if ($value -is [bool]) { $type = 'DWord'; $data = [int]$value }
-  elseif ($value -is [int] -or $value -is [long]) { $type = 'DWord'; $data = [int]$value }
+  if ($value -is [bool] -or $value -is [int] -or $value -is [long]) { $type = 'DWord'; $data = [int]$value }
   elseif ($value -is [string]) { $type = 'String'; $data = $value }
   else { $type = 'String'; $data = $value | ConvertTo-Json -Depth 10 -Compress }
   if ($existing -and $existing.PSObject.Properties[$name] -and "$($existing.$name)" -eq "$data") { continue }
@@ -159,7 +160,7 @@ if ($existing)
 
 $known = @($extensions | ForEach-Object { $_.Firefox; $_.Chrome }) + $ignored
 $extra = @()
-Get-ChildItem (Join-Path $env:APPDATA "Mozilla\Firefox\Profiles") -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+$firefoxProfiles | ForEach-Object {
   $file = Join-Path $_.FullName "extensions.json"
   if (-not (Test-Path $file)) { return }
   (Get-Content $file -Raw -Encoding UTF8 | ConvertFrom-Json).addons | Where-Object { $_.location -eq 'app-profile' -and $known -notcontains $_.id } |

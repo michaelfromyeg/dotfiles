@@ -51,7 +51,7 @@ scripts/ui.ps1 -DryRun    # preview: missing apps, undeclared apps, startup entr
 scripts/ui.ps1            # install from Wingetfile + trim startup
 scripts/ui.ps1 -Cleanup   # ...and uninstall winget packages not in the Wingetfile
 scripts/update.ps1        # Windows Update + winget upgrade --all
-scripts/debloat.ps1       # Win11Debloat (pinned release): default tweaks + Store-app removal; -DryRun previews
+scripts/debloat.ps1       # Win11Debloat (pinned release): default tweaks + Store-app removal, rerun after Windows updates; -DryRun, -Force
 scripts/browsers.ps1      # browser policies + extensions from browsers/; -DryRun previews (no admin)
 ```
 
@@ -77,7 +77,7 @@ agents/                # Shared by every coding agent: AGENTS.md, subagents/*.md
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
 skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
-browsers/              # Firefox + Chrome policies (firefox.json, chrome.json) and one extension list for both (extensions)
+browsers/              # Firefox + Chrome policies (firefox.json, chrome.json), one extension list for both (extensions), and the Betterfox pin (betterfox)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 schemas/               # JSON Schemas for this repo's own config formats (e.g. claude/desktop-mcp-servers.json)
 ```

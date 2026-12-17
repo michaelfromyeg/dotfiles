@@ -2,15 +2,18 @@
 
 # Debloat Windows 11 with Win11Debloat (github.com/Raphire/Win11Debloat):
 # turn off telemetry, ads, Copilot/Recall and widgets, and remove preinstalled
-# Store apps. Safe to rerun; Windows feature updates tend to undo some of it.
+# Store apps. Runs again only when something could have changed: this list,
+# the pinned version, or Windows itself (updates tend to undo some of it).
 #   debloat.ps1           apply (admin)
+#   debloat.ps1 -Force    apply even if nothing changed since the last run
 #   debloat.ps1 -DryRun   preview with Win11Debloat's -WhatIf (still admin)
 # Undo a tweak from Win11Debloat's GUI, or its registry backup under
 # %LOCALAPPDATA%\Win11Debloat. Removed apps come back from the Microsoft Store.
 # Stays Windows PowerShell 5.1-compatible: run.sh launches it with powershell.exe.
 
 param(
-  [switch]$DryRun
+  [switch]$DryRun,
+  [switch]$Force
 )
 
 # Pinned release, checked against its SHA256SUMS. To upgrade: pick a tag from
@@ -37,16 +40,28 @@ $tweaks = @(
   'ShowKnownFileExt'
   'Hide3dObjects'
   'DisableModernStandbyNetworking'
+  # Removes Win11Debloat's default selection of Store apps (SelectedByDefault
+  # in its Config/Apps.json: Bing apps, Clipchamp, Teams, Solitaire, Sticky
+  # Notes, To Do, OneNote, Quick Assist, Store games and streaming apps).
+  # Spotify's Store app is on it; the Wingetfile's Spotify.Spotify is a
+  # separate install. To keep one, pass -Apps with an explicit list instead.
+  'RemoveApps'
 )
 
-# Store apps to remove: Win11Debloat's default selection (SelectedByDefault in
-# its Config/Apps.json: Bing apps, Clipchamp, Teams, Solitaire, Sticky Notes,
-# To Do, OneNote, Quick Assist, Store games and streaming apps). Spotify's
-# Store app is on it; the Wingetfile's Spotify.Spotify is a separate install.
-# To keep one, pass -Apps with an explicit comma-separated list instead.
-$removeApps = $true
-
 function Write-Step($msg, $color = "Green") { Write-Host "[debloat] $msg" -ForegroundColor $color }
+
+$cache = Join-Path $env:LOCALAPPDATA "dotfiles\win11debloat"
+
+# What the last successful run applied: version, tweaks, and Windows' build
+# and patch level (UBR), which every Windows update bumps.
+$stampFile = Join-Path $cache "applied"
+$os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$stamp = "$version $($tweaks -join ',') $($os.CurrentBuild).$($os.UBR)"
+if (-not $Force -and -not $DryRun -and (Test-Path $stampFile) -and (Get-Content $stampFile -Raw).Trim() -eq $stamp)
+{
+  Write-Step "Already applied to this Windows build; nothing to do (-Force reruns it)"
+  exit 0
+}
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")
 if (-not $isAdmin)
@@ -61,7 +76,6 @@ if ([Environment]::OSVersion.Version.Build -lt 22000)
   exit 0
 }
 
-$cache = Join-Path $env:LOCALAPPDATA "dotfiles\win11debloat"
 $dir = Join-Path $cache "Win11Debloat-$version"
 $entry = Join-Path $dir "Win11Debloat.ps1"
 
@@ -90,8 +104,8 @@ if (-not (Test-Path $entry))
 
 $debloatArgs = @{ Silent = $true }
 foreach ($tweak in $tweaks) { $debloatArgs[$tweak] = $true }
-if ($removeApps) { $debloatArgs['RemoveApps'] = $true }
 if ($DryRun) { $debloatArgs['WhatIf'] = $true }
 
 Write-Step "Running Win11Debloat $version$(if ($DryRun) { ' (dry run)' })..."
 & $entry @debloatArgs
+if ($? -and -not $DryRun) { Set-Content $stampFile $stamp }

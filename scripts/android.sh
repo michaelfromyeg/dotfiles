@@ -19,32 +19,14 @@ uad_version="v1.3.1"
 uad_sha256="a1815bdcadb9a08431138af491d2bcec83eebd89ff4df67318c681ca8ff44eb8"
 uad_repo="Universal-Debloater-Alliance/universal-android-debloater-next-generation"
 
-sha256() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | cut -d' ' -f1
-  else
-    shasum -a 256 "$1" | cut -d' ' -f1
-  fi
-}
-
 # Print the path of a TSV of the list: package, rating (Recommended, Advanced,
 # Expert, Unsafe), first line of its description. $UAD_LISTS overrides the
 # downloaded JSON (the tests use it). Fails, so checks are skipped, without jq
 # or a network.
 uad_table() {
-  local cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/uad"
-  local json=${UAD_LISTS:-$cache/uad_lists-$uad_version.json}
+  local json=${UAD_LISTS:-${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/uad/uad_lists-$uad_version.json}
   command -v jq >/dev/null 2>&1 || return 1
-  if [[ ! -f $json ]]; then
-    mkdir -p "$cache"
-    curl -fsSL "https://raw.githubusercontent.com/$uad_repo/$uad_version/resources/assets/uad_lists.json" -o "$json.tmp" || return 1
-    if [[ $(sha256 "$json.tmp") != "$uad_sha256" ]]; then
-      rm -f "$json.tmp"
-      log "UAD-ng list checksum mismatch; skipping its checks"
-      return 1
-    fi
-    mv "$json.tmp" "$json"
-  fi
+  fetch_verified "https://raw.githubusercontent.com/$uad_repo/$uad_version/resources/assets/uad_lists.json" "$json" "$uad_sha256" || return 1
   if [[ ! -f $json.tsv || $json -nt $json.tsv ]]; then
     jq -r 'to_entries[] | [.key, .value.removal, (.value.description | split("\n")[0])] | @tsv' "$json" >"$json.tsv" || return 1
   fi
@@ -216,7 +198,6 @@ done < <(awk '$2 == "device" { print $1 }' <<<"$devices")
 
 uad=""
 if [[ ${#serials[@]} -gt 0 ]] && ! uad=$(uad_table); then
-  uad=""
   log "Couldn't load UAD-ng's package list (needs jq and a network); skipping its checks"
 fi
 

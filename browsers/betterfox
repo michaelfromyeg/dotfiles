@@ -1,0 +1,7 @@
+# Betterfox (github.com/yokoffing/Betterfox): a user.js of performance and
+# privacy prefs. scripts/browsers.sh and scripts/browsers.ps1 put it in every
+# Firefox profile that has been used.
+#
+# Format: <tag> <sha256 of its user.js>. Tags follow Firefox releases; to
+# upgrade, pick a newer tag and put its user.js's sha256 here.
+154.0 38a971c7b15225987baf26dd98b884bfb114531b4f6a8f2e0e281fb0352d5240

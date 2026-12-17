@@ -124,6 +124,29 @@ drifted_paths=()
 # cksum is POSIX; sha256sum isn't on a stock Mac. A CRC is plenty to notice an edit.
 file_checksum() { cksum <"$1"; }
 
+sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  else
+    shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
+# fetch_verified URL DEST SHA256: download URL to DEST, unless DEST is already
+# there, and keep it only if its sha256 matches. For pinned downloads. Logs to
+# stderr, so it can run inside $(...).
+fetch_verified() {
+  [[ -f $2 ]] && return 0
+  mkdir -p "$(dirname "$2")"
+  curl -fsSL "$1" -o "$2.tmp" || return 1
+  if [[ $(sha256 "$2.tmp") != "$3" ]]; then
+    rm -f "$2.tmp"
+    log "Checksum mismatch, not using $1" >&2
+    return 1
+  fi
+  mv "$2.tmp" "$2"
+}
+
 # note_deploy DEST SRC: call just before overwriting DEST with SRC. Remembers
 # DEST as drifted if it changed since the last sync recorded it and isn't
 # already what the repo has (an edit ported to the repo is not drift).

@@ -2,8 +2,8 @@
 
 # Firefox and Chrome settings and extensions, from ../browsers: the policies
 # in firefox.json and chrome.json, the extension list in extensions (one list
-# for both browsers), and Betterfox's user.js (pinned below) in every Firefox
-# profile. Then lists installed extensions that aren't in the list.
+# for both browsers), and Betterfox's user.js (pinned in betterfox) in every
+# Firefox profile. Then lists installed extensions that aren't in the list.
 #
 # macOS: both browsers' policies go in one configuration profile, which macOS
 # makes you approve by hand: the script opens it when it changes, then finish
@@ -14,11 +14,6 @@
 
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
-
-# Betterfox (github.com/yokoffing/Betterfox): a user.js of performance and
-# privacy prefs. Tags follow Firefox releases. Keep in step with browsers.ps1.
-betterfox_version="154.0"
-betterfox_sha256="38a971c7b15225987baf26dd98b884bfb114531b4f6a8f2e0e281fb0352d5240"
 
 browsers="$repo_root/browsers"
 
@@ -31,20 +26,22 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 0
 fi
 
-sha256() {
-  if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | cut -d' ' -f1
-  else
-    shasum -a 256 "$1" | cut -d' ' -f1
-  fi
+# uncomment FILE: its lines without comments or blank lines.
+uncomment() {
+  awk '{ sub(/\r$/, ""); sub(/(^|[ \t]+)#.*/, "") } NF' "$1"
 }
 
 # --- The extension list ------------------------------------------------------
 
+bad=$(uncomment "$browsers/extensions" | awk '!(NF == 4 || ($1 == "ignore" && NF == 2))')
+if [[ -n $bad ]]; then
+  log "browsers/extensions: expected <name> <firefox id> <AMO slug> <chrome id>, or ignore <id>:"
+  echo "$bad"
+  exit 1
+fi
+
 # Rows of: name, firefox id, AMO slug, chrome id.
-extension_rows() {
-  awk '{ sub(/\r$/, ""); sub(/(^|[ \t]+)#.*/, "") } NF == 4 && $1 != "ignore"' "$browsers/extensions"
-}
+extension_rows() { uncomment "$browsers/extensions" | awk '$1 != "ignore"'; }
 
 firefox_extensions=$(extension_rows | awk '$2 != "-" { print $2 "\t" $3 }' | jq -Rn '
   [inputs | split("\t") | { key: .[0], value: {
@@ -136,19 +133,13 @@ for root in "${firefox_roots[@]}"; do
   done
 done
 
+read -r betterfox_version betterfox_sha256 < <(uncomment "$browsers/betterfox")
 betterfox="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/betterfox/user-$betterfox_version.js"
 for profile in ${firefox_profiles[@]+"${firefox_profiles[@]}"}; do
   [[ -f $profile/user.js && $(sha256 "$profile/user.js") == "$betterfox_sha256" ]] && continue
   if [[ ! -f $betterfox ]] && ! is_dry; then
     log "Downloading Betterfox $betterfox_version..."
-    mkdir -p "$(dirname "$betterfox")"
-    curl -fsSL "https://raw.githubusercontent.com/yokoffing/Betterfox/$betterfox_version/user.js" -o "$betterfox.tmp" || exit 1
-    if [[ $(sha256 "$betterfox.tmp") != "$betterfox_sha256" ]]; then
-      rm -f "$betterfox.tmp"
-      log "Betterfox user.js checksum mismatch; not installing it"
-      exit 1
-    fi
-    mv "$betterfox.tmp" "$betterfox"
+    fetch_verified "https://raw.githubusercontent.com/yokoffing/Betterfox/$betterfox_version/user.js" "$betterfox" "$betterfox_sha256" || exit 1
   fi
   log "Betterfox $betterfox_version -> $(basename "$profile")/user.js (applies on Firefox's next start)"
   run_cmd cp "$betterfox" "$profile/user.js"
@@ -158,7 +149,7 @@ done
 
 known=$({
   extension_rows | awk '{ print $2; print $4 }'
-  awk '{ sub(/\r$/, ""); sub(/(^|[ \t]+)#.*/, "") } $1 == "ignore" { print $2 }' "$browsers/extensions"
+  uncomment "$browsers/extensions" | awk '$1 == "ignore" { print $2 }'
 } | sort -u)
 
 if is_macos; then
