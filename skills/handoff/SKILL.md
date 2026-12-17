@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a prompt that lets a fresh agent session pick up the current work with no other context. Use when the user asks for a prompt for a new Claude, another agent or their next session, asks "what do I prompt next?", wants to hand work off, is pausing work to resume later, or wants a prompt to validate or test what was just built.
+description: Write a prompt that lets a fresh agent session pick up the current work with no other context. Use when the user asks for a prompt for a new Claude, another agent or their next session, asks "what do I prompt next?", wants to hand work off, is pausing work to resume later, or wants a prompt for another session to validate what was just built.
 ---
 
 # Handoff
@@ -11,8 +11,8 @@ The user will paste your prompt into a new session, often days later and often o
 
 Check the facts you're about to state instead of recalling them:
 
-- PRs: `gh pr view <n> --json url,state,isDraft,mergeable` for each one. Say merged, open or draft as it is now.
-- Branches and worktrees: `git status -sb` and `wt list` (or `git worktree list`). Push anything that only exists locally, or say that it's unpushed and where.
+- PRs: `gh pr view <n> --json url,state,isDraft,mergeable 2>/dev/null` for each one. Say merged, open or draft as it is now.
+- Branches and worktrees: `git status -sb`, and `wt list` if `wt` is installed (otherwise `git worktree list`). Push anything that only exists locally, or say that it's unpushed and where.
 - Background work you started (servers, watchers, long jobs): stop it, or say what's still running and how to check on it.
 - Files the next session needs (reports, logs, data): confirm they exist and aren't in a scratch directory that goes away with this session. Move them if they are.
 
