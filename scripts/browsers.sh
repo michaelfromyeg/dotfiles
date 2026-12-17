@@ -20,7 +20,6 @@ source "$(dirname "$0")/lib.sh"
 betterfox_version="154.0"
 betterfox_sha256="38a971c7b15225987baf26dd98b884bfb114531b4f6a8f2e0e281fb0352d5240"
 
-repo_root="${script_dir:-$(cd "$(dirname "$0")/.." && pwd)}"
 browsers="$repo_root/browsers"
 
 if is_wsl || ! { is_macos || is_linux_desktop; }; then
@@ -140,7 +139,7 @@ done
 betterfox="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/betterfox/user-$betterfox_version.js"
 for profile in ${firefox_profiles[@]+"${firefox_profiles[@]}"}; do
   [[ -f $profile/user.js && $(sha256 "$profile/user.js") == "$betterfox_sha256" ]] && continue
-  if [[ ! -f $betterfox && $dry == "0" ]]; then
+  if [[ ! -f $betterfox ]] && ! is_dry; then
     log "Downloading Betterfox $betterfox_version..."
     mkdir -p "$(dirname "$betterfox")"
     curl -fsSL "https://raw.githubusercontent.com/yokoffing/Betterfox/$betterfox_version/user.js" -o "$betterfox.tmp" || exit 1

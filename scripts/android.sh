@@ -107,7 +107,7 @@ offer_apps() {
   for package in "$@"; do
     log "Missing: https://play.google.com/store/apps/details?id=$package"
   done
-  [[ $# -gt 0 && $dry == "0" && -t 0 ]] || return 0
+  { [[ $# -gt 0 && -t 0 ]] && ! is_dry; } || return 0
   for package in "$@"; do
     read -r -p "Open $package in the Play Store? [Y/n/q] " answer
     case $answer in
