@@ -136,7 +136,7 @@ if OS.mac?
   cask "zed"
   cask "zed-delta"       # CLI is `zed-delta` (bin/); git-delta keeps `delta`
   # Coding agent CLIs
-  cask "claude-code"
+  cask "claude-code@latest" # latest channel; conflicts with the stable "claude-code" cask
   cask "codex"
   cask "antigravity-cli"
   cask "devin-desktop"
