@@ -58,6 +58,46 @@ else
   log "No $private_root; skipping private skills"
 fi
 
+# set_skill_overrides FILE STATE SKILL...: set Claude Code's skillOverrides
+# entry for each SKILL to STATE ("on" or "off") in the settings FILE, creating
+# the file if needed and keeping its other keys.
+set_skill_overrides() {
+  local settings=$1 state=$2 tmp
+  shift 2
+  if is_dry; then
+    log "Would set $* to $state in $settings"
+    return
+  fi
+  [[ -f $settings ]] || echo '{}' >"$settings"
+  tmp="$settings.tmp.$$"
+  if jq --arg state "$state" '.skillOverrides = ((.skillOverrides // {}) + ($ARGS.positional | map({(.): $state}) | add))' "$settings" --args "$@" >"$tmp"; then
+    cat "$tmp" >"$settings"
+  else
+    log "WARNING: couldn't update skillOverrides in $settings"
+  fi
+  rm -f "$tmp"
+}
+
+# The private skills are about work at Rowspace, so Claude Code hides them
+# (user settings) except in ~/code/rowspace and its worktrees, whose gitignored
+# settings.local.json shows them again; local settings win over user settings.
+# wt copies settings.local.json into each new worktree (rowspace's
+# .worktreeinclude), so only the checkouts that exist now need it here. Other
+# agents have no per-project switch and see the skills everywhere.
+private_skills=()
+for dir in "$private_root"/skills/*/; do
+  [[ -f $dir/SKILL.md ]] && private_skills+=("$(basename "$dir")")
+done
+rowspace="$HOME/code/rowspace"
+if [[ ${#private_skills[@]} -gt 0 ]] && command -v jq >/dev/null 2>&1; then
+  set_skill_overrides "$HOME/.claude/settings.json" off "${private_skills[@]}"
+  if [[ -d $rowspace/.git ]]; then
+    while IFS= read -r checkout; do
+      [[ -d $checkout/.claude ]] && set_skill_overrides "$checkout/.claude/settings.local.json" on "${private_skills[@]}"
+    done < <(git -C "$rowspace" worktree list --porcelain | sed -n 's/^worktree //p')
+  fi
+fi
+
 # The homelab plugin (agents/homelab) holds ${NAME} placeholders, since this repo
 # is public. Fill them from mcp.env (KEY=value lines, parsed rather than
 # sourced) into a private copy, leave out servers with a value missing, and
