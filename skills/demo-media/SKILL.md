@@ -1,6 +1,6 @@
 ---
 name: demo-media
-description: Make sharp screenshots, GIFs and videos that demo a change, for PR descriptions, reviews or the user. Use when work should be shown rather than described (UI changes, CLI output, before/after), when the user asks for evidence, a screenshot, GIF, video or recording, or when writing a PR whose change is visible.
+description: Make screenshots, GIFs and videos that demo a change. Use when the user asks for evidence, a screenshot, GIF, video or recording, when writing a PR whose change is visible, or when work is better shown than described.
 ---
 
 # Demo media
