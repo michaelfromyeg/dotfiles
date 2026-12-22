@@ -17,15 +17,16 @@ Pick the medium by what changed:
 Keep demos short and on one point. Show the change, not the setup: navigate
 and log in first, then start recording.
 
-Put files in a scratch directory outside the repo, never in the working tree.
+Put files in a scratch directory outside the repo, unless the repo's own
+instructions name a git-ignored folder for them. Never commit them.
 
 ## Browser (agent-browser)
 
 Load the agent-browser guide first (`agent-browser skills get core`).
 
-Use a 1280x800 viewport at 2x scale. `--args
-"--force-device-scale-factor=2"` at launch does not work; set the scale on the
-viewport:
+Use a 1280x800 viewport at 2x scale. Set the scale on the viewport, and repeat
+the `2` on every later `set viewport`: leaving it out resets the scale to 1x,
+even if the browser launched with `--force-device-scale-factor=2`.
 
 ```bash
 agent-browser open http://localhost:3000/the-page

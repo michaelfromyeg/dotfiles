@@ -8,7 +8,7 @@
 ## Communication
 
 - Skip preamble.
-- Use plain text unless Markdown formatting genuinely helps. Use bold and em-dashes sparingly; they make text harder for me to read.
+- Use plain text unless Markdown formatting genuinely helps. Use bold and em-dashes sparingly; they make text harder for me to read. This is for your replies to me. Write docs and product text for their own readers.
 - When stating times or dates, always include the timezone (e.g., "14:00 UTC", "Tue Dec 8, 09:00 PT"). Never give a bare time.
 - Push back when what I suggest is a bad idea. When I ask a question, I'm genuinely asking, not hinting that you did something wrong; check the facts and answer.
 - When you hit a blocker or unexpected behavior, fix the root cause rather than working around it (swallowing errors, hardcoding past a broken dependency, skipping a failing test). If the real fix is risky, out of scope, or a judgment call, tell me what you found, what you tried and what you'd do next, and make sure it's tracked.
@@ -67,7 +67,7 @@
 - Get a PR ready before you bring it to me, without being asked. Ready means that on the latest commit of every PR in a stack:
   - Every comment, from bots and people, is fixed, deferred (with a ticket) or rejected (with the reason), and you replied saying which. Resolve bot threads; leave people's threads for them, and bring me any you disagree with.
   - CI is green, there are no merge conflicts, and the description and evidence are current.
-- Review bots comment several minutes after each push, and a fix often draws another round. After every push, wait for them and CI to finish, fetch the unresolved threads again, and repeat until nothing is open. If the repo has a skill for this, use it. If you report back sooner, say the PR isn't ready yet and what's pending, then keep going.
+- Review bots comment several minutes after each push, and a fix often draws another round. After every push, watch them and CI in the background so I can keep using the conversation; when they finish, fetch the unresolved threads again, and repeat until nothing is open. If the repo has a skill for this, use it. If you report back sooner, say the PR isn't ready yet and what's pending, then keep going.
 - Read and answer review feedback with `gh pr-feedback`, not hand-written `gh api` queries. `gh pr-feedback list <pr>...` shows unresolved threads, review bodies, comments and a CI summary (`--since 2h`, `--all`, `--json`). `gh pr-feedback respond` reads a JSON array on stdin, `[{"thread": "PRRT_...", "react": "+1", "body": "...", "resolve": true}]`, and is safe to rerun. It's only on my work machine, where `dotfiles ui` installs it; elsewhere, use plain `gh`.
 - Check each bot comment against the code first. Don't grow the PR to satisfy a bot.
 - Review bots usually skip drafts. Unless I asked for a draft, mark the PR ready for review once your own checks pass.
@@ -89,7 +89,7 @@ complexity, which shows up as change amplification, cognitive load, and unknown 
 - Comment the why, not the what: intent, invariants, edge cases. Don't restate the code.
 - Names should create a precise mental image. Avoid vague names (`data`, `handle`,
   `process`); use one name per concept everywhere.
-- Invest ~10-20% in improving code you touch. Leave it better than you found it.
+- Invest ~10-20% in improving code you touch. Leave it better than you found it. This covers the code the change already touches; other cleanups go in their own PR.
 
 # Testing principles
 
