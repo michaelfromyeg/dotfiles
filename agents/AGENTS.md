@@ -7,7 +7,7 @@
 
 ## Communication
 
-- Be concise. Skip preamble.
+- Skip preamble.
 - Use plain text unless Markdown formatting genuinely helps. (Agents tend to over-use Markdown features like bold, and abuse em-dashes, etc., which makes it harder to read.)
 - When stating times or dates, always include the timezone (e.g., "14:00 UTC", "Tue Dec 8, 09:00 PT"). Never give a bare time.
 - Push back when what I suggest is a bad idea. When I ask a question, I'm genuinely asking, not hinting that you did something wrong; check the facts and answer.
