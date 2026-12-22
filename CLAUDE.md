@@ -63,7 +63,7 @@ git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
 dotfiles validate-schemas
 ```
 
-CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The only unit tests are `bash tests/drift.sh` (drift detection in lib.sh), which CI runs too; validate other script changes with `--drier` runs.
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh) and `bash tests/android.sh` (scripts/android.sh against a fake adb), which CI runs too; validate other script changes with `--drier` runs.
 
 ## Architecture
 
