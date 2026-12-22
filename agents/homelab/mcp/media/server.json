@@ -1,0 +1,13 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "co.michaeldemar/media",
+  "description": "Search, request and track movies, shows and books on the homelab.",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://media.${HOMELAB_TAILNET}/mcp",
+      "headers": [{ "name": "Authorization", "value": "Bearer ${MCP_TOKEN_MEDIA}", "isSecret": true }]
+    }
+  ]
+}

@@ -16,3 +16,10 @@ components:
   - mcp: mcp/karakeep-inbox
   # Sure (personal finance). Signs in with OAuth, so it needs no token.
   - mcp: mcp/sure
+  # One server per service, each with its own token. The homelab repo's
+  # bin/mcp-setup writes the tokens to mcp.env (docs/mcp.md there).
+  - mcp: mcp/nextcloud
+  - mcp: mcp/immich
+  - mcp: mcp/karakeep
+  - mcp: mcp/media
+  - mcp: mcp/homelab-status
