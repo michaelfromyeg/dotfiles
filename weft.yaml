@@ -14,9 +14,6 @@ components:
   - skill: skills/agent-browser
   - skill: skills/agent-readiness
   - skill: skills/demo-media
-  - skill: skills/test-quality
-
-  - agent: agents/subagents/test-quality.md
 
   - mcp: agents/mcp/tldraw
   # Claude Code and Codex have first-party Linear and Notion connectors.

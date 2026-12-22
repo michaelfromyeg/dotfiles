@@ -90,7 +90,7 @@ config/         # XDG configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise
 config/git/hooks/  # global git hooks (core.hooksPath)
 hermes/         # Hermes Agent config template for the hermes VM (applied by hand)
 weft.yaml       # what every coding agent gets: lists the instructions, skills, sub-agents, MCP servers, hooks and settings below
-agents/         # shared by all coding agents: AGENTS.md, subagents/, mcp/<name>/server.json, hooks/
+agents/         # shared by all coding agents: AGENTS.md, mcp/<name>/server.json, hooks/
 claude/         # Claude Code-only config (settings, statusline, keybindings, Desktop)
 skills/         # agent skills (SKILL.md folders)
 mods/           # Claude Code mods, installed from this repo's marketplace (.claude-plugin/)
