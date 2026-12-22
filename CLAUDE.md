@@ -77,6 +77,7 @@ agents/                # Shared by every coding agent: AGENTS.md, mcp/<name>/ser
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
 skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
+worktrunk/             # wt's user config.toml -> ~/.config/worktrunk (the file, not the dir: wt keeps approvals there)
 browsers/              # Firefox + Chrome policies (firefox.json, chrome.json), one extension list for both (extensions), and the Betterfox pin (betterfox)
 bin/                   # Standalone commands -> ~/bin (e.g. rex-open, $BROWSER inside Rex)
 schemas/               # JSON Schemas for this repo's own config formats (e.g. claude/desktop-mcp-servers.json)

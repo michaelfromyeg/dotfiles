@@ -1,0 +1,8 @@
+# Worktrunk (wt) user config -> ~/.config/worktrunk/config.toml. A file, not the
+# directory: wt keeps approvals.toml next to it.
+
+# The private skills (dotfiles-private's weft.yaml) are placed in each rowspace
+# worktree by `weft apply`, which only sees the worktrees that exist when it runs.
+# Re-apply once a new one is created.
+[projects."github.com/RowspaceAI/rowspace"]
+post-start = "dotfiles agents"

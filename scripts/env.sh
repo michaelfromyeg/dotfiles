@@ -147,6 +147,10 @@ fi
 # Antigravity read skills from their own directories.
 own_skills_dirs=("$HOME/.omp/agent/skills" "$HOME/.gemini/skills")
 
+# Worktrunk: the config file only, since wt keeps its approvals beside it.
+run_cmd mkdir -p "$XDG_CONFIG_HOME/worktrunk"
+copy_file "$repo_root/worktrunk/config.toml" "$XDG_CONFIG_HOME/worktrunk"
+
 # Zed: copy individual files, not the directory, since ~/.config/zed also holds
 # Zed's own state (prompt library, installed extensions).
 run_cmd mkdir -p "$XDG_CONFIG_HOME/zed"

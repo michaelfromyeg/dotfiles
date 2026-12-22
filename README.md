@@ -95,6 +95,7 @@ claude/         # Claude Code-only config (settings, statusline, keybindings, De
 skills/         # agent skills (SKILL.md folders)
 mods/           # Claude Code mods, installed from this repo's marketplace (.claude-plugin/)
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
+worktrunk/      # wt user config (one file; ~/.config/worktrunk holds wt's approvals)
 ```
 
 Personal config that doesn't belong in a public repo lives in

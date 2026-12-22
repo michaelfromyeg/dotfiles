@@ -38,6 +38,7 @@ exemption_reason() {
     claude/desktop-preferences.json) echo "merged into Claude Desktop's preferences as is (a \$schema key would be too); no published schema" ;;
     config/karabiner/karabiner.json) echo "Karabiner publishes no schema" ;;
     config/direnv/direnv.toml) echo "direnv publishes no schema" ;;
+    worktrunk/config.toml) echo "Worktrunk publishes no schema" ;;
     mods/*/hooks/hooks.json) echo "no published schema for plugin hook files" ;;
     browsers/firefox.json) echo "Firefox's policies.json; Mozilla publishes no JSON Schema" ;;
     browsers/chrome.json) echo "Chrome policies, written to the registry or a profile key by key; Google publishes no JSON Schema" ;;
