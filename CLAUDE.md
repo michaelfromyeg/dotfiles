@@ -14,7 +14,9 @@ Cross-platform dotfiles management system for macOS, Linux (Ubuntu/WSL), and Win
 # Via harness (preferred)
 bash ~/code/dotfiles/run.sh <script-name> [--dry|--drier]
 
-# After env.sh runs, use the symlink
+# After env.sh runs, use the symlink. It always runs the main checkout
+# (~/code/dotfiles); in a worktree, use `bash run.sh <script-name>` instead
+# (except `env`: see "Modifying configs").
 dotfiles <script-name>
 
 # Examples
@@ -60,7 +62,7 @@ scripts/browsers.ps1      # browser policies + extensions from browsers/; -DryRu
 ```bash
 git ls-files '*.sh' | xargs shellcheck
 git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
-dotfiles validate-schemas
+bash scripts/validate-schemas.sh
 ```
 
 CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh) and `bash tests/android.sh` (scripts/android.sh against a fake adb), which CI runs too; validate other script changes with `--drier` runs.
@@ -121,7 +123,7 @@ is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname 
 
 Copies, not symlinks, on purpose: apps and the private layer write to deployed files, and a symlink would send those writes into this repo. The cost is that an edit made in `$HOME` is overwritten by the next sync, so `env.sh` records a checksum of each file it deploys (`~/.local/state/dotfiles/deployed.tsv`) and warns when it overwrites one that changed in place since (`note_deploy`/`finish_deploy` in `scripts/lib.sh`). The overwritten copy is in `~/.dotfiles-backup/`.
 
-**Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `dotfiles validate-schemas` after editing configs.
+**Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `bash scripts/validate-schemas.sh` after editing configs.
 
 **Package Manifests:** `Brewfile` (macOS/Linux) and `Wingetfile` (Windows) are the source of truth for installed software. Add packages there, never with ad-hoc `brew install`/`winget install`:
 
@@ -157,7 +159,7 @@ Don't mix: e.g., don't `git rebase` a branch in a stack.
 ### Modifying configs:
 
 1. Edit files in `dotfiles/` or `config/`
-2. Run `dotfiles env` to sync to home
+2. Run `dotfiles env` to sync to home. It deploys the main checkout, so changes made in a worktree have to reach main first. Don't run `bash run.sh env` from a worktree: it deploys unmerged files and points `~/bin/dotfiles` at that worktree.
 3. Reload shell: `exec zsh`
 
 **Adding new setup script:**
