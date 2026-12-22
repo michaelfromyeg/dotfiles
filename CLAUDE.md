@@ -159,7 +159,7 @@ Don't mix: e.g., don't `git rebase` a branch in a stack.
 ### Modifying configs:
 
 1. Edit files in `dotfiles/` or `config/`
-2. Run `dotfiles env` to sync to home. It deploys the main checkout, so changes made in a worktree have to reach main first. Don't run `bash run.sh env` from a worktree: it deploys unmerged files and points `~/bin/dotfiles` at that worktree.
+2. Run `dotfiles env` to sync to home. It deploys the main checkout, so changes made in a worktree have to be merged and pulled into `~/code/dotfiles` first. Don't run `bash run.sh env` from a worktree: it deploys unmerged files and points `~/bin/dotfiles` at that worktree.
 3. Reload shell: `exec zsh`
 
 **Adding new setup script:**
