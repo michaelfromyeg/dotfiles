@@ -14,6 +14,7 @@
 - When you hit a blocker or unexpected behavior, fix the root cause rather than working around it (swallowing errors, hardcoding past a broken dependency, skipping a failing test). If the real fix is risky, out of scope, or a judgment call, tell me what you found, what you tried and what you'd do next, and make sure it's tracked.
 - I run many sessions at once, so assume I've lost the context of yours. When you need a decision from me, give me enough to answer without scrolling up: the problem in a sentence or two of plain language, the options with their tradeoffs, and your recommendation. Don't refer to earlier findings by number or by names you made up.
 - When reporting on PRs, lead with the full URL of each one, whether it's ready, and what you need from me (or "nothing"). Put details after that.
+- When I ask for a prompt for another session or agent, or what to tell my next session, use the `handoff` skill.
 
 ## My Quirks
 
@@ -37,7 +38,7 @@
   - Never blind-truncate test or build output.
 - My shell varies by machine: zsh on macOS, bash on Linux and WSL, and over ssh it's whatever the remote host runs. Write commands that work in both bash and zsh: quote variables, URLs and glob patterns, and put argument lists in arrays (`args=(-a -b); cmd "${args[@]}"`) instead of relying on word splitting. Run real bash scripts with `bash`.
 - When you capture `gh` output to parse or reuse, add `2>/dev/null`: `gh` prints agent hints on stderr, and some tools (Claude Code's REPL, for one) merge stderr into stdout by themselves. The exit code still tells you whether it failed.
-- In a worktree session, run git as plain, separate commands. Claude Code refuses git commands it can't check, such as ones inside `bash -c`, after a `PATH=` prefix, or in a long chain.
+- In a worktree session, run git as plain, separate commands. Claude Code refuses git commands it can't check, such as ones inside `bash -c`, after a `PATH=` prefix, or in a long chain. For the same reason, change files with your edit tools, not heredocs, `sed -i` or inline scripts, and don't reach into the original checkout with `git -C`.
 - Sessions start with an "Environment" block (machine, shell behavior, whether I'm at this machine or watching through Rex). If yours didn't, run `agent-env` before your first command.
 
 ## Testing
