@@ -13,7 +13,7 @@ The goal is to move checks from agent judgment into deterministic tools, from ch
 - Model-based testing for stateful components (caches, queues, state machines): generate random operation sequences, run them against the real thing and a trivial in-memory model, compare. Hypothesis `RuleBasedStateMachine`, fast-check `commands`, proptest-state-machine.
 - Differential tests during rewrites, migrations and optimizations: run old and new implementations on the same inputs (recorded production traffic, or generated) and diff the outputs.
 - Contract tests between services owned by different teams: consumer-driven contracts (Pact) or schema breaking-change checks ([services.md](services.md) API contracts). Within one repo, a shared generated client usually makes Pact unnecessary.
-- Mutation testing on business-critical modules: checks the tests would catch a real bug. Stryker (TS/JVM/.NET), mutmut or cosmic-ray (Python), cargo-mutants (Rust), gremlins (Go), PIT (JVM). Too slow for every PR across the whole repo; run diff-scoped on PRs or nightly. The test-quality skill does diff-scoped runs.
+- Mutation testing on business-critical modules: checks the tests would catch a real bug. Stryker (TS/JVM/.NET), mutmut or cosmic-ray (Python), cargo-mutants (Rust), gremlins (Go), PIT (JVM). Too slow for every PR across the whole repo; run diff-scoped on PRs or nightly. The test-quality skill, if installed, does diff-scoped runs.
 
 ## Runtime verification
 
