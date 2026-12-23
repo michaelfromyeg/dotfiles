@@ -60,7 +60,7 @@ EOF
   domain="gui/$(id -u)"
   if [[ "$(cat "$plist" 2>/dev/null)" == "$desired" ]] &&
     launchctl print "$domain/$label" &>/dev/null; then
-    log "launchd job already installed ($plist)"
+    detail "launchd job already installed ($plist)"
     return 0
   fi
 
@@ -108,7 +108,7 @@ EOF
   if [[ "$(cat "$service" 2>/dev/null)" == "$desired_service" ]] &&
     [[ "$(cat "$timer" 2>/dev/null)" == "$desired_timer" ]] &&
     systemctl --user is-enabled dotfiles-update.timer &>/dev/null; then
-    log "systemd timer already installed ($timer)"
+    detail "systemd timer already installed ($timer)"
     return 0
   fi
 

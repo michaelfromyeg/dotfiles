@@ -77,9 +77,12 @@ jobs:
       - name: drift detection tests
         run: bash tests/drift.sh
 
+      - name: deploy and output tests
+        run: bash tests/deploy.sh
+
       - name: Android manifest tests
         run: bash tests/android.sh
 
       - name: harness runs a script
-        # test.sh logs as [test]: proves the script itself ran, not just the harness
-        run: bash run.sh test --drier | grep -q '^\[test\]'
+        # test.sh ends with its result: proves the script itself ran, not just the harness
+        run: bash run.sh test --drier | grep -qE 'check(\(s\) failed|s passed)'

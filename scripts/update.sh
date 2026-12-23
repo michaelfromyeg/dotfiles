@@ -22,7 +22,8 @@ if command -v brew &>/dev/null; then
   if is_dry; then
     log "would run: brew update && brew upgrade"
   else
-    HOMEBREW_NO_AUTO_UPDATE=1 brew update && yes | brew upgrade
+    HOMEBREW_NO_AUTO_UPDATE=1 brew update "${brew_quiet[@]}" &&
+      brew upgrade --yes "${brew_quiet[@]}"
   fi
 fi
 

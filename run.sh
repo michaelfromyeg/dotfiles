@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 
 # This is the generic harness for running each of my setup scripts.
-# Usage: ./run.sh [filter] [--dry|--drier] [-- script-args...]
-#   --dry:   harness dry run (list what would run, run nothing)
-#   --drier: script-level dry run (scripts run but log instead of executing)
-#   --:      everything after is passed through to the scripts
+# Usage: ./run.sh [filter] [--dry|--drier] [--verbose] [-- script-args...]
+#   --dry:         harness dry run (list what would run, run nothing)
+#   --drier:       script-level dry run (scripts run but log instead of executing)
+#   -v, --verbose: also print what was already up to date, and routine commands
+#   --:            everything after is passed through to the scripts
 
 # The directory of this script, also when run through the ~/bin/dotfiles symlink
 script_dir=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
 filter=""
 dry="0"
+verbose="0"
 args=()
 
 while [[ $# -gt 0 ]]; do
@@ -20,6 +22,8 @@ while [[ $# -gt 0 ]]; do
   # Make the scripts this script runs dry
   elif [[ $1 == "--drier" ]]; then
     dry="2"
+  elif [[ $1 == "--verbose" || $1 == "-v" ]]; then
+    verbose="1"
   elif [[ $1 == "--" ]]; then
     # Everything after this we pass through as arguments to the scripts
     shift
@@ -33,36 +37,23 @@ done
 
 export script_dir="$script_dir"
 export dry="$dry"
+export verbose="$verbose"
 
-# For is_windows and is_dry.
+# For is_windows, is_dry and the output helpers.
 # shellcheck source=scripts/lib.sh
 source "$script_dir/scripts/lib.sh"
 
-# Colors
-BOLD='\033[1m'
-DIM='\033[2m'
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-YELLOW='\033[0;33m'
-NC='\033[0m'
-
 header() {
-  echo ""
-  if [[ -n "$filter" ]]; then
-    echo -e "${BOLD}${CYAN}dotfiles${NC} ${DIM}>${NC} ${BOLD}$filter${NC}"
-  else
-    echo -e "${BOLD}${CYAN}dotfiles${NC} ${DIM}> all${NC}"
-  fi
+  local note=""
   if is_dry; then
-    echo -e "  ${YELLOW}(dry run)${NC}"
+    note=" ${yellow}(dry run)${reset}"
   fi
-  echo ""
+  echo "${bold}${cyan}dotfiles${reset} ${dim}>${reset} ${bold}${filter:-all}${reset}$note"
 }
 
 execute() {
-  echo -e "${DIM}[dotfiles]${NC} ${GREEN}Running${NC} $*"
-
   if [[ $dry == "1" ]]; then
+    log "scripts/$(basename "$path")"
     return
   fi
 
@@ -93,16 +84,25 @@ if [[ -n "$filter" ]]; then
   done
 fi
 
+selected=()
 for script in $scripts; do
-  if [[ -n "$filter" ]] && ! echo "$script" | grep -q -- "$filter"; then
-    continue
-  fi
-
-  # Scripts run in the caller's directory: some (stats, repo) act on it.
-  path="$script_dir/scripts/${script#./}"
-  if is_windows; then
-    execute powershell.exe -ExecutionPolicy Bypass -File "$path"
-  else
-    execute "$path"
+  if [[ -z "$filter" ]] || echo "$script" | grep -q -- "$filter"; then
+    selected+=("${script#./}")
   fi
 done
+
+status=0
+for script in ${selected[@]+"${selected[@]}"}; do
+  # Scripts run in the caller's directory: some (stats, repo) act on it.
+  path="$script_dir/scripts/$script"
+  # The header already names a script that runs alone.
+  if [[ ${#selected[@]} -gt 1 && $dry != "1" ]]; then
+    echo "${bold}${script%.*}${reset}"
+  fi
+  if is_windows; then
+    execute powershell.exe -ExecutionPolicy Bypass -File "$path" || status=$?
+  else
+    execute "$path" || status=$?
+  fi
+done
+exit "$status"

@@ -35,6 +35,7 @@ dotfiles <script>            # run one script (exact name, e.g. `dotfiles env`)
 dotfiles                     # run everything
 dotfiles <script> --dry      # show what would run, run nothing
 dotfiles <script> --drier    # scripts run, but log instead of executing
+dotfiles <script> --verbose  # also show what was already up to date
 dotfiles <script> -- <args>  # pass args through to the script
 ```
 

@@ -26,7 +26,7 @@ fi
 failures=0
 
 fail() {
-  log "FAIL: $*"
+  warn "$*"
   failures=$((failures + 1))
 }
 
@@ -75,7 +75,7 @@ while IFS= read -r file; do
 done < <(git ls-files '*.json' '*.jsonc' '*.yml' '*.yaml' '*.toml')
 
 if [[ $failures -gt 0 ]]; then
-  log "$failures file(s) failed"
+  warn "$failures file(s) failed"
   exit 1
 fi
 

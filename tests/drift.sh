@@ -23,7 +23,7 @@ sync() {
 }
 
 expect_warning() {
-  if [[ $2 != *"Warning: these were edited in place"*"$work/home/.vimrc"* ]]; then
+  if [[ $2 != *"Edited in place since the last sync"*"$work/home/.vimrc"* ]]; then
     echo "FAIL: $1: expected a drift warning for .vimrc, got: ${2:-<nothing>}"
     failures=$((failures + 1))
   fi

@@ -6,6 +6,9 @@ the MCP server template from claude/desktop-mcp-servers.json (placeholders
 resolved from beeminder-utils/.env) into "mcpServers". Other keys the app
 writes are left alone.
 
+Prints the keys that changed, comma-separated, or nothing when the config is
+already right. Only the names: MCP servers hold secrets.
+
 Not every setting can be managed here: the Code font lives in the app's
 browser storage, not this file.
 
@@ -77,26 +80,22 @@ def get_beeminder_utils_path() -> str:
     return f"C:\\Users\\{win_user}\\code\\beeminder-utils"
 
 
-def resolve_mcp_servers() -> tuple[dict, str] | None:
-    """Return the MCP servers with placeholders filled, plus the secret to redact."""
+def resolve_mcp_servers() -> dict:
+    """Return the MCP servers with placeholders filled; none without beeminder-utils."""
     if not BEEMINDER_ENV.is_file():
-        print(
-            "[env] beeminder-utils not found at ~/code/beeminder-utils, skipping MCP sync"
-        )
-        return None
+        return {}
 
     env = read_env(BEEMINDER_ENV)
     repo_path = get_beeminder_utils_path()
     sep = "\\" if "\\" in repo_path else "/"
     mcp_server_path = repo_path + sep + "mcp_server.py"
-    token = env.get("BEEMINDER_AUTH_TOKEN", "")
 
     def replace_placeholders(obj):
         if isinstance(obj, str):
             return (
                 obj.replace("__BEEMINDER_MCP_SERVER__", mcp_server_path)
                 .replace("__BEEMINDER_USERNAME__", env.get("BEEMINDER_USERNAME", ""))
-                .replace("__BEEMINDER_AUTH_TOKEN__", token)
+                .replace("__BEEMINDER_AUTH_TOKEN__", env.get("BEEMINDER_AUTH_TOKEN", ""))
             )
         if isinstance(obj, dict):
             return {k: replace_placeholders(v) for k, v in obj.items()}
@@ -106,7 +105,7 @@ def resolve_mcp_servers() -> tuple[dict, str] | None:
 
     servers = json.loads(TEMPLATE.read_text())
     servers.pop("$schema", None)  # the template's schema reference, not a server
-    return replace_placeholders(servers), token
+    return replace_placeholders(servers)
 
 
 def main():
@@ -115,30 +114,30 @@ def main():
     config_path = get_claude_desktop_config_path()
     if config_path is None or not config_path.is_file():
         # The app creates this file on first launch; rerun env after that.
-        print("[env] Claude Desktop config not found, skipping Claude Desktop sync")
         return
 
-    print("[env] Syncing Claude Desktop preferences and MCP servers...")
     config = json.loads(config_path.read_text())
-    config.setdefault("preferences", {}).update(json.loads(PREFERENCES.read_text()))
+    wanted = {
+        "preferences": json.loads(PREFERENCES.read_text()),
+        "mcpServers": resolve_mcp_servers(),
+    }
 
-    token = ""
-    resolved = resolve_mcp_servers()
-    if resolved is not None:
-        servers, token = resolved
-        config.setdefault("mcpServers", {}).update(servers)
+    changed = []
+    for section, values in wanted.items():
+        current = config.get(section) or {}
+        changed += [
+            f"{section}.{key}"
+            for key, value in values.items()
+            if key not in current or current[key] != value
+        ]
+        if values:
+            config[section] = current | values
 
-    if dry_run:
-        # Redact resolved secrets: dry-run output lands in terminals and logs
-        rendered = json.dumps(
-            {k: config.get(k) for k in ("preferences", "mcpServers")}, indent=2
-        )
-        if token:
-            rendered = rendered.replace(token, "<redacted>")
-        print("[env] [DRY_RUN] Would write:", rendered)
-    else:
+    if not changed:
+        return
+    if not dry_run:
         config_path.write_text(json.dumps(config, indent=2) + "\n")
-        print("[env] Claude Desktop config updated")
+    print(", ".join(changed))
 
 
 if __name__ == "__main__":

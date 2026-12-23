@@ -24,7 +24,7 @@ if command -v mise >/dev/null 2>&1 && { ! is_dry || mise where "$weft_tool" >/de
 elif ! command -v mise >/dev/null 2>&1 && command -v weft >/dev/null 2>&1; then
   weft=(weft)
 else
-  log "WARNING: weft isn't installed (it comes from mise); skipping agent config. Run \`dotfiles languages\`, then \`dotfiles agents\`."
+  warn "Weft isn't installed (it comes from mise); skipping agent config. Run \`dotfiles languages\`, then \`dotfiles agents\`."
   exit 0
 fi
 
@@ -41,7 +41,7 @@ if ! is_dry && jq -e --arg cmd "$old_hook" 'any(.hooks.SessionStart[]?.hooks[]?;
     mv "$tmp" "$codex_hooks"
   else
     rm -f "$tmp"
-    log "WARNING: couldn't rewrite $codex_hooks; the old agent-env hook is still there"
+    warn "Couldn't rewrite $codex_hooks; the old agent-env hook is still there"
   fi
 fi
 
@@ -49,13 +49,31 @@ dry_args=()
 if is_dry; then
   dry_args+=(--dry-run)
 fi
-"${weft[@]}" apply "$repo_root" "${dry_args[@]}" || exit $?
+
+# apply_weft DIR: weft repeats its warnings and its list of settings an agent
+# doesn't support on every apply. Show each warning once, and the rest only with
+# --verbose or on failure. Homelab URLs hold tokens, so hide those too.
+weft_warnings=""
+apply_weft() {
+  local output status
+  output=$("${weft[@]}" apply "$1" ${dry_args[@]+"${dry_args[@]}"} 2>&1)
+  status=$?
+  output=$(sed -E 's#/t/[^/[:space:]"]+/mcp#/t/<token>/mcp#g' <<<"$output")
+  if [[ $status == 0 ]] && ! is_verbose; then
+    output=$(grep -vE '^  skip |: (made|would make) 0 change' <<<"$output" | grep -vxF "$weft_warnings")
+    weft_warnings+=$(grep '^!' <<<"$output")$'\n'
+  fi
+  [[ -z $output ]] || sed -E 's/^([^ ])/  \1/' <<<"$output"
+  return "$status"
+}
+
+apply_weft "$repo_root" || exit $?
 
 # An optional second repo can add its own weft.yaml.
 if [[ -f $private_root/weft.yaml ]]; then
-  "${weft[@]}" apply "$private_root" "${dry_args[@]}" || exit $?
+  apply_weft "$private_root" || exit $?
 else
-  log "No $private_root; skipping private skills"
+  detail "No $private_root; skipping private skills"
 fi
 
 # One-time migration: Claude Code used to hide the private skills through
@@ -72,7 +90,7 @@ if ! is_dry && jq -e '.skillOverrides // {} | any(.[]; . == "off")' "$claude_set
   if jq '.skillOverrides |= with_entries(select(.value != "off" or (.key | IN($ARGS.positional[]) | not))) | if .skillOverrides == {} then del(.skillOverrides) else . end' "$claude_settings" --args "${private_skills[@]}" >"$tmp"; then
     cat "$tmp" >"$claude_settings"
   else
-    log "WARNING: couldn't remove the old skillOverrides from $claude_settings"
+    warn "Couldn't remove the old skillOverrides from $claude_settings"
   fi
   rm -f "$tmp"
 fi
@@ -89,11 +107,11 @@ if is_dry; then
   trap 'rm -rf "$homelab_out"' EXIT
 fi
 if ! command -v jq >/dev/null 2>&1; then
-  log "jq not found; skipping the homelab MCP servers"
+  warn "jq not found; skipping the homelab MCP servers"
   exit 0
 fi
 if [[ ! -f $secrets_file ]]; then
-  log "No $secrets_file; skipping the homelab MCP servers"
+  detail "No $secrets_file; skipping the homelab MCP servers"
   exit 0
 fi
 vars='{}'
@@ -132,5 +150,4 @@ if [[ $kept -eq 0 ]]; then
   log "No homelab MCP server has all its values; nothing to apply"
   exit 0
 fi
-"${weft[@]}" apply "$homelab_out" "${dry_args[@]}" | sed -E 's#/t/[^/[:space:]"]+/mcp#/t/<token>/mcp#g'
-exit "${PIPESTATUS[0]}"
+apply_weft "$homelab_out"

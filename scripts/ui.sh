@@ -142,7 +142,7 @@ install_gh_extensions() {
 
   for extension in "${extensions[@]}"; do
     if gh extension list 2>/dev/null | grep -q "$extension"; then
-      log "$extension already installed"
+      detail "$extension already installed"
     elif gh auth status &>/dev/null; then
       log "Installing $extension..."
       run_cmd gh extension install "$extension"
@@ -179,7 +179,7 @@ fi
 failed=()
 
 log "Updating Homebrew..."
-HOMEBREW_NO_AUTO_UPDATE=1 brew update
+HOMEBREW_NO_AUTO_UPDATE=1 brew update "${brew_quiet[@]}"
 
 # oh-my-posh moved from its own tap to homebrew-core. brew bundle counts the
 # tap's build as installed, and the untrusted tap stops it from upgrading, so
@@ -191,7 +191,7 @@ if brew tap | grep -qx "jandedobbeleer/oh-my-posh"; then
 fi
 
 log "Installing from Brewfile..."
-brew bundle --file="$repo_root/Brewfile" || failed+=("brew bundle")
+brew bundle "${brew_quiet[@]}" --file="$repo_root/Brewfile" || failed+=("brew bundle")
 
 # The Brewfile is the source of truth: uninstall anything it doesn't list, so
 # deleting a line removes the package on every machine. List it first so a
@@ -217,10 +217,10 @@ fi
 trim_startup
 
 log "Cleaning up..."
-brew cleanup
+run_quietly brew cleanup
 
 if ((${#failed[@]})); then
-  log "Failed: ${failed[*]} (see the errors above)"
+  warn "Failed: ${failed[*]} (see the errors above)"
   exit 1
 fi
 

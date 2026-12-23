@@ -10,7 +10,7 @@ source "$(dirname "$0")/lib.sh"
 failures=0
 
 fail() {
-  log "FAIL: $*"
+  warn "$*"
   failures=$((failures + 1))
 }
 
@@ -107,7 +107,7 @@ if is_macos; then
 fi
 
 if [[ $failures -gt 0 ]]; then
-  log "$failures check(s) failed"
+  warn "$failures check(s) failed"
   exit 1
 fi
 
