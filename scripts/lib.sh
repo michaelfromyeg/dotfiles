@@ -278,7 +278,8 @@ note_change() {
 
 # write_file DEST: make stdin the content of DEST, keeping its mode. For files an
 # app also writes to, so later changes there aren't drift. Refuses empty input,
-# which means the command that made it failed. Feed it with < <(...), not a pipe:
+# which means the command that made it failed. It leaves DEST alone and warns when
+# something goes wrong, so callers can carry on. Feed it with < <(...), not a pipe:
 # a pipe would run it in a subshell and lose the count.
 write_file() {
   local dest=$1 new status=0

@@ -40,7 +40,7 @@ if ! grep -qs "Include config.local" "$HOME/.ssh/config"; then
   write_file "$HOME/.ssh/config" < <(
     printf 'Include config.local\n\n'
     cat "$HOME/.ssh/config" 2>/dev/null
-  ) || exit 1
+  )
   run_quietly chmod 600 "$HOME/.ssh/config"
 fi
 
@@ -72,7 +72,7 @@ SYNCED_FILES+=("claude/settings.json")
 if [ -f "$claude_settings" ]; then
   merged_settings=$(jq -s '.[0] * .[1]' "$claude_settings" "$repo_root/claude/settings.json")
   if [ "$merged_settings" != "$(jq . "$claude_settings")" ]; then
-    write_file "$claude_settings" <<<"$merged_settings" || exit 1
+    write_file "$claude_settings" <<<"$merged_settings"
   fi
 else
   deploy_file "$repo_root/claude/settings.json" "$claude_settings"
@@ -121,7 +121,7 @@ if ! grep -q '^\[tui\.keymap\.composer\]' "$codex_config" 2>/dev/null; then
   write_file "$codex_config" < <(
     cat "$codex_config" 2>/dev/null
     printf '\n[tui.keymap.composer]\nundo = ["ctrl-shift-z", "alt-z", "super-z", "f7"]\n'
-  ) || exit 1
+  )
 elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
   warn "$codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
@@ -137,7 +137,7 @@ if ! grep -q '^vim_mode_default *=' "$codex_config" 2>/dev/null; then
       cat "$codex_config" 2>/dev/null
       printf '\n[tui]\nvim_mode_default = true\n'
     fi
-  ) || exit 1
+  )
 fi
 
 # Agents write bash, so run their commands in Homebrew's bash 5 (macOS ships
@@ -151,7 +151,7 @@ if [[ -x $agent_bash ]]; then
   if [[ $(jq -r '.shellPath // empty' "$pi_settings" 2>/dev/null) != "$agent_bash" ]]; then
     write_file "$pi_settings" < <(
       { cat "$pi_settings" 2>/dev/null || echo '{}'; } | jq --arg shell "$agent_bash" '.shellPath = $shell'
-    ) || exit 1
+    )
   fi
 
   omp_config="$HOME/.omp/agent/config.yml"
@@ -159,7 +159,7 @@ if [[ -x $agent_bash ]]; then
     write_file "$omp_config" < <(
       cat "$omp_config" 2>/dev/null
       printf 'shellPath: %s\n' "$agent_bash"
-    ) || exit 1
+    )
   elif ! grep -qx "shellPath: $agent_bash" "$omp_config"; then
     warn "$omp_config sets a different shellPath; set it to $agent_bash by hand"
   fi
@@ -195,7 +195,7 @@ if is_wsl; then
       write_file "$win_ssh/config" < <(
         printf 'Include config.d/*\n\n'
         cat "$win_ssh/config" 2>/dev/null
-      ) || exit 1
+      )
     fi
   fi
 fi
