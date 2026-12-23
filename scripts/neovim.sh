@@ -27,11 +27,18 @@ else
   run_quietly git clone -b nightly https://github.com/neovim/neovim.git "$src" || exit 1
 fi
 
+# The bundled libghostty-vt is built with Zig, from config/mise/config.toml.
+export MISE_GLOBAL_CONFIG_FILE="$repo_root/config/mise/config.toml"
+with_zig=(mise exec zig --)
+# Its build reads its version from a git tag. Stop git from walking up to
+# Neovim's checkout, where it would find the tag "nightly" and give up.
+export GIT_CEILING_DIRECTORIES="$src/.deps/build/src"
+
 # Install under ~/.local (already on PATH via .shellrc) so no sudo is needed.
 # A cached CMake prefix from an earlier build would win, so start clean.
 log "Building (takes a few minutes)..."
 run_quietly make -C "$src" distclean || exit 1
-run_quietly make -C "$src" CMAKE_BUILD_TYPE=RelWithDebInfo CMAKE_INSTALL_PREFIX="$HOME/.local" || exit 1
-run_quietly make -C "$src" install || exit 1
+run_quietly "${with_zig[@]}" make -C "$src" CMAKE_BUILD_TYPE=RelWithDebInfo CMAKE_INSTALL_PREFIX="$HOME/.local" || exit 1
+run_quietly "${with_zig[@]}" make -C "$src" install || exit 1
 
 is_dry || log "Installed $("$HOME/.local/bin/nvim" --version | head -1)"

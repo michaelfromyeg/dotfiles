@@ -39,10 +39,10 @@ run_quietly cargo install --locked cargo-edit cargo-watch cccc-cli || true
 check_cmd rustc || true
 check_cmd cargo || true
 
-# mise: Node, pnpm, Go, Erlang, Elixir and Ruby. Versions live in config/mise/config.toml
+# mise: Node, pnpm, Go, Erlang, Elixir, Ruby and Zig. Versions live in config/mise/config.toml
 # (synced to ~/.config/mise by `dotfiles env`); point mise at the repo copy so
 # this works even before env has run.
-log "Installing Node, pnpm, Go, Erlang, Elixir and Ruby via mise (slow when Erlang has to compile)..."
+log "Installing Node, pnpm, Go, Erlang, Elixir, Ruby and Zig via mise (slow when Erlang has to compile)..."
 if ! command -v mise &>/dev/null; then
   if command -v brew &>/dev/null; then
     run_quietly brew install mise
@@ -74,6 +74,7 @@ check_cmd elixir || true
 check_cmd mix || true
 check_cmd ruby || true
 check_cmd gem || true
+check_cmd zig || true
 
 run_quietly go install golang.org/x/tools/gopls@latest
 check_cmd gopls || true
