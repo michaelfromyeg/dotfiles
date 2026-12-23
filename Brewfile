@@ -32,6 +32,7 @@ brew "d2"              # diagram scripting language
 brew "agent-browser"
 # pi coding agent CLI (pi.dev); a formula, unlike the agent casks below
 brew "pi-coding-agent"
+brew "opencode"
 brew "michaelfromorg/tiled/til"
 brew "vim"
 brew "make"
@@ -139,6 +140,8 @@ if OS.mac?
   cask "claude-code@latest" # latest channel; conflicts with the stable "claude-code" cask
   cask "codex"
   cask "antigravity-cli"
+  cask "copilot-cli"
+  cask "cursor-cli"      # `cursor-agent`
   cask "devin-desktop"
   cask "android-platform-tools" # adb, for `dotfiles android`
   cask "docker-desktop" unless installed_outside_brew?("docker-desktop", "Docker.app")
