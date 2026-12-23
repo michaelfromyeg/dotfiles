@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# PreToolUse hook for coding agents: blocks hand-written GitHub API calls for
+# pull request feedback and names the gh pr-feedback command that replaces them.
+# agents/AGENTS.md says to use it, but agents (subagents above all) forget.
+# Reads the hook's JSON on stdin; exit 2 blocks the call and shows the agent
+# stderr. Does nothing on machines without the extension.
+#
+# It only blocks what gh pr-feedback replaces: reading threads and reviews,
+# replying and resolving. Starting a review, reopening a thread, and queries
+# that count threads or search across pull requests all go through.
+
+[[ -d "${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-pr-feedback" ]] || exit 0
+
+input=$(cat)
+# This runs before every shell command, and most of them don't need jq.
+[[ $input == *gh*api* ]] || exit 0
+
+jq -e '
+  (.tool_input.command // "" | if type == "array" then join(" ") else . end) as $command
+  | def has($pattern): $command | test($pattern);
+
+  # gh api where a command can start, so not inside a quoted string.
+  has("(?:^|[\\n;&|({`]|\\b(?:do|then|else|if|while|until|time)\\s)\\s*(?:\\w+=\\S*\\s+)*(?:timeout\\s+\\S+\\s+)?gh\\s+api\\b")
+  and (has("pr-feedback-guard: skip") | not)
+  and (
+    (has("\\breviewThreads\\b[^\\x27]*\\bcomments\\s*[({]") and (has("\\bsearch\\s*\\(") | not))
+    or has("\\b(?:resolveReviewThread|addPullRequestReviewThreadReply)\\b")
+    or has("\\bpulls/[^/\\s]+/comments/[^/\\s]+/replies\\b")
+    or (has("\\bpulls/[^/\\s]+/(?:comments|reviews)(?:[\"\\x27\\s?]|$)")
+      and (has("\\s(?:-X|--method|-f|-F|--field|--raw-field|--input)\\b") | not))
+  )
+' <<<"$input" >/dev/null 2>&1 || exit 0
+
+cat >&2 <<'EOF'
+Use gh pr-feedback instead of a hand-written API call. It reads every page and is safe to rerun.
+- Read: gh pr-feedback list <pr>... [--json] [--since 10m] shows unresolved threads with their replies, reviews, comments, checks and merge state. Use it in watch loops too.
+  With --json: .[].threads[] | {id, path, line, isResolved, comments: [.comments[] | {author: .author.login, body}]}
+- Reply, react or resolve: gh pr-feedback respond reads [{"thread": "PRRT_...", "react": "+1", "body": "...", "resolve": true}] on stdin.
+If it can't do what you need, add this comment to the command: # pr-feedback-guard: skip, <reason>
+EOF
+exit 2

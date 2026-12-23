@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/hooks-json.schema.json",
+  "description": "Blocks hand-written GitHub API calls for pull request feedback and points to gh pr-feedback (bin/pr-feedback-guard). Does nothing on machines without the extension.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/bin/pr-feedback-guard\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

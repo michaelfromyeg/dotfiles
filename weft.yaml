@@ -26,5 +26,7 @@ components:
   - hook: agents/hooks/agent-env.json
   - hook: agents/hooks/worktree-approval.json
     targets: [claude]
+  - hook: agents/hooks/pr-feedback-guard.json
+    targets: [claude, codex]
 
   - settings: agents/settings.yaml

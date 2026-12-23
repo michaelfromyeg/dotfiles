@@ -83,6 +83,9 @@ jobs:
       - name: Android manifest tests
         run: bash tests/android.sh
 
+      - name: pr-feedback hook tests
+        run: bash tests/pr-feedback-guard.sh
+
       # Installs nothing, but proves the scripts get through a dry run.
       - name: installers dry run
         run: |
