@@ -83,6 +83,12 @@ jobs:
       - name: Android manifest tests
         run: bash tests/android.sh
 
+      # Installs nothing, but proves the scripts get through a dry run.
+      - name: installers dry run
+        run: |
+          bash run.sh languages --drier
+          bash run.sh neovim --drier
+
       - name: harness runs a script
         # test.sh ends with its result: proves the script itself ran, not just the harness
         run: bash run.sh test --drier | grep -qE 'check(\(s\) failed|s passed)'

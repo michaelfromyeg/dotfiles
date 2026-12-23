@@ -80,10 +80,16 @@ run_quietly() {
     return
   fi
   is_dry && return 0
-  local output status
+  local output status output_log
   output=$("$@" 2>&1 </dev/null) && return 0
   status=$?
   warn "Failed (exit $status): $*"
+  if [[ $(wc -l <<<"$output") -gt 20 ]]; then
+    output_log=$(mktemp "${TMPDIR:-/tmp}/dotfiles-output.XXXXXX")
+    printf '%s\n' "$output" >"$output_log"
+    output=$(tail -n 20 <<<"$output")
+    warn "Last 20 lines (all of it is in $output_log):"
+  fi
   [[ -z $output ]] || printf '%s\n' "$output" | sed 's/^/    /'
   return "$status"
 }
