@@ -36,21 +36,12 @@ for host_file in "$repo_root"/dotfiles/.ssh/config.d/*; do
   copy_file "$host_file" "$HOME/.ssh/config.d"
   run_quietly chmod 600 "$HOME/.ssh/config.d/$(basename "$host_file")"
 done
-if [ -f "$HOME/.ssh/config" ]; then
-  if ! grep -q "Include config.local" "$HOME/.ssh/config"; then
-    backup "$HOME/.ssh/config" || exit 1
-    log "Adding Include config.local to ~/.ssh/config"
-    if ! is_dry; then
-      sed -i.bak '1s/^/Include config.local\n\n/' "$HOME/.ssh/config"
-      rm -f "$HOME/.ssh/config.bak"
-    fi
-  fi
-else
-  log "Creating ~/.ssh/config with Include"
-  if ! is_dry; then
-    echo "Include config.local" >"$HOME/.ssh/config"
-    chmod 600 "$HOME/.ssh/config"
-  fi
+if ! grep -qs "Include config.local" "$HOME/.ssh/config"; then
+  write_file "$HOME/.ssh/config" < <(
+    printf 'Include config.local\n\n'
+    cat "$HOME/.ssh/config" 2>/dev/null
+  ) || exit 1
+  run_quietly chmod 600 "$HOME/.ssh/config"
 fi
 
 # setup vim and neovim
@@ -81,11 +72,7 @@ SYNCED_FILES+=("claude/settings.json")
 if [ -f "$claude_settings" ]; then
   merged_settings=$(jq -s '.[0] * .[1]' "$claude_settings" "$repo_root/claude/settings.json")
   if [ "$merged_settings" != "$(jq . "$claude_settings")" ]; then
-    backup "$claude_settings" || exit 1
-    log "Merging claude/settings.json into $claude_settings"
-    if ! is_dry; then
-      printf '%s\n' "$merged_settings" >"$claude_settings"
-    fi
+    write_file "$claude_settings" <<<"$merged_settings" || exit 1
   fi
 else
   deploy_file "$repo_root/claude/settings.json" "$claude_settings"
@@ -125,18 +112,16 @@ fi
 # Codex's approvals, sandbox profile and effort come from weft
 # (agents/settings.yaml); only the keymap is set here.
 codex_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
-run_quietly mkdir -p "$(dirname "$codex_config")"
 
 # ctrl+shift+z is undo in Codex's composer, matching Rex (config/rex/init.lua).
 # Codex reserves ctrl+z for suspend. Its own defaults (alt+z, cmd+z, F7) are
 # kept, since setting the action replaces them. Codex writes its own state to
 # config.toml, so add the table only when it's missing.
 if ! grep -q '^\[tui\.keymap\.composer\]' "$codex_config" 2>/dev/null; then
-  backup "$codex_config" || exit 1
-  log "Adding ctrl+shift+z undo to $codex_config"
-  if ! is_dry; then
-    printf '\n[tui.keymap.composer]\nundo = ["ctrl-shift-z", "alt-z", "super-z", "f7"]\n' >>"$codex_config"
-  fi
+  write_file "$codex_config" < <(
+    cat "$codex_config" 2>/dev/null
+    printf '\n[tui.keymap.composer]\nundo = ["ctrl-shift-z", "alt-z", "super-z", "f7"]\n'
+  ) || exit 1
 elif ! grep -q 'ctrl-shift-z' "$codex_config"; then
   warn "$codex_config already has [tui.keymap.composer]; add \"ctrl-shift-z\" to its undo list by hand"
 fi
@@ -145,16 +130,14 @@ fi
 # belongs in [tui], which Codex shares with its own state, so insert it under
 # the existing header (a second [tui] table is invalid TOML).
 if ! grep -q '^vim_mode_default *=' "$codex_config" 2>/dev/null; then
-  backup "$codex_config" || exit 1
-  log "Turning on vim mode in $codex_config"
-  if ! is_dry; then
+  write_file "$codex_config" < <(
     if grep -q '^\[tui\]$' "$codex_config" 2>/dev/null; then
-      awk '{ print } /^\[tui\]$/ { print "vim_mode_default = true" }' "$codex_config" >"$codex_config.tmp" &&
-        mv "$codex_config.tmp" "$codex_config"
+      awk '{ print } /^\[tui\]$/ { print "vim_mode_default = true" }' "$codex_config"
     else
-      printf '\n[tui]\nvim_mode_default = true\n' >>"$codex_config"
+      cat "$codex_config" 2>/dev/null
+      printf '\n[tui]\nvim_mode_default = true\n'
     fi
-  fi
+  ) || exit 1
 fi
 
 # Agents write bash, so run their commands in Homebrew's bash 5 (macOS ships
@@ -166,23 +149,17 @@ agent_bash=/opt/homebrew/bin/bash
 if [[ -x $agent_bash ]]; then
   pi_settings="$HOME/.pi/agent/settings.json"
   if [[ $(jq -r '.shellPath // empty' "$pi_settings" 2>/dev/null) != "$agent_bash" ]]; then
-    backup "$pi_settings" || exit 1
-    log "Setting shellPath in $pi_settings"
-    if ! is_dry; then
-      mkdir -p "$(dirname "$pi_settings")"
-      pi_current=$(cat "$pi_settings" 2>/dev/null || echo '{}')
-      jq --arg shell "$agent_bash" '.shellPath = $shell' <<<"$pi_current" >"$pi_settings"
-    fi
+    write_file "$pi_settings" < <(
+      { cat "$pi_settings" 2>/dev/null || echo '{}'; } | jq --arg shell "$agent_bash" '.shellPath = $shell'
+    ) || exit 1
   fi
 
   omp_config="$HOME/.omp/agent/config.yml"
   if ! grep -q '^shellPath:' "$omp_config" 2>/dev/null; then
-    backup "$omp_config" || exit 1
-    log "Setting shellPath in $omp_config"
-    if ! is_dry; then
-      mkdir -p "$(dirname "$omp_config")"
-      printf 'shellPath: %s\n' "$agent_bash" >>"$omp_config"
-    fi
+    write_file "$omp_config" < <(
+      cat "$omp_config" 2>/dev/null
+      printf 'shellPath: %s\n' "$agent_bash"
+    ) || exit 1
   elif ! grep -qx "shellPath: $agent_bash" "$omp_config"; then
     warn "$omp_config sets a different shellPath; set it to $agent_bash by hand"
   fi
@@ -215,15 +192,10 @@ if is_wsl; then
       copy_file "$host_file" "$win_ssh/config.d"
     done
     if ! grep -qs "Include config.d/\*" "$win_ssh/config"; then
-      log "Adding Include config.d/* to Windows ssh config"
-      if ! is_dry; then
-        backup "$win_ssh/config" || exit 1
-        {
-          printf 'Include config.d/*\n\n'
-          cat "$win_ssh/config" 2>/dev/null
-        } >"$win_ssh/config.tmp"
-        mv "$win_ssh/config.tmp" "$win_ssh/config"
-      fi
+      write_file "$win_ssh/config" < <(
+        printf 'Include config.d/*\n\n'
+        cat "$win_ssh/config" 2>/dev/null
+      ) || exit 1
     fi
   fi
 fi

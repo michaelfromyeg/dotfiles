@@ -128,6 +128,31 @@ test_dry_run_reports_without_changing() {
   expect "dry run: content" "$(cat "$work/home/.vimrc")" "old"
 }
 
+test_write_file_replaces_content_and_keeps_the_mode() {
+  new_workdir
+  echo "old" >"$work/home/config.toml"
+  chmod 600 "$work/home/config.toml"
+
+  output=$(echo "new" | in_lib write_file "$work/home/config.toml")
+
+  expect "write_file: output" "$output" "  ~ ~/config.toml"
+  expect "write_file: content" "$(cat "$work/home/config.toml")" "new"
+  expect "write_file: backup" "$(cat "$work"/home/.dotfiles-backup/*/config.toml)" "old"
+  # shellcheck disable=SC2012 # ls is the portable way to read a mode
+  expect "write_file: mode" "$(ls -l "$work/home/config.toml" | cut -c1-10)" "-rw-------"
+}
+
+test_write_file_refuses_empty_input() {
+  new_workdir
+  echo "old" >"$work/home/config.toml"
+
+  in_lib write_file "$work/home/config.toml" </dev/null >/dev/null
+  status=$?
+
+  expect "empty input: status" "$status" "1"
+  expect "empty input: content" "$(cat "$work/home/config.toml")" "old"
+}
+
 test_run_quietly_hides_a_success() {
   new_workdir
 

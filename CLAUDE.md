@@ -108,6 +108,8 @@ warn "jq not found"        # something to act on
 detail "already installed" # routine: only shown with --verbose
 run_cmd some command       # shows the command, then runs it unless it's a dry run
 run_quietly some command   # same, but only shown with --verbose or if it fails
+deploy_file SRC DEST       # copy if different: backs up, reports, tracks drift (deploy_dir for a directory)
+write_file DEST < <(cmd)   # same for a file an app also writes to, from stdin, without tracking drift
 is_dry                     # true for --dry and --drier; ask this, not $dry
 is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname directly
 # $dry == "0" -> normal, "1" -> harness dry run, "2" -> script-level dry run
