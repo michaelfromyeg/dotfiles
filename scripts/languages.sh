@@ -29,7 +29,7 @@ if [ -f "$HOME/.cargo/env" ]; then
   source "$HOME/.cargo/env"
   run_quietly rustup update stable
 else
-  run_quietly sh -c "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
+  run_quietly bash -o pipefail -c "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"
   is_dry || source "$HOME/.cargo/env"
 fi
 run_quietly rustup default stable
@@ -48,7 +48,7 @@ if ! command -v mise &>/dev/null; then
     run_quietly brew install mise
   else
     # Installs to ~/.local/bin, which is on PATH above
-    run_quietly sh -c "curl -fsSL https://mise.run | sh"
+    run_quietly bash -o pipefail -c "curl -fsSL https://mise.run | sh"
   fi
 fi
 
@@ -81,7 +81,7 @@ check_cmd gopls || true
 # uv (Python)
 log "Installing uv for Python..."
 if ! command -v uv &>/dev/null; then
-  run_quietly sh -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
+  run_quietly bash -o pipefail -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
 else
   run_quietly uv self update || true
 fi
@@ -97,7 +97,7 @@ log "Installing Java, Kotlin, and Gradle via SDKMAN..."
 export SDKMAN_DIR="$HOME/.sdkman"
 
 if [ ! -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
-  run_quietly bash -c 'curl -s "https://get.sdkman.io?rcupdate=false" | bash' || true
+  run_quietly bash -o pipefail -c 'curl -s "https://get.sdkman.io?rcupdate=false" | bash' || true
 fi
 
 if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
