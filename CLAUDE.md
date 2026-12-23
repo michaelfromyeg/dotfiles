@@ -65,7 +65,7 @@ git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
 bash scripts/validate-schemas.sh
 ```
 
-CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh) and `bash tests/android.sh` (scripts/android.sh against a fake adb), which CI runs too; validate other script changes with `--drier` runs.
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh), `bash tests/android.sh` (scripts/android.sh against a fake adb) and `bash tests/pr-feedback-guard.sh` (the agent hook in bin/), which CI runs too; validate other script changes with `--drier` runs.
 
 ## Architecture
 
