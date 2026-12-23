@@ -266,6 +266,41 @@ is_deployed() {
   [[ ! -L $dest ]] && cmp -s "$src" "$dest" && [[ ! -x $src || -x $dest ]]
 }
 
+# note_change PATH: count and report a file that is about to be written.
+note_change() {
+  changed_files=$((changed_files + 1))
+  if [[ -e $1 || -L $1 ]]; then
+    print_line "$yellow" "~" "$1"
+  else
+    print_line "$green" "+" "$1"
+  fi
+}
+
+# write_file DEST: make stdin the content of DEST, keeping its mode. For files an
+# app also writes to, so later changes there aren't drift. Refuses empty input,
+# which means the command that made it failed. It leaves DEST alone and warns when
+# something goes wrong, so callers can carry on. Feed it with < <(...), not a pipe:
+# a pipe would run it in a subshell and lose the count.
+write_file() {
+  local dest=$1 new status=0
+  new=$(mktemp)
+  cat >"$new"
+  if [[ ! -s $new ]]; then
+    warn "Nothing to write to $dest; leaving it alone"
+    status=1
+  elif cmp -s "$new" "$dest"; then
+    unchanged_files=$((unchanged_files + 1))
+    detail "$dest"
+  else
+    note_change "$dest"
+    if ! is_dry; then
+      { backup "$dest" && mkdir -p "$(dirname "$dest")" && cat "$new" >"$dest"; } || status=1
+    fi
+  fi
+  rm -f "$new"
+  return "$status"
+}
+
 # deploy_file SRC DEST
 deploy_file() {
   local src=$1 dest=$2
@@ -276,12 +311,7 @@ deploy_file() {
     return 0
   fi
   note_deploy "$dest" "$src"
-  changed_files=$((changed_files + 1))
-  if [[ -e $dest || -L $dest ]]; then
-    print_line "$yellow" "~" "$dest"
-  else
-    print_line "$green" "+" "$dest"
-  fi
+  note_change "$dest"
   is_dry && return 0
   backup "$dest" || return 1
   rm -rf "$dest"

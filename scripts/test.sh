@@ -28,19 +28,25 @@ fi
 # (or the deployed copy was edited by hand).
 check_synced() {
   local src=$1 dest=$2
-  if ! cmp -s "$repo_root/$src" "$dest"; then
+  is_deployed "$repo_root/$src" "$dest" ||
     fail "$dest differs from $src (rerun: dotfiles env)"
-  fi
 }
 
-check_synced dotfiles/.shellrc "$HOME/.shellrc"
-check_synced dotfiles/.zshrc "$HOME/.zshrc"
-check_synced dotfiles/.gitconfig "$HOME/.gitconfig"
-check_synced agents/AGENTS.md "$HOME/.claude/CLAUDE.md"
-check_synced agents/AGENTS.md "$HOME/.codex/AGENTS.md"
-check_synced agents/AGENTS.md "$HOME/.pi/agent/AGENTS.md"
-check_synced agents/AGENTS.md "$HOME/.omp/agent/AGENTS.md"
-check_synced agents/AGENTS.md "$HOME/.gemini/GEMINI.md"
+while IFS= read -r file; do
+  [[ $file == ghostty/* ]] && ! is_macos && continue
+  check_synced "config/$file" "$XDG_CONFIG_HOME/$file"
+done < <(list_files "$repo_root/config")
+for path in "$repo_root"/dotfiles/.*; do
+  [[ -f $path && $path != */.DS_Store ]] && check_synced "dotfiles/${path##*/}" "$HOME/${path##*/}"
+done
+for path in "$repo_root"/bin/*; do
+  check_synced "bin/${path##*/}" "$HOME/bin/${path##*/}"
+done
+
+# Every coding agent's instructions, skills, MCP servers, hooks and settings.
+if ! mise exec github:michaelfromyeg/weft -- weft apply --check "$repo_root" &>/dev/null; then
+  fail "coding agents' config differs from weft.yaml (rerun: dotfiles agents)"
+fi
 
 # env.sh merges settings.json rather than copying it, so the live file may
 # carry extra keys; it's in sync when merging the repo's copy changes nothing.
@@ -48,7 +54,6 @@ claude_settings="$HOME/.claude/settings.json"
 if ! jq -e --slurpfile repo "$repo_root/claude/settings.json" '. == (. * $repo[0])' "$claude_settings" >/dev/null 2>&1; then
   fail "$claude_settings is missing settings from claude/settings.json (rerun: dotfiles env)"
 fi
-check_synced config/mise/config.toml "$XDG_CONFIG_HOME/mise/config.toml"
 
 # Agents run commands in non-interactive zsh (zsh -c / -lc) but write bash;
 # .agentrc, via .zshenv, makes zsh split words, pass unmatched globs through
@@ -76,8 +81,6 @@ if command -v zsh >/dev/null 2>&1; then
 fi
 
 if is_macos; then
-  check_synced config/ghostty/config "$XDG_CONFIG_HOME/ghostty/config"
-
   if ! brew bundle check --no-upgrade --file="$repo_root/Brewfile" &>/dev/null; then
     fail "Brewfile not satisfied (rerun: dotfiles ui)"
   fi

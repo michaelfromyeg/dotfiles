@@ -142,7 +142,7 @@ for profile in ${firefox_profiles[@]+"${firefox_profiles[@]}"}; do
     fetch_verified "https://raw.githubusercontent.com/yokoffing/Betterfox/$betterfox_version/user.js" "$betterfox" "$betterfox_sha256" || exit 1
   fi
   log "Betterfox $betterfox_version -> $(basename "$profile")/user.js (applies on Firefox's next start)"
-  run_cmd cp "$betterfox" "$profile/user.js"
+  deploy_file "$betterfox" "$profile/user.js"
 done
 
 # --- Drift: installed but not listed -----------------------------------------
