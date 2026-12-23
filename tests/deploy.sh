@@ -147,6 +147,16 @@ test_run_quietly_shows_a_failure() {
   expect "quiet failure: status" "$status" "3"
 }
 
+test_run_quietly_shortens_a_long_failure() {
+  new_workdir
+
+  output=$(TMPDIR="$work" in_lib run_quietly sh -c 'seq 1 100; exit 1')
+
+  expect "long failure: first line shown" "$(sed -n 3p <<<"$output")" "    81"
+  expect "long failure: last line shown" "$(tail -n 1 <<<"$output")" "    100"
+  expect "long failure: full log" "$(wc -l <"$(echo "$work"/dotfiles-output.*)" | tr -d ' ')" "100"
+}
+
 test_verbose_shows_up_to_date_files() {
   new_workdir
   echo "set number" | tee "$work/repo/.vimrc" >"$work/home/.vimrc"

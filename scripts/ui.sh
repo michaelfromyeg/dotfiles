@@ -132,7 +132,7 @@ trim_startup() {
 # gh extensions aren't Homebrew packages. Installing needs a gh login, so skip
 # with a hint instead of failing a fresh machine.
 install_gh_extensions() {
-  local extensions=(github/gh-stack dlvhdr/gh-dash) extension
+  local extensions=(github/gh-stack dlvhdr/gh-dash) extension installed
   # ~/code/rowspace marks my work machine; its extensions are in private repos.
   if [[ -d $HOME/code/rowspace && -f $private_root/work-gh-extensions ]]; then
     while IFS= read -r extension; do
@@ -140,8 +140,9 @@ install_gh_extensions() {
     done < <(grep -v '^#' "$private_root/work-gh-extensions")
   fi
 
+  installed=$(gh extension list 2>/dev/null)
   for extension in "${extensions[@]}"; do
-    if gh extension list 2>/dev/null | grep -q "$extension"; then
+    if grep -q "$extension" <<<"$installed"; then
       detail "$extension already installed"
     elif gh auth status &>/dev/null; then
       log "Installing $extension..."

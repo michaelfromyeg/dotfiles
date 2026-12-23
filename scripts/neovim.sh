@@ -5,37 +5,33 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-log "Installing..."
-
-if is_dry; then
-  exit
-fi
-
-mkdir -p ~/apps
-
+log "Installing build dependencies..."
 if is_macos; then
-  brew install cmake gettext
+  run_quietly brew install cmake gettext || exit 1
 elif is_linux; then
-  sudo apt install cmake gettext lua5.3 liblua5.3-dev
+  run_quietly sudo apt-get install -y cmake gettext lua5.3 liblua5.3-dev || exit 1
 else
-  log "Unsupported operating system"
+  warn "Unsupported operating system"
   exit 1
 fi
 
 # Clone, or update an existing checkout so reruns rebuild the latest nightly.
 src=~/apps/neovim
+log "Fetching the latest nightly..."
 if [[ -d "$src/.git" ]]; then
   # nightly is a tag that upstream moves, so force-refresh tags before checkout.
-  git -C "$src" fetch --force --tags origin
-  git -C "$src" checkout --force nightly
+  run_quietly git -C "$src" fetch --force --tags origin || exit 1
+  run_quietly git -C "$src" checkout --force nightly || exit 1
 else
-  git clone -b nightly https://github.com/neovim/neovim.git "$src"
+  run_quietly mkdir -p "$(dirname "$src")"
+  run_quietly git clone -b nightly https://github.com/neovim/neovim.git "$src" || exit 1
 fi
-
-cd "$src" || exit 1
 
 # Install under ~/.local (already on PATH via .shellrc) so no sudo is needed.
 # A cached CMake prefix from an earlier build would win, so start clean.
-make distclean
-make CMAKE_BUILD_TYPE=RelWithDebInfo CMAKE_INSTALL_PREFIX="$HOME/.local"
-make install
+log "Building (takes a few minutes)..."
+run_quietly make -C "$src" distclean || exit 1
+run_quietly make -C "$src" CMAKE_BUILD_TYPE=RelWithDebInfo CMAKE_INSTALL_PREFIX="$HOME/.local" || exit 1
+run_quietly make -C "$src" install || exit 1
+
+is_dry || log "Installed $("$HOME/.local/bin/nvim" --version | head -1)"
