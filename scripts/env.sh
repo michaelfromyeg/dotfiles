@@ -65,7 +65,7 @@ if [[ ! -f "$HOME/.vim/autoload/plug.vim" ]]; then
 fi
 
 # -E -s: without a screen, so it doesn't take over the terminal.
-run_quietly vim -E -s -u "$HOME/.vimrc" +PlugInstall +qall
+run_quietly vim -E -s -u "$HOME/.vimrc" +PlugInstall +qall </dev/null
 
 # Claude Code user-level config (~/.claude/ is not XDG, so handled separately)
 run_quietly mkdir -p "$HOME/.claude"

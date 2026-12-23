@@ -94,6 +94,17 @@ test_directory_reports_only_what_differs() {
   expect "directory: stale file backed up" "$(cat "$work"/backups/*/app/stale)" "stale"
 }
 
+test_symlinked_directory_becomes_a_copy() {
+  new_workdir
+  echo "same" >"$work/repo/app/same"
+  ln -s "$work/repo/app" "$work/home/app"
+
+  in_lib deploy_dir "$work/repo/app" "$work/home/app"
+
+  expect "directory symlink replaced" "$([[ -L $work/home/app ]] || cat "$work/home/app/same")" "same"
+  expect "directory symlink: repo untouched" "$(cat "$work/repo/app/same")" "same"
+}
+
 test_dry_run_reports_without_changing() {
   new_workdir
   echo "new" >"$work/repo/.vimrc"
