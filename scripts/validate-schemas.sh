@@ -60,7 +60,13 @@ while IFS= read -r file; do
     http://* | https://*) ;;
     *) schema="$(dirname "$file")/$schema" ;;
   esac
-  if ! output=$(check-jsonschema --schemafile "$schema" "$file" 2>&1); then
+  against=(--schemafile "$schema")
+  # The file is itself a schema. check-jsonschema bundles the JSON Schema
+  # drafts, and json-schema.org sometimes refuses downloads from CI.
+  if [[ $schema == https://json-schema.org/* ]]; then
+    against=(--check-metaschema)
+  fi
+  if ! output=$(check-jsonschema "${against[@]}" "$file" 2>&1); then
     fail "$file doesn't match $schema"
     printf '    %s\n' "${output//$'\n'/$'\n'    }"
   fi
