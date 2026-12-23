@@ -56,7 +56,7 @@ if ! command -v mise &>/dev/null; then
     curl -fsSL https://mise.run | sh
   fi
 else
-  log "mise already installed"
+  detail "mise already installed"
 fi
 
 # Erlang compiles from source where no prebuilt exists (Linux); install its build deps.
@@ -121,7 +121,7 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   check_cmd gradle || true
   check_cmd kotlin || true
 else
-  log "SDKMAN installation failed - skipping Java/Gradle/Kotlin"
+  warn "SDKMAN installation failed - skipping Java/Gradle/Kotlin"
 fi
 
 # Lua (for neovim plugins)
@@ -133,7 +133,7 @@ else
   if ! command -v lua &>/dev/null; then
     sudo apt-get install -y lua5.4 luarocks 2>/dev/null || brew install lua luarocks || true
   else
-    log "Lua already installed"
+    detail "Lua already installed"
   fi
 fi
 

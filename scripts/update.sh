@@ -19,11 +19,8 @@ elif command -v apt &>/dev/null; then
 fi
 
 if command -v brew &>/dev/null; then
-  if is_dry; then
-    log "would run: brew update && brew upgrade"
-  else
-    HOMEBREW_NO_AUTO_UPDATE=1 brew update && yes | brew upgrade
-  fi
+  HOMEBREW_NO_AUTO_UPDATE=1 run_quietly brew update &&
+    run_cmd brew upgrade --yes --quiet
 fi
 
 if command -v gh &>/dev/null && gh extension list 2>/dev/null | grep -q .; then

@@ -14,7 +14,7 @@ if ! command -v brew &>/dev/null && [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]
 fi
 
 if ! command -v brew &>/dev/null; then
-  log "Homebrew is not installed. Install it first: dotfiles homebrew"
+  warn "Homebrew is not installed. Install it first: dotfiles homebrew"
   exit 1
 fi
 
@@ -142,12 +142,12 @@ install_gh_extensions() {
 
   for extension in "${extensions[@]}"; do
     if gh extension list 2>/dev/null | grep -q "$extension"; then
-      log "$extension already installed"
+      detail "$extension already installed"
     elif gh auth status &>/dev/null; then
       log "Installing $extension..."
       run_cmd gh extension install "$extension"
     else
-      log "Skipping $extension: run 'gh auth login', then rerun this script"
+      warn "Skipping $extension: run 'gh auth login', then rerun this script"
     fi
   done
 }
@@ -170,7 +170,7 @@ if is_macos; then
   if [[ -t 0 ]] && sudo -v; then
     while sudo -n true 2>/dev/null && kill -0 "$$" 2>/dev/null; do sleep 50; done &
   else
-    log "No sudo (not a terminal?): casks that need it will fail"
+    warn "No sudo (not a terminal?): casks that need it will fail"
   fi
 fi
 
@@ -179,7 +179,7 @@ fi
 failed=()
 
 log "Updating Homebrew..."
-HOMEBREW_NO_AUTO_UPDATE=1 brew update
+HOMEBREW_NO_AUTO_UPDATE=1 run_quietly brew update
 
 # oh-my-posh moved from its own tap to homebrew-core. brew bundle counts the
 # tap's build as installed, and the untrusted tap stops it from upgrading, so
@@ -191,7 +191,9 @@ if brew tap | grep -qx "jandedobbeleer/oh-my-posh"; then
 fi
 
 log "Installing from Brewfile..."
-brew bundle --file="$repo_root/Brewfile" || failed+=("brew bundle")
+bundle_args=(--file="$repo_root/Brewfile")
+is_verbose || bundle_args+=(--quiet) # don't list what's already installed
+brew bundle "${bundle_args[@]}" || failed+=("brew bundle")
 
 # The Brewfile is the source of truth: uninstall anything it doesn't list, so
 # deleting a line removes the package on every machine. List it first so a
@@ -217,10 +219,10 @@ fi
 trim_startup
 
 log "Cleaning up..."
-brew cleanup
+run_quietly brew cleanup
 
 if ((${#failed[@]})); then
-  log "Failed: ${failed[*]} (see the errors above)"
+  warn "Failed: ${failed[*]} (see the errors above)"
   exit 1
 fi
 

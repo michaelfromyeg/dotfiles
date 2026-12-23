@@ -22,7 +22,7 @@ installed="$plugins_dir/installed_plugins.json"
 
 for tool in claude jq; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    log "$tool not found; skipping plugin setup"
+    warn "$tool not found; skipping plugin setup"
     exit 0
   fi
 done
@@ -31,8 +31,6 @@ if [[ ! -f "$settings" ]]; then
   log "no settings.json at $settings; nothing to do"
   exit 0
 fi
-
-failures=0
 
 marketplace_known() {
   [ -f "$known" ] && jq -e --arg n "$1" 'has($n)' "$known" >/dev/null 2>&1
@@ -46,8 +44,7 @@ add_marketplace() {
   local name="$1" source="$2"
   marketplace_known "$name" && return 0
   if ! run_cmd claude plugin marketplace add "$source"; then
-    log "failed to add marketplace: $name ($source)"
-    failures=$((failures + 1))
+    fail "failed to add marketplace: $name ($source)"
   fi
 }
 
@@ -69,14 +66,13 @@ while IFS= read -r plugin; do
     continue
   fi
   if ! run_cmd claude plugin install "$plugin"; then
-    log "failed to install plugin: $plugin"
-    failures=$((failures + 1))
+    fail "failed to install plugin: $plugin"
   fi
 done < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$settings")
 
 if [[ $failures -gt 0 ]]; then
-  log "$failures item(s) failed"
+  warn "$failures item(s) failed"
   exit 1
 fi
 
-log "up to date"
+detail "Claude Code plugins are up to date"

@@ -12,7 +12,7 @@ Cross-platform dotfiles management system for macOS, Linux (Ubuntu/WSL), and Win
 
 ```bash
 # Via harness (preferred)
-bash ~/code/dotfiles/run.sh <script-name> [--dry|--drier]
+bash ~/code/dotfiles/run.sh <script-name> [--dry|--drier] [--verbose]
 
 # After env.sh runs, use the symlink. It always runs the main checkout
 # (~/code/dotfiles); in a worktree, use `bash run.sh <script-name>` instead
@@ -42,7 +42,7 @@ The filter matches a script name exactly first (`dotfiles test` runs only test.s
 ### Dry-Run Modes
 
 - `--dry`: Harness-level dry run (shows what scripts would run)
-- `--drier`: Script-level dry run (scripts log but don't execute)
+- `--drier`: Script-level dry run (scripts log but don't execute). Routine commands are hidden; add `--verbose` to see them all
 
 ### Windows-native scripts
 
@@ -65,7 +65,7 @@ git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
 bash scripts/validate-schemas.sh
 ```
 
-CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh) and `bash tests/android.sh` (scripts/android.sh against a fake adb), which CI runs too; validate other script changes with `--drier` runs.
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh) and `bash tests/android.sh` (scripts/android.sh against a fake adb), which CI runs too; validate other script changes with `--drier` runs.
 
 ## Architecture
 
@@ -103,13 +103,18 @@ schemas/               # JSON Schemas for this repo's own config formats (e.g. c
 #!/usr/bin/env bash
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
-log "Starting..."          # prefixed with [script-name], notes DRY_RUN
-run_cmd some command       # logs, then runs unless it's a dry run
+log "Trimming startup..."  # a step or a result
+warn "jq not found"        # something to act on
+detail "already installed" # routine: only shown with --verbose
+run_cmd some command       # shows the command, then runs it unless it's a dry run
+run_quietly some command   # same, but only shown with --verbose or if it fails
 is_dry                     # true for --dry and --drier; ask this, not $dry
 is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname directly
 # $dry == "0" -> normal, "1" -> harness dry run, "2" -> script-level dry run
 # lib.sh is deliberately NOT executable: run.sh runs every executable *.sh in scripts/
 ```
+
+**Output:** Say what changed and what needs attention, and nothing about what was already fine. Each line starts with a mark: `>` step or result, `$` command, `+`/`~`/`-` file added/changed/removed, `!` warning, `.` verbose-only detail. Print through the helpers above rather than `echo`, so colors, `--verbose` and dry runs work everywhere.
 
 **Config Deployment:** `env.sh` copies (not symlinks) configs from this repo to:
 
@@ -121,7 +126,7 @@ is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname 
 - `agents/homelab/weft.yaml` -> a second weft plugin: the homelab's MCP servers (Karakeep inbox, Sure, and one each for Nextcloud, Immich, Karakeep, media and service status). This repo is public, so their URLs and tokens hold `${NAME}` placeholders; `agents.sh` fills them from the untracked `~/.config/dotfiles/mcp.env` into `~/.local/share/dotfiles/homelab`, leaves out servers missing a value, and applies that copy. No `mcp.env`, no homelab servers.
 - `bin/*` → `~/bin/`
 
-Copies, not symlinks, on purpose: apps and the private layer write to deployed files, and a symlink would send those writes into this repo. The cost is that an edit made in `$HOME` is overwritten by the next sync, so `env.sh` records a checksum of each file it deploys (`~/.local/state/dotfiles/deployed.tsv`) and warns when it overwrites one that changed in place since (`note_deploy`/`finish_deploy` in `scripts/lib.sh`). The overwritten copy is in `~/.dotfiles-backup/`.
+Copies, not symlinks, on purpose: apps and the private layer write to deployed files, and a symlink would send those writes into this repo. The cost is that an edit made in `$HOME` is overwritten by the next sync, so `env.sh` records a checksum of each file it deploys (`~/.local/state/dotfiles/deployed.tsv`) and warns when it overwrites one that changed in place since (`note_deploy`/`finish_deploy` in `scripts/lib.sh`). Files that already match are left alone; whatever a run replaces is copied to `~/.dotfiles-backup/` first.
 
 **Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `bash scripts/validate-schemas.sh` after editing configs.
 

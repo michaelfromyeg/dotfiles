@@ -19,16 +19,9 @@ source "$(dirname "$0")/lib.sh"
 cd "$repo_root" || exit 1
 
 if ! command -v check-jsonschema >/dev/null 2>&1; then
-  log "check-jsonschema not found (rerun: dotfiles ui)"
+  warn "check-jsonschema not found (rerun: dotfiles ui)"
   exit 1
 fi
-
-failures=0
-
-fail() {
-  log "FAIL: $*"
-  failures=$((failures + 1))
-}
 
 # Files with no usable schema. Keep the reason, so the list stays honest.
 exemption_reason() {
@@ -75,7 +68,7 @@ while IFS= read -r file; do
 done < <(git ls-files '*.json' '*.jsonc' '*.yml' '*.yaml' '*.toml')
 
 if [[ $failures -gt 0 ]]; then
-  log "$failures file(s) failed"
+  warn "$failures file(s) failed"
   exit 1
 fi
 

@@ -24,25 +24,71 @@ repo_root="${script_dir:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 # different file depending on how a script was started.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-# Log prefix, e.g. [languages] for languages.sh.
-tag="$(basename "$0" .sh)"
+# --- Output ------------------------------------------------------------------
+#
+# Say what changed and what needs attention; keep quiet about what was already
+# fine. run.sh exports $verbose for --verbose, which shows the rest.
+#
+#   log          a step or a result
+#   warn         something to act on
+#   detail       routine, e.g. "already installed" (--verbose only)
+#   run_cmd      run a command, and show it
+#   run_quietly  run a routine command, and show it only if it fails. It gets no
+#                stdin, since nobody would see it ask a question.
 
-log() {
-  if is_dry; then
-    echo "[$tag] [DRY_RUN] $*"
-  else
-    echo "[$tag] $*"
-  fi
+verbose="${verbose:-0}"
+
+is_verbose() { [[ $verbose == "1" ]]; }
+
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
+  bold=$'\033[1m' dim=$'\033[2m' red=$'\033[0;31m' green=$'\033[0;32m'
+  yellow=$'\033[0;33m' cyan=$'\033[0;36m' reset=$'\033[0m'
+else
+  # shellcheck disable=SC2034 # bold is for run.sh
+  bold="" dim="" red="" green="" yellow="" cyan="" reset=""
+fi
+
+# print_line COLOR MARK TEXT: one line of output, with $HOME shortened to ~.
+print_line() {
+  # shellcheck disable=SC2088 # a literal ~, for display
+  local home="$HOME/" home_prefix='~/' text=$3
+  # In variables because bash 3.2 keeps quotes used inside the ${//} itself.
+  text=${text//$home/$home_prefix}
+  printf '  %s%s%s %s\n' "$1" "$2" "$reset" "$text"
 }
 
-# Log a command, then run it unless this is a dry run.
+log() { print_line "$cyan" ">" "$*"; }
+warn() { print_line "$yellow" "!" "$*"; }
+# For checks that carry on after a failure: warn, and count it in $failures.
+failures=0
+fail() {
+  warn "$*"
+  failures=$((failures + 1))
+}
+
+detail() { ! is_verbose || print_line "$dim" "." "$*"; }
+
+# On a dry run, only shows the command.
 run_cmd() {
-  log "$*"
-  if is_dry; then
-    return 0
-  fi
-  "$@"
+  print_line "$dim" "$" "$*"
+  is_dry || "$@"
 }
+
+run_quietly() {
+  if is_verbose; then
+    run_cmd "$@" </dev/null
+    return
+  fi
+  is_dry && return 0
+  local output status
+  output=$("$@" 2>&1 </dev/null) && return 0
+  status=$?
+  warn "Failed (exit $status): $*"
+  [[ -z $output ]] || printf '%s\n' "$output" | sed 's/^/    /'
+  return "$status"
+}
+
+export HOMEBREW_NO_ENV_HINTS=1
 
 # Platform checks: scripts ask these instead of reading uname themselves.
 # Files deployed to $HOME (.shellrc, bin/*) and bootstrap.sh run without this
@@ -73,13 +119,13 @@ is_linux_desktop() {
     is_wsl
 }
 
-# Report whether a command is installed, logging what was found.
+# Report whether a command is installed, warning if it isn't.
 check_cmd() {
   if ! command -v "$1" &>/dev/null; then
-    log "$1 not found"
+    warn "$1 not found"
     return 1
   else
-    log "$1 $(command -v "$1")"
+    detail "$1 $(command -v "$1")"
     return 0
   fi
 }
@@ -91,7 +137,7 @@ prune_old_backups() {
   [ -d "$dir" ] || return 0
   find "$dir" -mindepth 1 -maxdepth 1 -type d | sort -r | tail -n +$((keep + 1)) |
     while IFS= read -r old; do
-      run_cmd rm -rf "$old"
+      run_quietly rm -rf "$old"
     done
 }
 
@@ -106,7 +152,7 @@ private_root="${DOTFILES_PRIVATE:-$HOME/code/dotfiles-private}"
 approve_worktrunk_hooks() {
   local repo="$HOME/code/rowspace"
   command -v wt &>/dev/null && [[ -f $repo/.config/wt.toml ]] || return 0
-  run_cmd wt -C "$repo" config approvals add --yes
+  run_quietly wt -C "$repo" config approvals add --yes
 }
 
 # --- Drift detection ---------------------------------------------------------
@@ -141,7 +187,7 @@ fetch_verified() {
   curl -fsSL "$1" -o "$2.tmp" || return 1
   if [[ $(sha256 "$2.tmp") != "$3" ]]; then
     rm -f "$2.tmp"
-    log "Checksum mismatch, not using $1" >&2
+    warn "Checksum mismatch, not using $1" >&2
     return 1
   fi
   mv "$2.tmp" "$2"
@@ -167,11 +213,11 @@ note_deploy() {
 finish_deploy() {
   local path
   if [[ ${#drifted_paths[@]} -gt 0 ]]; then
-    log "Warning: these were edited in place since the last sync; the repo's copy replaces them:"
+    warn "Edited in place since the last sync; the repo's copy replaces them:"
     for path in "${drifted_paths[@]}"; do
-      log "  $path"
+      warn "  $path"
     done
-    log "Port any edit worth keeping into the repo."
+    warn "Port any edit worth keeping into the repo."
   fi
   if is_dry; then
     return 0
@@ -181,4 +227,82 @@ finish_deploy() {
     [[ -f $path ]] && printf '%s\t%s\n' "$path" "$(file_checksum "$path")"
   done >"$deploy_manifest.tmp"
   mv "$deploy_manifest.tmp" "$deploy_manifest"
+}
+
+# --- Deploying ---------------------------------------------------------------
+#
+# Copy files from the repo into $HOME, touching (and mentioning) only the ones
+# that differ. These call note_deploy; call finish_deploy once at the end.
+
+changed_files=0
+unchanged_files=0
+
+# Where backup puts what this run overwrites. Only created when needed.
+backup_root="$HOME/.dotfiles-backup"
+backup_dir="$backup_root/$(date +%Y%m%d-%H%M%S)"
+
+# backup PATH: call before changing PATH. Keeps its path relative to $HOME, and
+# only the first copy, so a second change in the same run can't replace the
+# original.
+backup() {
+  local copy="$backup_dir/${1#"$HOME"/}"
+  if is_dry || [[ ! -e $1 || -e $copy ]]; then
+    return 0
+  fi
+  mkdir -p "$(dirname "$copy")" && cp -a "$1" "$copy"
+}
+
+# Whether DEST already is what copying SRC there would give. A symlink isn't: an
+# app writing through it would write into the repo. Only a missing executable
+# bit counts, since every file looks executable on WSL's Windows drives.
+is_deployed() {
+  local src=$1 dest=$2
+  [[ ! -L $dest ]] && cmp -s "$src" "$dest" && [[ ! -x $src || -x $dest ]]
+}
+
+# deploy_file SRC DEST
+deploy_file() {
+  local src=$1 dest=$2
+  if is_deployed "$src" "$dest"; then
+    deployed_paths+=("$dest") # all note_deploy would do: nothing is overwritten
+    unchanged_files=$((unchanged_files + 1))
+    detail "$dest"
+    return 0
+  fi
+  note_deploy "$dest" "$src"
+  changed_files=$((changed_files + 1))
+  if [[ -e $dest || -L $dest ]]; then
+    print_line "$yellow" "~" "$dest"
+  else
+    print_line "$green" "+" "$dest"
+  fi
+  is_dry && return 0
+  backup "$dest" || return 1
+  rm -rf "$dest"
+  mkdir -p "$(dirname "$dest")" && cp "$src" "$dest"
+}
+
+# deploy_dir SRC DEST: make DEST's files match SRC's, removing any others.
+deploy_dir() {
+  local src=$1 dest=$2 file
+  if [[ -L $dest ]]; then
+    print_line "$red" "-" "$dest (a symlink)"
+    is_dry || rm "$dest"
+  fi
+  while IFS= read -r file; do
+    [[ -f $src/$file ]] && continue
+    changed_files=$((changed_files + 1))
+    print_line "$red" "-" "$dest/$file"
+    is_dry || { backup "$dest/$file" && rm -f "$dest/$file"; }
+  done < <(list_files "$dest")
+  while IFS= read -r file; do
+    deploy_file "$src/$file" "$dest/$file"
+  done < <(list_files "$src")
+}
+
+# Everything in DIR that isn't a directory, as paths relative to it. Finder's
+# litter is skipped.
+list_files() {
+  [[ -d $1 ]] || return 0
+  (cd "$1" && find . ! -type d ! -name .DS_Store | sed 's|^\./||' | sort)
 }

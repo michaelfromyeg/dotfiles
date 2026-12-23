@@ -16,7 +16,7 @@ install_tailscale() {
     return
   fi
   if command -v tailscale &>/dev/null || [[ -d /Applications/Tailscale.app ]]; then
-    log "Tailscale already installed"
+    detail "Tailscale already installed"
     return
   fi
   if is_macos; then
@@ -33,7 +33,7 @@ remind_tailscale_up() {
   local cli=tailscale
   is_wsl && cli=tailscale.exe
   if command -v "$cli" &>/dev/null && "$cli" status &>/dev/null; then
-    log "Tailscale is connected"
+    detail "Tailscale is connected"
     return
   fi
   if is_macos; then
@@ -50,7 +50,7 @@ ensure_ssh_key() {
   local answer="n"
   if [[ ! -f $key ]]; then
     if [[ -t 0 ]] && ! is_dry; then
-      read -r -p "[$tag] $key doesn't exist. Generate it? [y/N] " answer
+      read -r -p "  ? $key doesn't exist. Generate it? [y/N] " answer
     fi
     if [[ $answer != [yY]* ]]; then
       log "No SSH key; generate one later with: ssh-keygen -t ed25519 -f $key"
