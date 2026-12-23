@@ -107,6 +107,8 @@ if [ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]; then
   run_quietly sdk install java || true
   run_quietly sdk install gradle || true
   run_quietly sdk install kotlin || true
+  # run_quietly runs sdk in a subshell, so load what it added to PATH.
+  source "$SDKMAN_DIR/bin/sdkman-init.sh"
 
   check_cmd java || true
   check_cmd gradle || true
