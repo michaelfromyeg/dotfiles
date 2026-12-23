@@ -12,6 +12,9 @@ go = "latest"
 erlang = "latest"
 elixir = "latest"
 ruby = "latest"
+# Builds the libghostty-vt bundled with Neovim (scripts/neovim.sh), whose
+# BUILD.md says which minor version it needs. Zig breaks between minors.
+zig = "0.17"
 # Runtime for oh-my-pi (`omp`), installed globally by scripts/languages.sh
 bun = "latest"
 # weft applies weft.yaml (skills, sub-agents, MCP servers, hooks, settings) to every
