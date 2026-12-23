@@ -32,8 +32,6 @@ if [[ ! -f "$settings" ]]; then
   exit 0
 fi
 
-failures=0
-
 marketplace_known() {
   [ -f "$known" ] && jq -e --arg n "$1" 'has($n)' "$known" >/dev/null 2>&1
 }
@@ -46,8 +44,7 @@ add_marketplace() {
   local name="$1" source="$2"
   marketplace_known "$name" && return 0
   if ! run_cmd claude plugin marketplace add "$source"; then
-    warn "failed to add marketplace: $name ($source)"
-    failures=$((failures + 1))
+    fail "failed to add marketplace: $name ($source)"
   fi
 }
 
@@ -69,8 +66,7 @@ while IFS= read -r plugin; do
     continue
   fi
   if ! run_cmd claude plugin install "$plugin"; then
-    warn "failed to install plugin: $plugin"
-    failures=$((failures + 1))
+    fail "failed to install plugin: $plugin"
   fi
 done < <(jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$settings")
 

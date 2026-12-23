@@ -128,7 +128,7 @@ def main():
         changed += [
             f"{section}.{key}"
             for key, value in values.items()
-            if key not in current or current[key] != value
+            if current.get(key) != value
         ]
         if values:
             config[section] = current | values

@@ -7,13 +7,6 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-failures=0
-
-fail() {
-  warn "$*"
-  failures=$((failures + 1))
-}
-
 # Grouped by the script that installs them, so a failure says what to rerun.
 check_tools() {
   local script=$1

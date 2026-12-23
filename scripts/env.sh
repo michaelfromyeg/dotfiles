@@ -9,17 +9,16 @@ SYNCED_FILES=()
 
 # copy_file FROM TO_DIR [NAME]: NAME defaults to FROM's basename.
 copy_file() {
-  local from=$1 to=$2 name=${3:-$(basename "$1")}
+  local from=$1 to=$2 name=${3:-${1##*/}}
   SYNCED_FILES+=("${from#"$repo_root"/}") # for the sync check below
   deploy_file "$from" "$to/$name"
 }
 
 # Config directories (nvim, bat, lazygit, ohmyposh, etc.)
-run_quietly mkdir -p "$XDG_CONFIG_HOME"
-for config_dir in "$repo_root"/config/*/; do
-  name=$(basename "$config_dir")
+for config_dir in "$repo_root"/config/*; do
+  name=${config_dir##*/}
   [[ $name == "ghostty" ]] && ! is_macos && continue
-  deploy_dir "$repo_root/config/$name" "$XDG_CONFIG_HOME/$name"
+  deploy_dir "$config_dir" "$XDG_CONFIG_HOME/$name"
 done
 
 # the 'real' dotfiles
@@ -33,13 +32,13 @@ run_quietly chmod 700 "$HOME/.ssh"
 run_quietly mkdir -p "$HOME/.ssh/sockets" # ControlPath dir (see config.local)
 copy_file "$repo_root/dotfiles/.ssh/config.local" "$HOME/.ssh"
 run_quietly chmod 600 "$HOME/.ssh/config.local"
-run_quietly mkdir -p "$HOME/.ssh/config.d" # Included by config.local
 for host_file in "$repo_root"/dotfiles/.ssh/config.d/*; do
   copy_file "$host_file" "$HOME/.ssh/config.d"
   run_quietly chmod 600 "$HOME/.ssh/config.d/$(basename "$host_file")"
 done
 if [ -f "$HOME/.ssh/config" ]; then
   if ! grep -q "Include config.local" "$HOME/.ssh/config"; then
+    backup "$HOME/.ssh/config" || exit 1
     log "Adding Include config.local to ~/.ssh/config"
     if ! is_dry; then
       sed -i.bak '1s/^/Include config.local\n\n/' "$HOME/.ssh/config"
@@ -65,10 +64,9 @@ if [[ ! -f "$HOME/.vim/autoload/plug.vim" ]]; then
 fi
 
 # -E -s: without a screen, so it doesn't take over the terminal.
-run_quietly vim -E -s -u "$HOME/.vimrc" +PlugInstall +qall </dev/null
+run_quietly vim -E -s -u "$HOME/.vimrc" +PlugInstall +qall
 
 # Claude Code user-level config (~/.claude/ is not XDG, so handled separately)
-run_quietly mkdir -p "$HOME/.claude"
 copy_file "$repo_root/claude/statusline-command.sh" "$HOME/.claude"
 # Undo in the prompt is ctrl+z. Elsewhere it's ctrl+shift+z (config/rex/init.lua),
 # but Claude Code hardwires ctrl+shift+z to suspend; only ctrl+z can be rebound.
@@ -83,14 +81,14 @@ SYNCED_FILES+=("claude/settings.json")
 if [ -f "$claude_settings" ]; then
   merged_settings=$(jq -s '.[0] * .[1]' "$claude_settings" "$repo_root/claude/settings.json")
   if [ "$merged_settings" != "$(jq . "$claude_settings")" ]; then
-    backup "$claude_settings"
+    backup "$claude_settings" || exit 1
     log "Merging claude/settings.json into $claude_settings"
     if ! is_dry; then
       printf '%s\n' "$merged_settings" >"$claude_settings"
     fi
   fi
 else
-  run_cmd cp "$repo_root/claude/settings.json" "$claude_settings"
+  deploy_file "$repo_root/claude/settings.json" "$claude_settings"
 fi
 
 # Skills Rex installs (below) go only to the agents it knows; omp and
@@ -98,12 +96,10 @@ fi
 own_skills_dirs=("$HOME/.omp/agent/skills" "$HOME/.gemini/skills")
 
 # Worktrunk: the config file only, since wt keeps its approvals beside it.
-run_quietly mkdir -p "$XDG_CONFIG_HOME/worktrunk"
 copy_file "$repo_root/worktrunk/config.toml" "$XDG_CONFIG_HOME/worktrunk"
 
 # Zed: copy individual files, not the directory, since ~/.config/zed also holds
 # Zed's own state (prompt library, installed extensions).
-run_quietly mkdir -p "$XDG_CONFIG_HOME/zed"
 copy_file "$repo_root/zed/settings.json" "$XDG_CONFIG_HOME/zed"
 copy_file "$repo_root/zed/keymap.json" "$XDG_CONFIG_HOME/zed"
 
@@ -121,8 +117,7 @@ if command -v rex >/dev/null 2>&1; then
   run_quietly rex skill setup
   if [ -f "$HOME/.agents/skills/rex/SKILL.md" ]; then
     for skills_dir in "${own_skills_dirs[@]}"; do
-      run_quietly mkdir -p "$skills_dir/rex"
-      run_quietly cp "$HOME/.agents/skills/rex/SKILL.md" "$skills_dir/rex/SKILL.md"
+      deploy_file "$HOME/.agents/skills/rex/SKILL.md" "$skills_dir/rex/SKILL.md"
     done
   fi
 fi
@@ -182,6 +177,7 @@ if [[ -x $agent_bash ]]; then
 
   omp_config="$HOME/.omp/agent/config.yml"
   if ! grep -q '^shellPath:' "$omp_config" 2>/dev/null; then
+    backup "$omp_config" || exit 1
     log "Setting shellPath in $omp_config"
     if ! is_dry; then
       mkdir -p "$(dirname "$omp_config")"
@@ -215,14 +211,13 @@ if is_wsl; then
   # don't work with Windows OpenSSH.
   win_ssh="/mnt/c/Users/$win_user/.ssh"
   if [[ -d "/mnt/c/Users/$win_user" ]]; then
-    run_quietly mkdir -p "$win_ssh/config.d"
     for host_file in "$repo_root"/dotfiles/.ssh/config.d/*; do
       copy_file "$host_file" "$win_ssh/config.d"
     done
     if ! grep -qs "Include config.d/\*" "$win_ssh/config"; then
       log "Adding Include config.d/* to Windows ssh config"
       if ! is_dry; then
-        backup "$win_ssh/config"
+        backup "$win_ssh/config" || exit 1
         {
           printf 'Include config.d/*\n\n'
           cat "$win_ssh/config" 2>/dev/null

@@ -52,7 +52,8 @@ fi
 
 # apply_weft DIR: weft repeats its warnings and its list of settings an agent
 # doesn't support on every apply. Show each warning once, and the rest only with
-# --verbose or on failure. Homelab URLs hold tokens, so hide those too.
+# --verbose or on failure. A skip that ends "is installed" means an agent is too
+# old, so keep it. Homelab URLs hold tokens, so hide those too.
 weft_warnings=""
 apply_weft() {
   local output status
@@ -60,7 +61,7 @@ apply_weft() {
   status=$?
   output=$(sed -E 's#/t/[^/[:space:]"]+/mcp#/t/<token>/mcp#g' <<<"$output")
   if [[ $status == 0 ]] && ! is_verbose; then
-    output=$(grep -vE '^  skip |: (made|would make) 0 change' <<<"$output" | grep -vxF "$weft_warnings")
+    output=$(awk '(/^  skip / && !/ is installed$/) || /: (made|would make) 0 change/ { next } 1' <<<"$output" | grep -vxF "$weft_warnings")
     weft_warnings+=$(grep '^!' <<<"$output")$'\n'
   fi
   [[ -z $output ]] || sed -E 's/^([^ ])/  \1/' <<<"$output"
@@ -135,7 +136,7 @@ for server in "$homelab_src"/mcp/*/server.json; do
   missing=$(jq -r --argjson vars "$vars" --arg re "$placeholder" \
     '[.. | strings | match($re; "g").captures[0].string | select(($vars[.] // "") == "")] | unique | join(", ")' "$server")
   if [[ -n $missing ]]; then
-    log "Skipping homelab MCP server $name: set $missing in $secrets_file"
+    warn "Skipping homelab MCP server $name: set $missing in $secrets_file"
     sed -i.bak "\#^  - mcp: mcp/$name\$#d" "$homelab_out/weft.yaml"
     rm -f "$homelab_out/weft.yaml.bak"
     continue

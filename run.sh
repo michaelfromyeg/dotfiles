@@ -51,15 +51,6 @@ header() {
   echo "${bold}${cyan}dotfiles${reset} ${dim}>${reset} ${bold}${filter:-all}${reset}$note"
 }
 
-execute() {
-  if [[ $dry == "1" ]]; then
-    log "scripts/$(basename "$path")"
-    return
-  fi
-
-  "$@" ${args[@]+"${args[@]}"} # bash 3.2 rejects an empty array under set -u
-}
-
 header
 
 # Find appropriate scripts based on platform. -perm -u+x instead of GNU-only
@@ -91,18 +82,26 @@ for script in $scripts; do
   fi
 done
 
+if [[ ${#selected[@]} -eq 0 ]]; then
+  warn "No script matches '$filter'"
+  exit 1
+fi
+
 status=0
-for script in ${selected[@]+"${selected[@]}"}; do
-  # Scripts run in the caller's directory: some (stats, repo) act on it.
-  path="$script_dir/scripts/$script"
+for script in "${selected[@]}"; do
+  if [[ $dry == "1" ]]; then
+    log "scripts/$script"
+    continue
+  fi
   # The header already names a script that runs alone.
-  if [[ ${#selected[@]} -gt 1 && $dry != "1" ]]; then
+  if [[ ${#selected[@]} -gt 1 ]]; then
     echo "${bold}${script%.*}${reset}"
   fi
+  # Scripts run in the caller's directory: some (stats, repo) act on it.
+  command=("$script_dir/scripts/$script")
   if is_windows; then
-    execute powershell.exe -ExecutionPolicy Bypass -File "$path" || status=$?
-  else
-    execute "$path" || status=$?
+    command=(powershell.exe -ExecutionPolicy Bypass -File "${command[@]}")
   fi
+  "${command[@]}" ${args[@]+"${args[@]}"} || status=$? # bash 3.2 rejects an empty array under set -u
 done
 exit "$status"

@@ -16,7 +16,7 @@ install_tailscale() {
     return
   fi
   if command -v tailscale &>/dev/null || [[ -d /Applications/Tailscale.app ]]; then
-    log "Tailscale already installed"
+    detail "Tailscale already installed"
     return
   fi
   if is_macos; then
@@ -33,7 +33,7 @@ remind_tailscale_up() {
   local cli=tailscale
   is_wsl && cli=tailscale.exe
   if command -v "$cli" &>/dev/null && "$cli" status &>/dev/null; then
-    log "Tailscale is connected"
+    detail "Tailscale is connected"
     return
   fi
   if is_macos; then

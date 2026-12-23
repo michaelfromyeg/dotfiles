@@ -22,7 +22,7 @@ if is_wsl || ! { is_macos || is_linux_desktop; }; then
   exit 0
 fi
 if ! command -v jq >/dev/null 2>&1; then
-  log "jq not found (rerun after: dotfiles ui)"
+  warn "jq not found (rerun after: dotfiles ui)"
   exit 0
 fi
 

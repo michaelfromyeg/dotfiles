@@ -109,7 +109,7 @@ apply_manifest() {
   [[ $(adb_shell "$serial" getprop ro.build.characteristics) == *tablet* ]] && kind=tablet
   log "Device: $(adb_shell "$serial" getprop ro.product.model) ($kind, $serial)"
   if ! all=$(installed "$serial") || ! third_party=$(installed "$serial" -3); then
-    log "Couldn't list packages on $serial"
+    warn "Couldn't list packages on $serial"
     return 1
   fi
 
@@ -198,7 +198,7 @@ done < <(awk '$2 == "device" { print $1 }' <<<"$devices")
 
 uad=""
 if [[ ${#serials[@]} -gt 0 ]] && ! uad=$(uad_table); then
-  log "Couldn't load UAD-ng's package list (needs jq and a network); skipping its checks"
+  warn "Couldn't load UAD-ng's package list (needs jq and a network); skipping its checks"
 fi
 
 status=0

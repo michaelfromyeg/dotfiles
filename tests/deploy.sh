@@ -10,7 +10,7 @@ failures=0
 # in_lib COMMAND [ARG...]: run one lib.sh function the way a script would, with
 # $HOME pointing at the throwaway home.
 in_lib() {
-  HOME="$work/home" DOTFILES_DEPLOY_MANIFEST="$work/deployed.tsv" DOTFILES_BACKUP_ROOT="$work/backups" \
+  HOME="$work/home" DOTFILES_DEPLOY_MANIFEST="$work/deployed.tsv" \
     bash -c 'source "$1"; shift; "$@"' in_lib "$lib" "$@"
 }
 
@@ -44,7 +44,7 @@ test_identical_file_is_quiet_and_not_backed_up() {
   output=$(in_lib deploy_file "$work/repo/.vimrc" "$work/home/.vimrc")
 
   expect "identical file: output" "$output" ""
-  expect "identical file: backups" "$(ls "$work/backups" 2>/dev/null)" ""
+  expect "identical file: backups" "$(ls "$work/home/.dotfiles-backup" 2>/dev/null)" ""
 }
 
 test_changed_file_is_backed_up() {
@@ -56,7 +56,7 @@ test_changed_file_is_backed_up() {
 
   expect "changed file: output" "$output" "  ~ ~/.vimrc"
   expect "changed file: content" "$(cat "$work/home/.vimrc")" "new"
-  expect "changed file: backup" "$(cat "$work"/backups/*/.vimrc)" "old"
+  expect "changed file: backup" "$(cat "$work"/home/.dotfiles-backup/*/.vimrc)" "old"
 }
 
 test_missing_executable_bit_is_restored() {
@@ -89,9 +89,10 @@ test_directory_reports_only_what_differs() {
 
   output=$(in_lib deploy_dir "$work/repo/app" "$work/home/app")
 
-  expect "directory: output" "$output" "$(printf '  ~ ~/app/changed\n  - ~/app/stale')"
+  expect "directory: output" "$output" "$(printf '  - ~/app/stale\n  ~ ~/app/changed')"
   expect "directory: matches the repo" "$(diff -r "$work/repo/app" "$work/home/app")" ""
-  expect "directory: stale file backed up" "$(cat "$work"/backups/*/app/stale)" "stale"
+  expect "directory: backs up only what it replaced" \
+    "$(cd "$work"/home/.dotfiles-backup/*/app && echo *)" "changed stale"
 }
 
 test_symlinked_directory_becomes_a_copy() {
@@ -99,10 +100,21 @@ test_symlinked_directory_becomes_a_copy() {
   echo "same" >"$work/repo/app/same"
   ln -s "$work/repo/app" "$work/home/app"
 
-  in_lib deploy_dir "$work/repo/app" "$work/home/app"
+  in_lib deploy_dir "$work/repo/app" "$work/home/app" >/dev/null
 
   expect "directory symlink replaced" "$([[ -L $work/home/app ]] || cat "$work/home/app/same")" "same"
   expect "directory symlink: repo untouched" "$(cat "$work/repo/app/same")" "same"
+}
+
+test_file_that_became_a_directory_is_replaced() {
+  new_workdir
+  mkdir "$work/home/app" "$work/repo/app/theme"
+  echo "new" >"$work/repo/app/theme/dark"
+  echo "old" >"$work/home/app/theme"
+
+  in_lib deploy_dir "$work/repo/app" "$work/home/app" >/dev/null
+
+  expect "file became a directory" "$(cat "$work/home/app/theme/dark")" "new"
 }
 
 test_dry_run_reports_without_changing() {

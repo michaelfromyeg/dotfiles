@@ -33,7 +33,8 @@ export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 #   warn         something to act on
 #   detail       routine, e.g. "already installed" (--verbose only)
 #   run_cmd      run a command, and show it
-#   run_quietly  run a routine command, and show it only if it fails
+#   run_quietly  run a routine command, and show it only if it fails. It gets no
+#                stdin, since nobody would see it ask a question.
 
 verbose="${verbose:-0}"
 
@@ -58,6 +59,13 @@ print_line() {
 
 log() { print_line "$cyan" ">" "$*"; }
 warn() { print_line "$yellow" "!" "$*"; }
+# For checks that carry on after a failure: warn, and count it in $failures.
+failures=0
+fail() {
+  warn "$*"
+  failures=$((failures + 1))
+}
+
 detail() { ! is_verbose || print_line "$dim" "." "$*"; }
 
 # On a dry run, only shows the command.
@@ -68,23 +76,19 @@ run_cmd() {
 
 run_quietly() {
   if is_verbose; then
-    run_cmd "$@"
+    run_cmd "$@" </dev/null
     return
   fi
   is_dry && return 0
   local output status
-  output=$("$@" 2>&1) && return 0
+  output=$("$@" 2>&1 </dev/null) && return 0
   status=$?
   warn "Failed (exit $status): $*"
   [[ -z $output ]] || printf '%s\n' "$output" | sed 's/^/    /'
   return "$status"
 }
 
-# For brew commands that would otherwise list everything already installed.
 export HOMEBREW_NO_ENV_HINTS=1
-brew_quiet=(--quiet)
-# shellcheck disable=SC2034 # used by the scripts that source this
-is_verbose && brew_quiet=()
 
 # Platform checks: scripts ask these instead of reading uname themselves.
 # Files deployed to $HOME (.shellrc, bin/*) and bootstrap.sh run without this
@@ -234,7 +238,7 @@ changed_files=0
 unchanged_files=0
 
 # Where backup puts what this run overwrites. Only created when needed.
-backup_root="${DOTFILES_BACKUP_ROOT:-$HOME/.dotfiles-backup}"
+backup_root="$HOME/.dotfiles-backup"
 backup_dir="$backup_root/$(date +%Y%m%d-%H%M%S)"
 
 # backup PATH: call before changing PATH. Keeps its path relative to $HOME, and
@@ -256,54 +260,44 @@ is_deployed() {
   [[ ! -L $dest ]] && cmp -s "$src" "$dest" && [[ ! -x $src || -x $dest ]]
 }
 
-# compare_deploy SRC DEST: count and report one file. True if it's up to date.
-compare_deploy() {
+# deploy_file SRC DEST
+deploy_file() {
   local src=$1 dest=$2
-  note_deploy "$dest" "$src"
   if is_deployed "$src" "$dest"; then
+    deployed_paths+=("$dest") # all note_deploy would do: nothing is overwritten
     unchanged_files=$((unchanged_files + 1))
     detail "$dest"
     return 0
   fi
+  note_deploy "$dest" "$src"
   changed_files=$((changed_files + 1))
   if [[ -e $dest || -L $dest ]]; then
     print_line "$yellow" "~" "$dest"
   else
     print_line "$green" "+" "$dest"
   fi
-  return 1
-}
-
-# deploy_file SRC DEST
-deploy_file() {
-  local src=$1 dest=$2
-  compare_deploy "$src" "$dest" && return 0
   is_dry && return 0
   backup "$dest" || return 1
-  rm -f "$dest"
-  cp "$src" "$dest"
+  rm -rf "$dest"
+  mkdir -p "$(dirname "$dest")" && cp "$src" "$dest"
 }
 
-# deploy_dir SRC DEST: make DEST a copy of SRC, removing files SRC doesn't have.
+# deploy_dir SRC DEST: make DEST's files match SRC's, removing any others.
 deploy_dir() {
-  local src=$1 dest=$2 file stale=0
-  [[ -L $dest ]] && stale=1
+  local src=$1 dest=$2 file
+  if [[ -L $dest ]]; then
+    print_line "$red" "-" "$dest (a symlink)"
+    is_dry || rm "$dest"
+  fi
   while IFS= read -r file; do
-    compare_deploy "$src/$file" "$dest/$file" || stale=1
-  done < <(list_files "$src")
-  while IFS= read -r file; do
-    [[ -e $src/$file ]] && continue
-    stale=1
+    [[ -f $src/$file ]] && continue
     changed_files=$((changed_files + 1))
     print_line "$red" "-" "$dest/$file"
+    is_dry || { backup "$dest/$file" && rm -f "$dest/$file"; }
   done < <(list_files "$dest")
-
-  if [[ $stale == 0 ]] || is_dry; then
-    return 0
-  fi
-  backup "$dest" || return 1
-  rm -rf "$dest"
-  cp -R "$src" "$dest"
+  while IFS= read -r file; do
+    deploy_file "$src/$file" "$dest/$file"
+  done < <(list_files "$src")
 }
 
 # Everything in DIR that isn't a directory, as paths relative to it. Finder's

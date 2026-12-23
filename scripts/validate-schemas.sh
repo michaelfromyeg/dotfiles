@@ -19,16 +19,9 @@ source "$(dirname "$0")/lib.sh"
 cd "$repo_root" || exit 1
 
 if ! command -v check-jsonschema >/dev/null 2>&1; then
-  log "check-jsonschema not found (rerun: dotfiles ui)"
+  warn "check-jsonschema not found (rerun: dotfiles ui)"
   exit 1
 fi
-
-failures=0
-
-fail() {
-  warn "$*"
-  failures=$((failures + 1))
-}
 
 # Files with no usable schema. Keep the reason, so the list stays honest.
 exemption_reason() {
