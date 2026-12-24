@@ -78,10 +78,6 @@ else
   deploy_file "$repo_root/claude/settings.json" "$claude_settings"
 fi
 
-# Skills Rex installs (below) go only to the agents it knows; omp and
-# Antigravity read skills from their own directories.
-own_skills_dirs=("$HOME/.omp/agent/skills" "$HOME/.gemini/skills")
-
 # Worktrunk: the config file only, since wt keeps its approvals beside it.
 copy_file "$repo_root/worktrunk/config.toml" "$XDG_CONFIG_HOME/worktrunk"
 
@@ -98,14 +94,13 @@ bash "$repo_root/scripts/claude-plugins.sh"
 
 # Rex's skill (how to drive the rex CLI) and its SessionStart hook (which Rex
 # session the agent runs in). Rex installs them for Claude Code, Codex and pi
-# but doesn't know omp or Antigravity, so copy its skill there too. The skill
-# is a stub that asks the rex CLI for the current guide, so copies stay fresh.
+# but doesn't know omp, so copy its skill there too (Antigravity reads
+# ~/.agents/skills itself). The skill is a stub that asks the rex CLI for the
+# current guide, so copies stay fresh.
 if command -v rex >/dev/null 2>&1; then
   run_quietly rex skill setup
   if [ -f "$HOME/.agents/skills/rex/SKILL.md" ]; then
-    for skills_dir in "${own_skills_dirs[@]}"; do
-      deploy_file "$HOME/.agents/skills/rex/SKILL.md" "$skills_dir/rex/SKILL.md"
-    done
+    deploy_file "$HOME/.agents/skills/rex/SKILL.md" "$HOME/.omp/agent/skills/rex/SKILL.md"
   fi
 fi
 
