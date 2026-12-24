@@ -76,7 +76,6 @@ brew "git-branchless"
 brew "worktrunk"       # `wt` worktree manager; rowspace hooks in .config/wt.toml
 # Terminal-native replacements for GUI dev tools
 brew "yazi"          # file manager
-brew "harlequin"     # SQL client TUI
 brew "pgcli"         # Postgres REPL
 brew "posting"       # HTTP client TUI
 brew "xh"            # HTTP requests from the shell
