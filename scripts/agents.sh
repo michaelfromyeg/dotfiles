@@ -50,10 +50,40 @@ if is_dry; then
   dry_args+=(--dry-run)
 fi
 
+# group_checkouts: a project component goes into every checkout and worktree of
+# its repo, and weft prints a line for each. Print one line per file instead:
+# "write  .agents/agents/x.md in 26 checkouts". The path splits at the agent's
+# config directory (.claude, .opencode...), the last dot directory in it, since
+# a checkout can itself be under .claude/worktrees. Directly under ~ is the user
+# config, not a checkout.
+group_checkouts() {
+  awk '
+    {
+      key = $0
+      if (match($0, /^  [a-z]+ +[^ ]+\/\.[^ \/]+\//)) {
+        checkout = substr($0, 1, RLENGTH - 1)
+        sub(/\/[^\/]+$/, "", checkout)
+        match($0, /^  [a-z]+ +/)
+        verb = substr($0, 1, RLENGTH)
+        if (checkout != verb "~") key = verb substr($0, length(checkout) + 2)
+      }
+      if (!(key in count)) order[++keys] = key
+      count[key]++
+      line[key] = $0
+    }
+    END {
+      for (i = 1; i <= keys; i++) {
+        key = order[i]
+        print (count[key] > 1 && key != line[key]) ? key " in " count[key] " checkouts" : line[key]
+      }
+    }'
+}
+
 # apply_weft DIR: weft repeats its warnings and its list of settings an agent
 # doesn't support on every apply. Show each warning once, and the rest only with
-# --verbose or on failure. A skip that ends "is installed" means an agent is too
-# old, so keep it. Homelab URLs hold tokens, so hide those too.
+# --verbose or on failure, as with the full list of checkouts. A skip that ends
+# "is installed" means an agent is too old, so keep it. Homelab URLs hold
+# tokens, so hide those too.
 weft_warnings=""
 apply_weft() {
   local output status
@@ -63,6 +93,7 @@ apply_weft() {
   if [[ $status == 0 ]] && ! is_verbose; then
     output=$(awk '(/^  skip / && !/ is installed$/) || /: (made|would make) 0 change/ { next } 1' <<<"$output" | grep -vxF "$weft_warnings")
     weft_warnings+=$(grep '^!' <<<"$output")$'\n'
+    output=$(group_checkouts <<<"$output")
   fi
   [[ -z $output ]] || sed -E 's/^([^ ])/  \1/' <<<"$output"
   return "$status"
