@@ -6,6 +6,8 @@
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 failures=0
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
 expect() {
   if [[ $2 != "$3" ]]; then
@@ -19,7 +21,7 @@ expect() {
 agents() {
   local status=$1
   shift
-  work=$(mktemp -d)
+  work=$(mktemp -d "$tmp/XXXXXX")
   mkdir "$work/bin" "$work/home" "$work/private"
   touch "$work/private/weft.yaml"
   cat >"$work/output"
