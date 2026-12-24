@@ -83,6 +83,9 @@ jobs:
       - name: Android manifest tests
         run: bash tests/android.sh
 
+      - name: agent config output tests
+        run: bash tests/agents.sh
+
       - name: pr-feedback hook tests
         run: bash tests/pr-feedback-guard.sh
 
