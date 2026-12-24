@@ -16,6 +16,11 @@
 - When reporting on PRs, lead with the full URL of each one, whether it's ready, and what you need from me (or "nothing"). Put details after that.
 - When I ask for a prompt for another session or agent, or what to tell my next session, use the `handoff` skill.
 
+## My Notion
+
+- Before writing something in my name (posts, emails, texts, letters), read my voice guide and follow it: https://app.notion.com/p/440c4188fa0e8136bc0fd8cfa716642e. It's for writing as me, not for your replies to me. If you can't open it, say so and draft anyway.
+- Before looking something up in my personal Notion or adding to it, read `~/code/dotfiles-private/agents/notion.md`, which lists my main databases and what goes in each. If that file isn't there, search Notion.
+
 ## My Quirks
 
 - Prefer rebasing over merge commits.
