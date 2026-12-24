@@ -14,7 +14,9 @@ components:
   # Add-only front door for Karakeep (bookmarks). The token rides in the path
   # because Codex can't send custom headers; the inbox keeps access logs off.
   - mcp: mcp/karakeep-inbox
-  # Sure (personal finance). Signs in with OAuth, so it needs no token.
+  # Sure (personal finance). MCP_TOKEN_MONEY is the MCP_API_TOKEN in Sure's own .env.
+  # Its OAuth sign-in refuses any client with "Sure" in its name, and Claude Code
+  # puts the server's name in there: "Claude Code (sure)".
   - mcp: mcp/sure
   # One server per service, each with its own token. The homelab repo's
   # bin/mcp-setup writes the tokens to mcp.env (docs/mcp.md there).

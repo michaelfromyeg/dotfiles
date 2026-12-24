@@ -3,5 +3,11 @@
   "name": "co.michaeldemar/sure",
   "description": "Query and update personal finances in the homelab's Sure.",
   "version": "1.0.0",
-  "remotes": [{ "type": "streamable-http", "url": "https://money.${HOMELAB_DOMAIN}/mcp" }]
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://money.${HOMELAB_DOMAIN}/mcp",
+      "headers": [{ "name": "Authorization", "value": "Bearer ${MCP_TOKEN_MONEY}", "isSecret": true }]
+    }
+  ]
 }
