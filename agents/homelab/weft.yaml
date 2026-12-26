@@ -25,3 +25,4 @@ components:
   - mcp: mcp/karakeep
   - mcp: mcp/media
   - mcp: mcp/homelab-status
+  - mcp: mcp/anki
