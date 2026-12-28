@@ -41,7 +41,7 @@ expect "the last section is there" "$(grep -c '^# Testing principles$' "$install
 # A new rule about my machines has to be marked <!-- local --> in AGENTS.md.
 # shellcheck disable=SC2016 # literal backticks
 expect "no rule that needs my machines" \
-  "$(grep -nE '<!-- local -->|Worktrunk|`wt |Rex([^a-z]|$)|Homebrew|Brewfile|agent-tag|agent-env|pr-feedback|dotfiles-private' "$installed")" ""
+  "$(grep -nE '<!-- local -->|Worktrunk|`wt |Rex([^a-z]|$)|Homebrew|Brewfile|agent-tag|agent-env|pr-feedback|~/code' "$installed")" ""
 
 expect "git settings come from .gitconfig" "$(HOME="$tmp/home" git config --global pull.rebase)" true
 expect "the pager stays unset" "$(HOME="$tmp/home" git config --global core.pager)" ""
