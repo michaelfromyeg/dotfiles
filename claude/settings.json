@@ -13,7 +13,8 @@
     "typescript-lsp@claude-plugins-official": true,
     "local-times@michaelfromyeg": true,
     "agent-env@michaelfromyeg": false,
-    "dotfiles@synced": false
+    "dotfiles@synced": false,
+    "dotfiles-private@synced": false
   },
   "extraKnownMarketplaces": {
     "michaelfromyeg": {
