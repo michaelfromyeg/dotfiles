@@ -11,10 +11,10 @@ description: Global instructions, skills, sub-agents, MCP servers, hooks and set
 components:
   - instructions: agents/AGENTS.md
 
-  - skill: skills/agent-browser
-  - skill: skills/agent-readiness
-  - skill: skills/demo-media
-  - skill: skills/handoff
+  - skill: plugins/dotfiles/skills/agent-browser
+  - skill: plugins/dotfiles/skills/agent-readiness
+  - skill: plugins/dotfiles/skills/demo-media
+  - skill: plugins/dotfiles/skills/handoff
 
   - mcp: agents/mcp/tldraw
   # Claude Code and Codex have first-party Linear and Notion connectors.

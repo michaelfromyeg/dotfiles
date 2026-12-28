@@ -12,7 +12,8 @@
     "gopls-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
     "local-times@michaelfromyeg": true,
-    "agent-env@michaelfromyeg": false
+    "agent-env@michaelfromyeg": false,
+    "dotfiles@synced": false
   },
   "extraKnownMarketplaces": {
     "michaelfromyeg": {

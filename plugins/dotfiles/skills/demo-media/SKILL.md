@@ -127,6 +127,10 @@ to the saved body. Keep stderr separate so GitHub CLI hints stay out of it.
 After attaching, open the PR (`gh pr view --web`, or read it with
 agent-browser) and check the media renders.
 
+In a cloud session, `gh pr` is blocked and `gh api` can't upload media. Put text
+evidence in the description, give the user the files in the session, and say in
+the PR that they're there.
+
 To hand files to the user instead, give the absolute paths and say what each
 shows. If they're working on another machine through Rex, they can pull the
 files over with `rex cp ':<path>' .` run on their own machine.

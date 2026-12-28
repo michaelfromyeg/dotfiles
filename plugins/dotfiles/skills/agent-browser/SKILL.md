@@ -8,6 +8,9 @@ ships with the installed agent-browser, so it matches that version's commands.
 It names the specialized skills (e.g. `dogfood` for exploratory testing,
 `electron` for desktop apps) to load with `agent-browser skills get <name>`.
 
+If `agent-browser` isn't installed, use the session's own browser tools if it
+has any. Otherwise run `npm install -g agent-browser`.
+
 ## Letting the user watch
 
 agent-browser has a dashboard that shows every session's live viewport and a
@@ -23,6 +26,9 @@ rex-open 4848                   # opens it on the user's screen
 connected to this machine remotely through Rex, it instead pops Rex's Forward
 Port dialog on their screen: tell them to forward port 4848 there. Outside Rex
 it just opens the local browser.
+
+In a cloud session the user can't reach localhost, so skip the dashboard and send
+screenshots instead.
 
 Don't open the dashboard unprompted for quick one-off checks; the dialog
 interrupts the user.

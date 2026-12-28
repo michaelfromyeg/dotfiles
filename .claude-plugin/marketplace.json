@@ -4,6 +4,11 @@
   "owner": { "name": "michaelfromyeg" },
   "plugins": [
     {
+      "name": "dotfiles",
+      "source": "./plugins/dotfiles",
+      "description": "My agent skills, for claude.ai chats and Claude Code cloud sessions."
+    },
+    {
       "name": "local-times",
       "source": "./mods/local-times",
       "description": "Annotates UTC times in Claude's replies with your local time."
