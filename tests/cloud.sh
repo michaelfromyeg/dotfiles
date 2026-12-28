@@ -25,7 +25,7 @@ done
 # setup HOME [SOURCE]: run the script with files from SOURCE (this checkout).
 setup() {
   mkdir -p "$1"
-  env -u GIT_CONFIG_GLOBAL -u XDG_CONFIG_HOME HOME="$1" PATH="$tmp/bin:$PATH" \
+  env -u GIT_CONFIG_GLOBAL -u XDG_CONFIG_HOME HOME="$1" PATH="$tmp/bin:/usr/bin:/bin" \
     DOTFILES_RAW="file://${2:-$root}" bash "$root/cloud/setup.sh" 2>&1
 }
 
@@ -41,12 +41,23 @@ expect "the last section is there" "$(grep -c '^# Testing principles$' "$install
 # A new rule about my machines has to be marked <!-- local --> in AGENTS.md.
 # shellcheck disable=SC2016 # literal backticks
 expect "no rule that needs my machines" \
-  "$(grep -nE '<!-- local -->|Worktrunk|`wt |Rex[^a-z]|Homebrew|Brewfile|agent-tag|agent-env|pr-feedback|dotfiles-private' "$installed")" ""
+  "$(grep -nE '<!-- local -->|Worktrunk|`wt |Rex([^a-z]|$)|Homebrew|Brewfile|agent-tag|agent-env|pr-feedback|dotfiles-private' "$installed")" ""
 
 expect "git settings come from .gitconfig" "$(HOME="$tmp/home" git config --global pull.rebase)" true
 expect "the pager stays unset" "$(HOME="$tmp/home" git config --global core.pager)" ""
 expect "the global pre-commit hook is executable" \
   "$([[ -x $tmp/home/.config/git/hooks/pre-commit ]] && echo yes)" yes
+
+# Hide the agent-browser stand-in, so it gets "installed" with an npm that fails.
+rm "$tmp/bin/agent-browser"
+printf '#!/bin/sh\necho "no network"\nexit 1\n' >"$tmp/bin/npm"
+output=$(setup "$tmp/no-npm")
+expect "a failed step still exits zero" "$?" 0
+expect "a failed step is reported with its output" \
+  "$(grep -A 1 '^\[cloud\] agent-browser' <<<"$output")" \
+  "[cloud] agent-browser: failed, skipping it
+no network"
+expect "the steps after it still run" "$(grep -c '^\[cloud\] ffmpeg: done' <<<"$output")" 1
 
 mkdir "$tmp/empty"
 output=$(setup "$tmp/offline" "$tmp/empty")

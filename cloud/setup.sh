@@ -10,8 +10,11 @@
 #   curl -fsSL https://raw.githubusercontent.com/michaelfromyeg/dotfiles/main/cloud/setup.sh | bash || true
 #
 # It downloads single files because a cloud session can't clone or download an
-# archive of a repo that isn't attached to it. A step that fails is reported
-# and skipped: a setup script that exits non-zero stops the session.
+# archive of a repo that isn't attached to it, which is also why it doesn't use
+# the helpers in scripts/lib.sh. A step that fails is reported and skipped: a
+# setup script that exits non-zero stops the session.
+#
+# shellcheck disable=SC2329 # the install functions run through `step`
 
 raw="${DOTFILES_RAW:-https://raw.githubusercontent.com/michaelfromyeg/dotfiles/main}"
 
@@ -46,18 +49,20 @@ install_instructions() {
 }
 
 install_git_settings() {
-  local key hooks="$HOME/.config/git/hooks"
+  local key value hooks="$HOME/.config/git/hooks"
   mkdir -p "$hooks" &&
     fetch config/git/hooks/pre-commit "$hooks/pre-commit" &&
     chmod +x "$hooks/pre-commit" &&
     fetch dotfiles/.gitconfig "$tmp/gitconfig" || return 1
   for key in "${git_settings[@]}"; do
-    git config --global "$key" "$(git config -f "$tmp/gitconfig" "$key")" || return 1
+    value=$(git config -f "$tmp/gitconfig" "$key") || return 1
+    git config --global "$key" "$value" || return 1
   done
 }
 
 install_agent_browser() { command -v agent-browser || npm install -g agent-browser; }
 install_pre_commit() { command -v pre-commit || uv tool install pre-commit; }
+# Cloud sessions run setup scripts as root, so no sudo.
 install_ffmpeg() { command -v ffmpeg || { apt-get update && apt-get install -y ffmpeg; }; }
 
 step() {
