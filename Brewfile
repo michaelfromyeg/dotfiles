@@ -82,7 +82,7 @@ brew "xh"            # HTTP requests from the shell
 brew "lazydocker"
 brew "lnav"          # log viewer
 brew "glow"          # markdown renderer
-# Demo media for agents (skills/demo-media)
+# Demo media for agents (plugins/dotfiles/skills/demo-media)
 brew "ffmpeg"        # also needed by `agent-browser record`
 brew "yt-dlp"        # video/audio downloader
 brew "gifski"        # high-quality GIF encoder

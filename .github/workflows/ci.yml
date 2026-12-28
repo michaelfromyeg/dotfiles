@@ -89,6 +89,9 @@ jobs:
       - name: pr-feedback hook tests
         run: bash tests/pr-feedback-guard.sh
 
+      - name: cloud session setup tests
+        run: bash tests/cloud.sh
+
       # Installs nothing, but proves the scripts get through a dry run.
       - name: installers dry run
         run: |

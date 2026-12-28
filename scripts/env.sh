@@ -161,7 +161,7 @@ if [[ -x $agent_bash ]]; then
 fi
 
 # Instructions, skills, sub-agents, MCP servers, hooks and settings for every coding
-# agent, from weft.yaml (agents/ and skills/). weft handles its own dry run.
+# agent, from weft.yaml (agents/ and plugins/dotfiles/skills/). weft handles its own dry run.
 bash "$repo_root/scripts/agents.sh"
 
 # Run `dotfiles update` daily via launchd (macOS) or a systemd user timer.

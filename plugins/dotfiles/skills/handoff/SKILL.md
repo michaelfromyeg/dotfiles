@@ -11,7 +11,7 @@ The user will paste your prompt into a new session, often days later and often o
 
 Check the facts you're about to state instead of recalling them:
 
-- PRs: `gh pr view <n> --json url,state,isDraft,mergeable 2>/dev/null` for each one. Say merged, open or draft as it is now.
+- PRs: `gh pr view <n> --json url,state,isDraft,mergeable 2>/dev/null` for each one (`gh api repos/{owner}/{repo}/pulls/<n>` where `gh pr` is blocked, as in cloud sessions). Say merged, open or draft as it is now.
 - Branches and worktrees: `git status -sb`, and `wt list` if `wt` is installed (otherwise `git worktree list`). Push anything that only exists locally, or say that it's unpushed and where.
 - Background work you started (servers, watchers, long jobs): stop it, or say what's still running and how to check on it.
 - Files the next session needs (reports, logs, data): confirm they exist and aren't in a scratch directory that goes away with this session. Move them if they are.
