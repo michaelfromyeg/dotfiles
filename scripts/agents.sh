@@ -115,7 +115,7 @@ fi
 claude_settings="$HOME/.claude/settings.json"
 if ! is_dry && jq -e '.skillOverrides // {} | any(.[]; . == "off")' "$claude_settings" >/dev/null 2>&1; then
   private_skills=()
-  for dir in "$private_root"/skills/*/; do
+  for dir in "$private_root"/plugins/dotfiles-private/skills/*/; do
     [[ -f $dir/SKILL.md ]] && private_skills+=("$(basename "$dir")")
   done
   tmp="$claude_settings.tmp.$$"
