@@ -65,7 +65,7 @@ git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
 bash scripts/validate-schemas.sh
 ```
 
-CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh), `bash tests/android.sh` (scripts/android.sh against a fake adb), `bash tests/agents.sh` (what scripts/agents.sh prints, against a fake weft) and `bash tests/pr-feedback-guard.sh` (the agent hook in bin/), which CI runs too; validate other script changes with `--drier` runs.
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh), `bash tests/android.sh` (scripts/android.sh against a fake adb), `bash tests/agents.sh` (what scripts/agents.sh prints, against a fake weft), `bash tests/pr-feedback-guard.sh` (the agent hook in bin/) and `bash tests/cloud.sh` (cloud/setup.sh against this checkout, with fake installers), which CI runs too; validate other script changes with `--drier` runs.
 
 ## Architecture
 
@@ -77,7 +77,8 @@ dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .
 weft.yaml              # Lists what every coding agent gets (applied by scripts/agents.sh via weft)
 agents/                # Shared by every coding agent: AGENTS.md, mcp/<name>/server.json, hooks/*.json
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
-skills/                # Agent skills (SKILL.md folders), listed in weft.yaml
+plugins/dotfiles/      # Agent skills (skills/<name>/SKILL.md), listed in weft.yaml; also a plugin for claude.ai and cloud sessions
+cloud/                 # Claude Code cloud sessions: setup.sh and the instructions it puts before agents/AGENTS.md
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 worktrunk/             # wt's user config.toml -> ~/.config/worktrunk (the file, not the dir: wt keeps approvals there)
 browsers/              # Firefox + Chrome policies (firefox.json, chrome.json), one extension list for both (extensions), and the Betterfox pin (betterfox)
@@ -129,6 +130,11 @@ is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname 
 - `bin/*` → `~/bin/`
 
 Copies, not symlinks, on purpose: apps and the private layer write to deployed files, and a symlink would send those writes into this repo. The cost is that an edit made in `$HOME` is overwritten by the next sync, so `env.sh` records a checksum of each file it deploys (`~/.local/state/dotfiles/deployed.tsv`) and warns when it overwrites one that changed in place since (`note_deploy`/`finish_deploy` in `scripts/lib.sh`). Files that already match are left alone; whatever a run replaces is copied to `~/.dotfiles-backup/` first.
+
+**Cloud Sessions:** Claude Code cloud sessions and claude.ai read nothing from `$HOME` on my machines, so `env.sh` and weft don't reach them. Two routes do:
+
+- `cloud/setup.sh`, run by a cloud environment's setup script, writes `~/.claude/CLAUDE.md` from `cloud/instructions.md` plus `agents/AGENTS.md`. A line in `AGENTS.md` that ends in `<!-- local -->` is left out: add that to any rule that needs my machines (Worktrunk, Rex, Homebrew, `~/code`), keep it on one line, and put the cloud equivalent, if there is one, in `cloud/instructions.md`.
+- The `dotfiles` plugin in this repo's marketplace carries the skills, added once at claude.ai/customize/plugins. On my machines weft places the same skills, so `claude/settings.json` turns off the copy that syncs down (`dotfiles@synced`).
 
 **Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `bash scripts/validate-schemas.sh` after editing configs.
 

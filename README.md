@@ -93,7 +93,8 @@ hermes/         # Hermes Agent config template for the hermes VM (applied by han
 weft.yaml       # what every coding agent gets: lists the instructions, skills, sub-agents, MCP servers, hooks and settings below
 agents/         # shared by all coding agents: AGENTS.md, mcp/<name>/server.json, hooks/
 claude/         # Claude Code-only config (settings, statusline, keybindings, Desktop)
-skills/         # agent skills (SKILL.md folders)
+plugins/        # agent skills (SKILL.md folders), as a plugin for claude.ai and cloud sessions
+cloud/          # setup for Claude Code cloud sessions
 mods/           # Claude Code mods, installed from this repo's marketplace (.claude-plugin/)
 zed/            # Zed settings + keymap (synced file by file; ~/.config/zed holds Zed state)
 worktrunk/      # wt user config (one file; ~/.config/worktrunk holds wt's approvals)
@@ -111,6 +112,33 @@ without it.
 `env.sh` copies (not symlinks) configs into place and warns about repo files
 it doesn't know how to sync. Shell config layering: `.zshrc`/`.bashrc` source
 the shared `.shellrc`; mise manages language versions.
+
+## Cloud sessions
+
+Claude Code cloud sessions and claude.ai don't read anything from my machines.
+To get my skills and instructions there:
+
+1. Skills: at [claude.ai/customize/plugins](https://claude.ai/customize/plugins),
+   Add > Add marketplace > `michaelfromyeg/dotfiles`, add the `dotfiles` plugin,
+   and turn on Sync automatically.
+2. Instructions, git settings and tools: at [claude.ai/code](https://claude.ai/code),
+   edit a personal cloud environment and set its setup script to:
+
+   ```sh
+   #!/bin/bash
+   curl -fsSL https://raw.githubusercontent.com/michaelfromyeg/dotfiles/main/cloud/setup.sh | bash || true
+   ```
+
+   Then pick that environment in each project's Project settings > Environment.
+   The result is cached for about two days, so later changes here take that
+   long to show up.
+
+For a project that has to use a shared environment, put this in its project
+instructions instead of adding a personal script to that environment:
+
+```text
+Before anything else, run `curl -fsSL https://raw.githubusercontent.com/michaelfromyeg/dotfiles/main/cloud/setup.sh | bash`, then read ~/.claude/CLAUDE.md and follow it.
+```
 
 ## Homelab
 
