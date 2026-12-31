@@ -44,8 +44,8 @@ for path in "$repo_root"/bin/*; do
 done
 
 # Every coding agent's instructions, skills, MCP servers, hooks and settings.
-if ! mise exec github:michaelfromyeg/weft -- weft apply --check "$repo_root" &>/dev/null; then
-  fail "coding agents' config differs from weft.yaml (rerun: dotfiles agents)"
+if ! mise exec github:michaelfromyeg/mochila -- mochila apply --check "$repo_root" &>/dev/null; then
+  fail "coding agents' config differs from mochila.yaml (rerun: dotfiles agents)"
 fi
 
 # env.sh merges settings.json rather than copying it, so the live file may

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Tests for how scripts/agents.sh reports what weft changed, run against a fake
-# mise that prints canned `weft apply` output for the private repo.
+# Tests for how scripts/agents.sh reports what mochila changed, run against a fake
+# mise that prints canned `mochila apply` output for the private repo.
 # Usage: bash tests/agents.sh
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,14 +16,14 @@ expect() {
   fi
 }
 
-# agents STATUS [VAR=VALUE...]: run the script as a dry run, with weft printing
+# agents STATUS [VAR=VALUE...]: run the script as a dry run, with mochila printing
 # stdin and exiting with STATUS.
 agents() {
   local status=$1
   shift
   work=$(mktemp -d "$tmp/XXXXXX")
   mkdir "$work/bin" "$work/home" "$work/private"
-  touch "$work/private/weft.yaml"
+  touch "$work/private/mochila.yaml"
   cat >"$work/output"
   cat >"$work/bin/mise" <<MISE
 #!/usr/bin/env bash
@@ -75,6 +75,23 @@ expect "--verbose shows every line" \
 
 expect "a failed apply shows every line" \
   "$(agents 1 <<<"$checkouts")" "$checkouts"
+
+# Delete with the migration in agents.sh.
+home="$tmp/old"
+mkdir -p "$home/.weft/backup" "$home/.mochila/mcp" "$tmp/old-bin"
+echo '{"old": true}' >"$home/.weft/applied.json"
+echo saved >"$home/.weft/backup/file"
+echo signin >"$home/.mochila/mcp/a.json"
+printf '#!/usr/bin/env bash\n' >"$tmp/old-bin/mise"
+chmod +x "$tmp/old-bin/mise"
+env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+  DOTFILES_PRIVATE="$home/none" PATH="$tmp/old-bin:$PATH" dry=0 \
+  bash "$root/scripts/agents.sh" >/dev/null 2>&1
+expect "the old .weft becomes .mochila, beside what is already there" \
+  "$(cd "$home" && cat .mochila/applied.json .mochila/backup/file .mochila/mcp/a.json && ls -d .weft 2>/dev/null)" \
+  '{"old": true}
+saved
+signin'
 
 if [[ $failures -gt 0 ]]; then
   echo "$failures test(s) failed"

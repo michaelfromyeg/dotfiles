@@ -31,7 +31,7 @@ dotfiles neovim        # Build Neovim from source
 dotfiles macos         # macOS system preferences (`defaults write`); no-op elsewhere
 dotfiles browsers      # Firefox + Chrome policies, browsers/extensions in both, Betterfox (Windows: scripts/browsers.ps1)
 dotfiles claude-plugins # Install Claude Code plugins from claude/settings.json
-dotfiles agents         # weft apply: weft.yaml -> every coding agent's user config
+dotfiles agents         # mochila apply: mochila.yaml -> every coding agent's user config
 dotfiles validate-schemas # Check every JSON/YAML/TOML config against its declared schema (CI runs it too)
 ```
 
@@ -65,7 +65,7 @@ git ls-files '*.sh' | xargs shfmt -i 2 -ci -d
 bash scripts/validate-schemas.sh
 ```
 
-CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh), `bash tests/android.sh` (scripts/android.sh against a fake adb), `bash tests/agents.sh` (what scripts/agents.sh prints, against a fake weft), `bash tests/pr-feedback-guard.sh` (the agent hook in bin/) and `bash tests/cloud.sh` (cloud/setup.sh against this checkout, with fake installers), which CI runs too; validate other script changes with `--drier` runs.
+CI also runs `bash run.sh --dry` and `bash run.sh test --drier` on macOS and Ubuntu. The unit tests are `bash tests/drift.sh` (drift detection in lib.sh), `bash tests/deploy.sh` (file deployment and `run_quietly` in lib.sh), `bash tests/android.sh` (scripts/android.sh against a fake adb), `bash tests/agents.sh` (what scripts/agents.sh prints, against a fake mochila), `bash tests/pr-feedback-guard.sh` (the agent hook in bin/) and `bash tests/cloud.sh` (cloud/setup.sh against this checkout, with fake installers), which CI runs too; validate other script changes with `--drier` runs.
 
 ## Architecture
 
@@ -74,10 +74,10 @@ run.sh                 # Main entry point harness
 scripts/               # Modular setup scripts (.sh for POSIX, .ps1 for Windows)
 config/                # XDG-compliant app configs (nvim, ghostty, rex, karabiner, lazygit, bat, mise, ohmyposh, direnv)
 dotfiles/              # Shell configs (.shellrc, .zshrc, .bashrc, .gitconfig, .tmux.conf)
-weft.yaml              # Lists what every coding agent gets (applied by scripts/agents.sh via weft)
+mochila.yaml           # Lists what every coding agent gets (applied by scripts/agents.sh via mochila)
 agents/                # Shared by every coding agent: AGENTS.md, mcp/<name>/server.json, hooks/*.json
 claude/                # Claude Code-only config (settings.json, statusline, keybindings, Desktop)
-plugins/dotfiles/      # Agent skills (skills/<name>/SKILL.md), listed in weft.yaml; also a plugin for claude.ai and cloud sessions
+plugins/dotfiles/      # Agent skills (skills/<name>/SKILL.md), listed in mochila.yaml; also a plugin for claude.ai and cloud sessions
 cloud/                 # Claude Code cloud sessions: setup.sh and the instructions it puts before agents/AGENTS.md
 zed/                   # Zed settings.json + keymap.json -> ~/.config/zed (files, not the dir)
 worktrunk/             # wt's user config.toml -> ~/.config/worktrunk (the file, not the dir: wt keeps approvals there)
@@ -125,16 +125,16 @@ is_macos / is_linux / is_wsl / is_windows   # platform checks; don't read uname 
 - `dotfiles/*` → `~/`
 - `dotfiles/.ssh/config.local` → `~/.ssh/` (auto-included via `~/.ssh/config`)
 - `claude/*` → `~/.claude/` (`settings.json` is merged, not replaced: Claude Code writes to it too)
-- `weft.yaml` -> every coding agent (Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity, Claude Desktop) via `scripts/agents.sh`, which runs `weft apply`. It lists the global instructions (`agents/AGENTS.md`, installed as CLAUDE.md/AGENTS.md/GEMINI.md), skills, sub-agents (one Markdown file each; Codex gets TOML), MCP servers (`agents/mcp/<name>/server.json`, the MCP registry format), hooks (`agents/hooks/*.json`, Claude's hooks.json shape) and settings (`agents/settings.yaml`: permission mode, effort, and Codex's sandbox profile via `passthrough`, which replaces whole top-level keys, so list only keys dotfiles owns outright). Claude Code's effort is per model, in `claude/settings.json` `modelSettings`, since it ignores a user-scope `effortLevel`. A component's `targets` list limits which agents get it, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors. weft records what it placed in `~/.weft/applied.json` and removes anything weft.yaml stops declaring; otherwise it only edits its own keys in shared files like `~/.claude.json` and `~/.codex/config.toml`. Preview with `weft apply --dry-run`.
-- `agents/homelab/weft.yaml` -> a second weft plugin: the homelab's MCP servers (Karakeep inbox, Sure, and one each for Nextcloud, Immich, Karakeep, media, service status and Anki). This repo is public, so their URLs and tokens hold `${NAME}` placeholders; `agents.sh` fills them from the untracked `~/.config/dotfiles/mcp.env` into `~/.local/share/dotfiles/homelab`, leaves out servers missing a value, and applies that copy. No `mcp.env`, no homelab servers.
+- `mochila.yaml` -> every coding agent (Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity, Claude Desktop) via `scripts/agents.sh`, which runs `mochila apply`. It lists the global instructions (`agents/AGENTS.md`, installed as CLAUDE.md/AGENTS.md/GEMINI.md), skills, sub-agents (one Markdown file each; Codex gets TOML), MCP servers (`agents/mcp/<name>/server.json`, the MCP registry format), hooks (`agents/hooks/*.json`, Claude's hooks.json shape) and settings (`agents/settings.yaml`: permission mode, effort, and Codex's sandbox profile via `passthrough`, which replaces whole top-level keys, so list only keys dotfiles owns outright). Claude Code's effort is per model, in `claude/settings.json` `modelSettings`, since it ignores a user-scope `effortLevel`. A component's `targets` list limits which agents get it, e.g. Linear/Notion skip Claude Code and Codex, which have first-party connectors. mochila records what it placed in `~/.mochila/applied.json` and removes anything mochila.yaml stops declaring; otherwise it only edits its own keys in shared files like `~/.claude.json` and `~/.codex/config.toml`. Preview with `mochila apply --dry-run`.
+- `agents/homelab/mochila.yaml` -> a second mochila plugin: the homelab's MCP servers (Karakeep inbox, Sure, and one each for Nextcloud, Immich, Karakeep, media, service status and Anki). This repo is public, so their URLs and tokens hold `${NAME}` placeholders; `agents.sh` fills them from the untracked `~/.config/dotfiles/mcp.env` into `~/.local/share/dotfiles/homelab`, leaves out servers missing a value, and applies that copy. No `mcp.env`, no homelab servers.
 - `bin/*` → `~/bin/`
 
 Copies, not symlinks, on purpose: apps and the private layer write to deployed files, and a symlink would send those writes into this repo. The cost is that an edit made in `$HOME` is overwritten by the next sync, so `env.sh` records a checksum of each file it deploys (`~/.local/state/dotfiles/deployed.tsv`) and warns when it overwrites one that changed in place since (`note_deploy`/`finish_deploy` in `scripts/lib.sh`). Files that already match are left alone; whatever a run replaces is copied to `~/.dotfiles-backup/` first.
 
-**Cloud Sessions:** Claude Code cloud sessions and claude.ai read nothing from `$HOME` on my machines, so `env.sh` and weft don't reach them. Two routes do:
+**Cloud Sessions:** Claude Code cloud sessions and claude.ai read nothing from `$HOME` on my machines, so `env.sh` and mochila don't reach them. Two routes do:
 
 - `cloud/setup.sh`, run by a cloud environment's setup script, writes `~/.claude/CLAUDE.md` from `cloud/instructions.md` plus `agents/AGENTS.md`. A line in `AGENTS.md` that ends in `<!-- local -->` is left out: add that to any rule that needs my machines (Worktrunk, Rex, Homebrew, `~/code`), keep it on one line, and put the cloud equivalent, if there is one, in `cloud/instructions.md`.
-- The `dotfiles` plugin in this repo's marketplace carries the skills, added once at claude.ai/customize/plugins. On my machines weft places the same skills, so `claude/settings.json` turns off the copy that syncs down (`dotfiles@synced`).
+- The `dotfiles` plugin in this repo's marketplace carries the skills, added once at claude.ai/customize/plugins. On my machines mochila places the same skills, so `claude/settings.json` turns off the copy that syncs down (`dotfiles@synced`).
 
 **Config Schemas:** Every JSON, YAML and TOML config declares a JSON Schema: a `"$schema"` key (JSON), a first-line `# yaml-language-server: $schema=<url>` (YAML), or `#:schema <url>` (TOML). Prefer the tool's published schema (SchemaStore has most); write one in `schemas/` for this repo's own formats. Files with no usable schema are listed, with a reason, in `scripts/validate-schemas.sh`. Run `bash scripts/validate-schemas.sh` after editing configs.
 

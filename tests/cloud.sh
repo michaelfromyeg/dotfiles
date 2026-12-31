@@ -66,9 +66,9 @@ expect "a failed download is reported" "$(grep -c '^\[cloud\] instructions: fail
 expect "a failed download writes no instructions" \
   "$([[ -e $tmp/offline/.claude/CLAUDE.md ]] && echo yes)" ""
 
-mkdir -p "$tmp/mine/.weft"
+mkdir -p "$tmp/mine/.mochila"
 setup "$tmp/mine" >/dev/null
-expect "a machine weft manages is left alone" "$([[ -e $tmp/mine/.claude ]] && echo yes)" ""
+expect "a machine mochila manages is left alone" "$([[ -e $tmp/mine/.claude ]] && echo yes)" ""
 
 if [[ $failures -gt 0 ]]; then
   echo "$failures test(s) failed"

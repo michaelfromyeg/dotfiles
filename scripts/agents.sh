@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-# Applies weft.yaml (global instructions, skills, sub-agents, MCP servers,
+# Applies mochila.yaml (global instructions, skills, sub-agents, MCP servers,
 # hooks and settings) to every coding agent's own user-level files with
-# `weft apply`: Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity and
-# Claude Desktop. Anything weft
-# placed that weft.yaml no longer declares is removed; see docs/apply.md in
-# github.com/michaelfromyeg/weft. env.sh runs this after syncing configs (so
-# mise's config is in place); a full run.sh pass also runs it on its own.
+# `mochila apply`: Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity and
+# Claude Desktop. Anything mochila placed that mochila.yaml no longer declares is
+# removed; see docs/apply.md in github.com/michaelfromyeg/mochila. env.sh runs
+# this after syncing configs (so mise's config is in place); a full run.sh pass
+# also runs it on its own.
 # Both are fine: a second apply changes nothing.
 #
 # Agents not installed yet still get their files, so they're configured on
@@ -15,21 +15,30 @@
 # shellcheck source=lib.sh
 source "$(dirname "$0")/lib.sh"
 
-# weft comes from mise (config/mise/config.toml), at the version pinned there.
+# mochila comes from mise (config/mise/config.toml), at the version pinned there.
 # Going through `mise exec` installs it on a fresh machine, where env.sh runs
 # before languages.sh; a dry run only uses it if it's already installed.
-weft_tool="github:michaelfromyeg/weft"
-if command -v mise >/dev/null 2>&1 && { ! is_dry || mise where "$weft_tool" >/dev/null 2>&1; }; then
-  weft=(mise exec "$weft_tool" -- weft)
-elif ! command -v mise >/dev/null 2>&1 && command -v weft >/dev/null 2>&1; then
-  weft=(weft)
+mochila_tool="github:michaelfromyeg/mochila"
+if command -v mise >/dev/null 2>&1 && { ! is_dry || mise where "$mochila_tool" >/dev/null 2>&1; }; then
+  mochila=(mise exec "$mochila_tool" -- mochila)
+elif ! command -v mise >/dev/null 2>&1 && command -v mochila >/dev/null 2>&1; then
+  mochila=(mochila)
 else
-  warn "Weft isn't installed (it comes from mise); skipping agent config. Run \`dotfiles languages\`, then \`dotfiles agents\`."
+  warn "Mochila isn't installed (it comes from mise); skipping agent config. Run \`dotfiles languages\`, then \`dotfiles agents\`."
   exit 0
 fi
 
+# One-time migration: weft is now Mochila, and its record of what it placed moved with
+# it. Without the record, nothing it placed before is ever removed. Safe to delete once
+# every machine has run this.
+if ! is_dry && [[ -d $HOME/.weft && ! -e $HOME/.mochila/applied.json ]]; then
+  log "Moving ~/.weft to ~/.mochila"
+  mkdir -p "$HOME/.mochila"
+  cp -R "$HOME/.weft/." "$HOME/.mochila/" && rm -rf "$HOME/.weft"
+fi
+
 # One-time migration: env.sh used to add the agent-env SessionStart hook to
-# ~/.codex/hooks.json with $HOME expanded. weft now places a portable one, so
+# ~/.codex/hooks.json with $HOME expanded. mochila now places a portable one, so
 # drop the old entry rather than run the hook twice. Safe to delete once every
 # machine has run this.
 codex_hooks="$HOME/.codex/hooks.json"
@@ -51,7 +60,7 @@ if is_dry; then
 fi
 
 # group_checkouts: a project component goes into every checkout and worktree of
-# its repo, and weft prints a line for each. Print one line per file instead:
+# its repo, and mochila prints a line for each. Print one line per file instead:
 # "write  .agents/agents/x.md in 26 checkouts". The path splits at the agent's
 # config directory (.claude, .opencode...), the last dot directory in it, since
 # a checkout can itself be under .claude/worktrees. Directly under ~ is the user
@@ -79,37 +88,37 @@ group_checkouts() {
     }'
 }
 
-# apply_weft DIR: weft repeats its warnings and its list of settings an agent
+# apply_mochila DIR: mochila repeats its warnings and its list of settings an agent
 # doesn't support on every apply. Show each warning once, and the rest only with
 # --verbose or on failure, as with the full list of checkouts. A skip that ends
 # "is installed" means an agent is too old, so keep it. Homelab URLs hold
 # tokens, so hide those too.
-weft_warnings=""
-apply_weft() {
+mochila_warnings=""
+apply_mochila() {
   local output status
-  output=$("${weft[@]}" apply "$1" ${dry_args[@]+"${dry_args[@]}"} 2>&1)
+  output=$("${mochila[@]}" apply "$1" ${dry_args[@]+"${dry_args[@]}"} 2>&1)
   status=$?
   output=$(sed -E 's#/t/[^/[:space:]"]+/mcp#/t/<token>/mcp#g' <<<"$output")
   if [[ $status == 0 ]] && ! is_verbose; then
-    output=$(awk '(/^  skip / && !/ is installed$/) || /: (made|would make) 0 change/ { next } 1' <<<"$output" | grep -vxF "$weft_warnings")
-    weft_warnings+=$(grep '^!' <<<"$output")$'\n'
+    output=$(awk '(/^  skip / && !/ is installed$/) || /: (made|would make) 0 change/ { next } 1' <<<"$output" | grep -vxF "$mochila_warnings")
+    mochila_warnings+=$(grep '^!' <<<"$output")$'\n'
     output=$(group_checkouts <<<"$output")
   fi
   [[ -z $output ]] || sed -E 's/^([^ ])/  \1/' <<<"$output"
   return "$status"
 }
 
-apply_weft "$repo_root" || exit $?
+apply_mochila "$repo_root" || exit $?
 
-# An optional second repo can add its own weft.yaml.
-if [[ -f $private_root/weft.yaml ]]; then
-  apply_weft "$private_root" || exit $?
+# An optional second repo can add its own mochila.yaml.
+if [[ -f $private_root/mochila.yaml ]]; then
+  apply_mochila "$private_root" || exit $?
 else
   detail "No $private_root; skipping private skills"
 fi
 
 # One-time migration: Claude Code used to hide the private skills through
-# skillOverrides set to "off" in user settings. weft now places them only in the
+# skillOverrides set to "off" in user settings. mochila now places them only in the
 # projects they belong to, so drop those entries. Safe to delete once every
 # machine has run this.
 claude_settings="$HOME/.claude/settings.json"
@@ -160,7 +169,7 @@ placeholder='\$\{(?<name>[A-Za-z_][A-Za-z0-9_]*)\}'
 rm -rf "$homelab_out"
 mkdir -p "$homelab_out"
 chmod 700 "$homelab_out"
-tr -d '\r' <"$homelab_src/weft.yaml" >"$homelab_out/weft.yaml"
+tr -d '\r' <"$homelab_src/mochila.yaml" >"$homelab_out/mochila.yaml"
 kept=0
 for server in "$homelab_src"/mcp/*/server.json; do
   name=$(basename "$(dirname "$server")")
@@ -168,8 +177,8 @@ for server in "$homelab_src"/mcp/*/server.json; do
     '[.. | strings | match($re; "g").captures[0].string | select(($vars[.] // "") == "")] | unique | join(", ")' "$server")
   if [[ -n $missing ]]; then
     warn "Skipping homelab MCP server $name: set $missing in $secrets_file"
-    sed -i.bak "\#^  - mcp: mcp/$name\$#d" "$homelab_out/weft.yaml"
-    rm -f "$homelab_out/weft.yaml.bak"
+    sed -i.bak "\#^  - mcp: mcp/$name\$#d" "$homelab_out/mochila.yaml"
+    rm -f "$homelab_out/mochila.yaml.bak"
     continue
   fi
   mkdir -p "$homelab_out/mcp/$name"
@@ -182,4 +191,4 @@ if [[ $kept -eq 0 ]]; then
   log "No homelab MCP server has all its values; nothing to apply"
   exit 0
 fi
-apply_weft "$homelab_out"
+apply_mochila "$homelab_out"
