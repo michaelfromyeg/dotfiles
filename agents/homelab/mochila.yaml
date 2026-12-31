@@ -1,5 +1,5 @@
-# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/weft-schema@2/dist/schemas/weft-yaml.schema.json
-# MCP servers on my homelab, applied next to weft.yaml by scripts/agents.sh.
+# yaml-language-server: $schema=https://unpkg.com/@michaelfromyeg/mochila-schema@3/dist/schemas/mochila-yaml.schema.json
+# MCP servers on my homelab, applied next to mochila.yaml by scripts/agents.sh.
 # This repo is public, so their URLs hold ${NAME} placeholders (tailnet name,
 # tokens). agents.sh fills them from ~/.config/dotfiles/mcp.env (KEY=value
 # lines; never committed), drops any server it can't fill, and applies the

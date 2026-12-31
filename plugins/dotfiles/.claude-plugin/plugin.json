@@ -2,5 +2,5 @@
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "dotfiles",
   "author": { "name": "michaelfromyeg" },
-  "description": "My agent skills, for places weft doesn't reach: claude.ai chats and Claude Code cloud sessions."
+  "description": "My agent skills, for places mochila doesn't reach: claude.ai chats and Claude Code cloud sessions."
 }

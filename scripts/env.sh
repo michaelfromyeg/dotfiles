@@ -104,7 +104,7 @@ if command -v rex >/dev/null 2>&1; then
   fi
 fi
 
-# Codex's approvals, sandbox profile and effort come from weft
+# Codex's approvals, sandbox profile and effort come from mochila
 # (agents/settings.yaml); only the keymap is set here.
 codex_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
 
@@ -161,7 +161,7 @@ if [[ -x $agent_bash ]]; then
 fi
 
 # Instructions, skills, sub-agents, MCP servers, hooks and settings for every coding
-# agent, from weft.yaml (agents/ and plugins/dotfiles/skills/). weft handles its own dry run.
+# agent, from mochila.yaml (agents/ and plugins/dotfiles/skills/). mochila handles its own dry run.
 bash "$repo_root/scripts/agents.sh"
 
 # Run `dotfiles update` daily via launchd (macOS) or a systemd user timer.

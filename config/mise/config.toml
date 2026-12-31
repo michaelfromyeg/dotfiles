@@ -17,11 +17,10 @@ ruby = "latest"
 zig = "0.17"
 # Runtime for oh-my-pi (`omp`), installed globally by scripts/languages.sh
 bun = "latest"
-# weft applies weft.yaml (skills, sub-agents, MCP servers, hooks, settings) to every
+# mochila applies mochila.yaml (skills, sub-agents, MCP servers, hooks, settings) to every
 # coding agent's user config (scripts/agents.sh). Pinned: apply also removes
-# what weft.yaml no longer declares, so take new versions deliberately.
-# 2.x is a Rust binary from GitHub releases (npm stops at 1.6.0).
-"github:michaelfromyeg/weft" = "2.6.0"
+# what mochila.yaml no longer declares, so take new versions deliberately.
+"github:michaelfromyeg/mochila" = "3.0.0"
 
 [settings]
 # Honor per-repo .nvmrc / .node-version files

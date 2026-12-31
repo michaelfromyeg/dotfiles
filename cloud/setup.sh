@@ -78,8 +78,8 @@ step() {
 
 # In a function so that a download cut short runs nothing.
 main() {
-  if [[ -e $HOME/.weft ]]; then
-    say "weft manages this machine's agent config; run \`dotfiles env\` instead"
+  if [[ -e $HOME/.mochila ]]; then
+    say "mochila manages this machine's agent config; run \`dotfiles env\` instead"
     return 0
   fi
   tmp=$(mktemp -d)
