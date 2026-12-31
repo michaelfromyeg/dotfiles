@@ -76,6 +76,23 @@ expect "--verbose shows every line" \
 expect "a failed apply shows every line" \
   "$(agents 1 <<<"$checkouts")" "$checkouts"
 
+# Delete with the migration in agents.sh.
+home="$tmp/old"
+mkdir -p "$home/.weft/backup" "$home/.mochila/mcp" "$tmp/old-bin"
+echo '{"old": true}' >"$home/.weft/applied.json"
+echo saved >"$home/.weft/backup/file"
+echo signin >"$home/.mochila/mcp/a.json"
+printf '#!/usr/bin/env bash\n' >"$tmp/old-bin/mise"
+chmod +x "$tmp/old-bin/mise"
+env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+  DOTFILES_PRIVATE="$home/none" PATH="$tmp/old-bin:$PATH" dry=0 \
+  bash "$root/scripts/agents.sh" >/dev/null 2>&1
+expect "~/.weft becomes ~/.mochila, beside what is already there" \
+  "$(cd "$home" && cat .mochila/applied.json .mochila/backup/file .mochila/mcp/a.json && ls -d .weft 2>/dev/null)" \
+  '{"old": true}
+saved
+signin'
+
 if [[ $failures -gt 0 ]]; then
   echo "$failures test(s) failed"
   exit 1

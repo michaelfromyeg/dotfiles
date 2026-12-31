@@ -4,8 +4,9 @@
 # hooks and settings) to every coding agent's own user-level files with
 # `mochila apply`: Claude Code, Codex, Cursor, OpenCode, pi, omp, Antigravity and
 # Claude Desktop. Anything mochila placed that mochila.yaml no longer declares is
-# removed; see docs/apply.md in github.com/michaelfromyeg/mochila. env.sh runs this after syncing configs (so
-# mise's config is in place); a full run.sh pass also runs it on its own.
+# removed; see docs/apply.md in github.com/michaelfromyeg/mochila. env.sh runs
+# this after syncing configs (so mise's config is in place); a full run.sh pass
+# also runs it on its own.
 # Both are fine: a second apply changes nothing.
 #
 # Agents not installed yet still get their files, so they're configured on
