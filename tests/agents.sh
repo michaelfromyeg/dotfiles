@@ -87,7 +87,7 @@ chmod +x "$tmp/old-bin/mise"
 env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
   DOTFILES_PRIVATE="$home/none" PATH="$tmp/old-bin:$PATH" dry=0 \
   bash "$root/scripts/agents.sh" >/dev/null 2>&1
-expect "~/.weft becomes ~/.mochila, beside what is already there" \
+expect "the old .weft becomes .mochila, beside what is already there" \
   "$(cd "$home" && cat .mochila/applied.json .mochila/backup/file .mochila/mcp/a.json && ls -d .weft 2>/dev/null)" \
   '{"old": true}
 saved
